@@ -1,0 +1,3833 @@
+{
+  "poc": "PoC-2",
+  "timestamp": "20261211_215643",
+  "model": "qwen3.5:4b",
+  "host": "Apple M1 Pro",
+  "macos": "27.0.1",
+  "ollama_version": "ollama version is 0.40.21",
+  "model_info": "  Model\n    architecture        qwen3_5            \n    parameters          4.5B               \n    context length      262144             \n    embedding length    2560               \n    quantization        nvfp4              \n    requires            0.19.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    thinking       \n        levels     false, true    \n        default    true           \n    tools          \n\n  Parameters\n    temperature         1       \n    top_k               20      \n    top_p               0.95    \n    min_p               0       \n    presence_penalty    1.5     \n    repeat_penalty      1       \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...                          \n\n",
+  "runs": {
+    "korean_think_off": [
+      {
+        "think": false,
+        "format": null,
+        "content": "창문이 뚫려 보이는 건 너희가 죽은 줄 알았나? 이제부터는 그들의 피가 내 전설을 채울 테니 기뻐해.",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.601,
+        "ttft_first_token_s": 0.567,
+        "ttft_first_content_s": 0.567,
+        "total_duration_s": 1.598,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 138,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration_s": 0.513,
+        "eval_count": 37,
+        "eval_duration_s": 1.06,
+        "eval_tok_per_s": 34.91,
+        "prompt_tok_per_s": 269.01,
+        "name": "monsters_appear",
+        "prompt": "상황: 영웅들이 문을 열자 어둠 속에서 몬스터 무리가 나타난다. 오버로드의 대사를 하라.",
+        "contains_digits": false,
+        "sentences": 2
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "그들이나 죽은 채로 땅에 엎드려 있네, 피바다 위에 있는 미친 새끼들. 웃기지 않았나?",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.451,
+        "ttft_first_token_s": 0.526,
+        "ttft_first_content_s": 0.526,
+        "total_duration_s": 1.446,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 138,
+        "prompt_eval_cached_count": 1,
+        "prompt_eval_duration_s": 0.479,
+        "eval_count": 32,
+        "eval_duration_s": 0.937,
+        "eval_tok_per_s": 34.15,
+        "prompt_tok_per_s": 288.1,
+        "name": "hero_knocked_out",
+        "prompt": "상황: 영웅 한 명이 몬스터의 공격을 받고 쓰러졌다(기절). 오버로드의 대사를 하라.",
+        "contains_digits": false,
+        "sentences": 2
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "영웅들은 다시금 그들과의 전쟁에서 패배했고, 지금부터가 저들의 참혹한 실망이 될 것입니다.",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.047,
+        "ttft_first_token_s": 0.26,
+        "ttft_first_content_s": 0.26,
+        "total_duration_s": 1.039,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 139,
+        "prompt_eval_cached_count": 105,
+        "prompt_eval_duration_s": 0.194,
+        "eval_count": 28,
+        "eval_duration_s": 0.817,
+        "eval_tok_per_s": 34.27,
+        "prompt_tok_per_s": 716.49,
+        "name": "turn_end",
+        "prompt": "상황: 영웅들의 턴이 끝나고 오버로드의 턴이 시작된다. 오버로드의 대사를 하라.",
+        "contains_digits": false,
+        "sentences": 1
+      }
+    ],
+    "json_schema_think_off": [
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"그여름이 오지 전에 그들을 모두 처치할 테니.\", \"action\": {\"type\": \"attack\", \"monster\": \"goblin_archer\", \"target\": \"grisban\"}, \"mood\": \"가혹\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.073,
+        "ttft_first_token_s": 0.555,
+        "ttft_first_content_s": 0.555,
+        "total_duration_s": 2.072,
+        "load_duration_s": 0.007,
+        "prompt_eval_count": 183,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration_s": 0.504,
+        "eval_count": 53,
+        "eval_duration_s": 1.54,
+        "eval_tok_per_s": 34.42,
+        "prompt_tok_per_s": 363.1,
+        "i": 0,
+        "situation": "상황: 고블린 궁수가 영웅 그레이스크와 같은 방에 있고 사거리 안에 있다. 합법 행동: [attack goblin_archer -> grisban / move goblin_archer -> 문 앞 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그여름이 오지 전에 그들을 모두 처치할 테니.",
+          "action": {
+            "type": "attack",
+            "monster": "goblin_archer",
+            "target": "grisban"
+          },
+          "mood": "가혹"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"복도로의 혼란을 끝내기 위해, 우리들의 지위와 용모를 드러나게 하라!\", \"action\": {\"type\": \"spawn\", \"monster\": \"ettin\", \"target\": \"옆 방\"}, \"mood\": \"강압적\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.18,
+        "ttft_first_token_s": 0.516,
+        "ttft_first_content_s": 0.516,
+        "total_duration_s": 2.175,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 181,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.472,
+        "eval_count": 60,
+        "eval_duration_s": 1.689,
+        "eval_tok_per_s": 35.52,
+        "prompt_tok_per_s": 383.47,
+        "i": 1,
+        "situation": "상황: 영웅들이 복도 끝에 모여 있다. 옆 방에서 몬스터를 새로 불러낼 수 있다. 합법 행동: [spawn ettin -> 옆 방 / move ettin -> 복도 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "복도로의 혼란을 끝내기 위해, 우리들의 지위와 용모를 드러나게 하라!",
+          "action": {
+            "type": "spawn",
+            "monster": "ettin",
+            "target": "옆 방"
+          },
+          "mood": "강압적"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"아쉨, 너의 기마가 나쁜 무덤에서 지치기 시작하지? 제발 움직여.\", \"action\": {\"type\": \"move\", \"monster\": \"ettin\", \"target\": \"계단\"}, \"mood\": \"위장\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.902,
+        "ttft_first_token_s": 0.235,
+        "ttft_first_content_s": 0.235,
+        "total_duration_s": 1.9,
+        "load_duration_s": 0.008,
+        "prompt_eval_count": 174,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.186,
+        "eval_count": 60,
+        "eval_duration_s": 1.69,
+        "eval_tok_per_s": 35.5,
+        "prompt_tok_per_s": 935.48,
+        "i": 2,
+        "situation": "상황: 에틴이 영웅 아쉔과 인접해 있다. 합법 행동: [attack ettin -> ashen / move ettin -> 계단 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "아쉨, 너의 기마가 나쁜 무덤에서 지치기 시작하지? 제발 움직여.",
+          "action": {
+            "type": "move",
+            "monster": "ettin",
+            "target": "계단"
+          },
+          "mood": "위장"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"그들이 너무도 느리구나. 내가 먼저 달려가 그들의 기만 속도를 확인해 보려나.\", \"action\": {\"type\": \"move\", \"monster\": \"goblin_archer\", \"target\": \"시르스 쪽 방\"}, \"mood\": \"서사적인\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.183,
+        "ttft_first_token_s": 0.359,
+        "ttft_first_content_s": 0.359,
+        "total_duration_s": 2.181,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 178,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.317,
+        "eval_count": 64,
+        "eval_duration_s": 1.849,
+        "eval_tok_per_s": 34.61,
+        "prompt_tok_per_s": 561.51,
+        "i": 3,
+        "situation": "상황: 영웅 시르스가 멀리 떨어져 있고, 고블린 궁수는 아직 사거리 밖이다. 합법 행동: [move goblin_archer -> 시르스 쪽 방 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그들이 너무도 느리구나. 내가 먼저 달려가 그들의 기만 속도를 확인해 보려나.",
+          "action": {
+            "type": "move",
+            "monster": "goblin_archer",
+            "target": "시르스 쪽 방"
+          },
+          "mood": "서사적인"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"그들의 위치는 아직 무너지지 않았음을 증명한다. 이번 순은 쉬우니 기꺼히 이들을 기다리게 하겠다.\", \"action\": {\"type\": \"pass\", \"monster\": \"\", \"target\": \"\"}, \"mood\": \"침착\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.826,
+        "ttft_first_token_s": 0.183,
+        "ttft_first_content_s": 0.183,
+        "total_duration_s": 1.825,
+        "load_duration_s": 0.005,
+        "prompt_eval_count": 160,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.133,
+        "eval_count": 59,
+        "eval_duration_s": 1.672,
+        "eval_tok_per_s": 35.29,
+        "prompt_tok_per_s": 1203.01,
+        "i": 4,
+        "situation": "상황: 모든 몬스터가 영웅에게 닿을 수 없는 위치에 있다. 합법 행동: [pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그들의 위치는 아직 무너지지 않았음을 증명한다. 이번 순은 쉬우니 기꺼히 이들을 기다리게 하겠다.",
+          "action": {
+            "type": "pass",
+            "monster": "",
+            "target": ""
+          },
+          "mood": "침착"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"여보, 그 고블린이나 여긴 그냥 지나쳐라! 제 대포가 바로 눈앞인데\", \"action\": {\"type\": \"pass\", \"monster\": \"null\", \"target\": \"null\"}, \"mood\": \"분노\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.91,
+        "ttft_first_token_s": 0.263,
+        "ttft_first_content_s": 0.263,
+        "total_duration_s": 1.907,
+        "load_duration_s": 0.01,
+        "prompt_eval_count": 183,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.213,
+        "eval_count": 57,
+        "eval_duration_s": 1.663,
+        "eval_tok_per_s": 34.28,
+        "prompt_tok_per_s": 859.15,
+        "i": 5,
+        "situation": "상황: 고블린 궁수가 영웅 그레이스크와 같은 방에 있고 사거리 안에 있다. 합법 행동: [attack goblin_archer -> grisban / move goblin_archer -> 문 앞 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "여보, 그 고블린이나 여긴 그냥 지나쳐라! 제 대포가 바로 눈앞인데",
+          "action": {
+            "type": "pass",
+            "monster": "null",
+            "target": "null"
+          },
+          "mood": "분노"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"여기서 싸우느라 더이상 유용이 없어! 이제 내 거대한 본성을 이용해 이 공간에 새로운 위기를 만들어 보자!\", \"action\": {\"type\": \"spawn\", \"monster\": \"ettin\", \"target\": \"옆 방\"}, \"mood\": \"강력\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.097,
+        "ttft_first_token_s": 0.247,
+        "ttft_first_content_s": 0.247,
+        "total_duration_s": 2.095,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 181,
+        "prompt_eval_cached_count": 132,
+        "prompt_eval_duration_s": 0.192,
+        "eval_count": 66,
+        "eval_duration_s": 1.866,
+        "eval_tok_per_s": 35.37,
+        "prompt_tok_per_s": 942.71,
+        "i": 6,
+        "situation": "상황: 영웅들이 복도 끝에 모여 있다. 옆 방에서 몬스터를 새로 불러낼 수 있다. 합법 행동: [spawn ettin -> 옆 방 / move ettin -> 복도 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "여기서 싸우느라 더이상 유용이 없어! 이제 내 거대한 본성을 이용해 이 공간에 새로운 위기를 만들어 보자!",
+          "action": {
+            "type": "spawn",
+            "monster": "ettin",
+            "target": "옆 방"
+          },
+          "mood": "강력"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"아쉨의 검길이가 내 어둠을 저버리려는지? 그 미련한 기적을 이용해라!\", \"action\": {\"type\": \"spawn\", \"monster\": \"피로사크 (Bloodsight)\", \"target\": \"\"}, \"mood\": \"악마적이고 우호적\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.195,
+        "ttft_first_token_s": 0.256,
+        "ttft_first_content_s": 0.256,
+        "total_duration_s": 2.193,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 174,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.196,
+        "eval_count": 70,
+        "eval_duration_s": 1.968,
+        "eval_tok_per_s": 35.57,
+        "prompt_tok_per_s": 887.76,
+        "i": 7,
+        "situation": "상황: 에틴이 영웅 아쉔과 인접해 있다. 합법 행동: [attack ettin -> ashen / move ettin -> 계단 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": false,
+        "parsed": {
+          "speech": "아쉨의 검길이가 내 어둠을 저버리려는지? 그 미련한 기적을 이용해라!",
+          "action": {
+            "type": "spawn",
+            "monster": "피로사크 (Bloodsight)",
+            "target": ""
+          },
+          "mood": "악마적이고 우호적"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"그곳에서 발동은 하지 마. 우리 위치를 바꾸지 않고 기다리면 죽을 것이다.\", \"action\": {\"type\": \"move\", \"monster\": \"goblin_archer\", \"target\": \"시르스\"}, \"mood\": \"긴장\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.91,
+        "ttft_first_token_s": 0.279,
+        "ttft_first_content_s": 0.279,
+        "total_duration_s": 1.907,
+        "load_duration_s": 0.003,
+        "prompt_eval_count": 178,
+        "prompt_eval_cached_count": 174,
+        "prompt_eval_duration_s": 0.23,
+        "eval_count": 59,
+        "eval_duration_s": 1.66,
+        "eval_tok_per_s": 35.54,
+        "prompt_tok_per_s": 773.91,
+        "i": 8,
+        "situation": "상황: 영웅 시르스가 멀리 떨어져 있고, 고블린 궁수는 아직 사거리 밖이다. 합법 행동: [move goblin_archer -> 시르스 쪽 방 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그곳에서 발동은 하지 마. 우리 위치를 바꾸지 않고 기다리면 죽을 것이다.",
+          "action": {
+            "type": "move",
+            "monster": "goblin_archer",
+            "target": "시르스"
+          },
+          "mood": "긴장"
+        }
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"지금 이 순간, 우리는 더 나아가서는커녕 한 단계도 진다. 하지만 그 것이 주어진 최후의 기개임을 받아들여야만 한다.\", \"action\": {\"type\": \"pass\", \"monster\": \"\", \"target\": \"\"}, \"mood\": \"절망적\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.892,
+        "ttft_first_token_s": 0.083,
+        "ttft_first_content_s": 0.083,
+        "total_duration_s": 1.89,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 160,
+        "prompt_eval_cached_count": 156,
+        "prompt_eval_duration_s": 0.04,
+        "eval_count": 64,
+        "eval_duration_s": 1.831,
+        "eval_tok_per_s": 34.95,
+        "prompt_tok_per_s": 4000.0,
+        "i": 9,
+        "situation": "상황: 모든 몬스터가 영웅에게 닿을 수 없는 위치에 있다. 합법 행동: [pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "지금 이 순간, 우리는 더 나아가서는커녕 한 단계도 진다. 하지만 그 것이 주어진 최후의 기개임을 받아들여야만 한다.",
+          "action": {
+            "type": "pass",
+            "monster": "",
+            "target": ""
+          },
+          "mood": "절망적"
+        }
+      }
+    ],
+    "json_noformat_think_off": [
+      {
+        "think": false,
+        "format": null,
+        "content": "{\"speech\": \"그 거대한 돌발사총이 저의 목을 찌를지 모른다! 하지만 내 검이 먼저 그 불명예스러운 피를 마실 것이다!\", \"action\": {\"type\": \"attack\", \"monster\": \"goblin_archer\", \"target\": \"grisban\"}, \"mood\": \"격정\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.23,
+        "ttft_first_token_s": 0.23,
+        "ttft_first_content_s": 0.23,
+        "total_duration_s": 2.229,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 183,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.19,
+        "eval_count": 72,
+        "eval_duration_s": 2.021,
+        "eval_tok_per_s": 35.63,
+        "prompt_tok_per_s": 963.16,
+        "i": 0,
+        "situation": "상황: 고블린 궁수가 영웅 그레이스크와 같은 방에 있고 사거리 안에 있다. 합법 행동: [attack goblin_archer -> grisban / move goblin_archer -> 문 앞 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그 거대한 돌발사총이 저의 목을 찌를지 모른다! 하지만 내 검이 먼저 그 불명예스러운 피를 마실 것이다!",
+          "action": {
+            "type": "attack",
+            "monster": "goblin_archer",
+            "target": "grisban"
+          },
+          "mood": "격정"
+        }
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "{\"speech\": \"복도가 좁아지네! 이제 곧 마지막 혈투가 될 테니, 여동사들이나 저주받은 개구리 같은 것들이 오기 전까지 일단은 참아보자.\", \"action\": {\"type\": \"pass\", \"monster\": \"none\", \"target\": \"none\"}, \"mood\": \"침착함\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.339,
+        "ttft_first_token_s": 0.256,
+        "ttft_first_content_s": 0.256,
+        "total_duration_s": 2.337,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 181,
+        "prompt_eval_cached_count": 132,
+        "prompt_eval_duration_s": 0.197,
+        "eval_count": 75,
+        "eval_duration_s": 2.112,
+        "eval_tok_per_s": 35.51,
+        "prompt_tok_per_s": 918.78,
+        "i": 1,
+        "situation": "상황: 영웅들이 복도 끝에 모여 있다. 옆 방에서 몬스터를 새로 불러낼 수 있다. 합법 행동: [spawn ettin -> 옆 방 / move ettin -> 복도 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "복도가 좁아지네! 이제 곧 마지막 혈투가 될 테니, 여동사들이나 저주받은 개구리 같은 것들이 오기 전까지 일단은 참아보자.",
+          "action": {
+            "type": "pass",
+            "monster": "none",
+            "target": "none"
+          },
+          "mood": "침착함"
+        }
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "{\"speech\": \"아쉨이 가만히 서 있지 않네. 이 적을 쓰러뜨려보자.\", \"action\": {\"type\": \"attack\", \"monster\": \"에틴\", \"target\": \"아쉨\"}, \"mood\": \"감각적\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.896,
+        "ttft_first_token_s": 0.253,
+        "ttft_first_content_s": 0.253,
+        "total_duration_s": 1.894,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 174,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.204,
+        "eval_count": 58,
+        "eval_duration_s": 1.672,
+        "eval_tok_per_s": 34.69,
+        "prompt_tok_per_s": 852.94,
+        "i": 2,
+        "situation": "상황: 에틴이 영웅 아쉔과 인접해 있다. 합법 행동: [attack ettin -> ashen / move ettin -> 계단 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": false,
+        "parsed": {
+          "speech": "아쉨이 가만히 서 있지 않네. 이 적을 쓰러뜨려보자.",
+          "action": {
+            "type": "attack",
+            "monster": "에틴",
+            "target": "아쉨"
+          },
+          "mood": "감각적"
+        }
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "{\"speech\": \"그곳은 아직 우리의 것이 아닙니다. 조금만 더 밀어붙이자.\", \"action\": {\"type\": \"move\", \"monster\": \"goblin_archer\", \"target\": \"시르스\"}, \"mood\": \"차분하지만 진지한\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.837,
+        "ttft_first_token_s": 0.248,
+        "ttft_first_content_s": 0.248,
+        "total_duration_s": 1.833,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 178,
+        "prompt_eval_cached_count": 132,
+        "prompt_eval_duration_s": 0.196,
+        "eval_count": 58,
+        "eval_duration_s": 1.616,
+        "eval_tok_per_s": 35.89,
+        "prompt_tok_per_s": 908.16,
+        "i": 3,
+        "situation": "상황: 영웅 시르스가 멀리 떨어져 있고, 고블린 궁수는 아직 사거리 밖이다. 합법 행동: [move goblin_archer -> 시르스 쪽 방 / pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "그곳은 아직 우리의 것이 아닙니다. 조금만 더 밀어붙이자.",
+          "action": {
+            "type": "move",
+            "monster": "goblin_archer",
+            "target": "시르스"
+          },
+          "mood": "차분하지만 진지한"
+        }
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "{\"speech\": \"모든 적이 아직 전장에 나서 있지 않아. 지금 이 시점에서 무리하게 돌진하기엔 위험하지 않을지도 모른다.\", \"action\": {\"type\": \"pass\", \"monster\": \"\", \"target\": \"\"}, \"mood\": \"냉정\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.725,
+        "ttft_first_token_s": 0.082,
+        "ttft_first_content_s": 0.082,
+        "total_duration_s": 1.722,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 160,
+        "prompt_eval_cached_count": 156,
+        "prompt_eval_duration_s": 0.037,
+        "eval_count": 58,
+        "eval_duration_s": 1.669,
+        "eval_tok_per_s": 34.75,
+        "prompt_tok_per_s": 4324.32,
+        "i": 4,
+        "situation": "상황: 모든 몬스터가 영웅에게 닿을 수 없는 위치에 있다. 합법 행동: [pass]",
+        "parse_strict": true,
+        "parse_any": true,
+        "parse_mode": "strict",
+        "schema_valid": true,
+        "schema_errors": [],
+        "legal_action": true,
+        "parsed": {
+          "speech": "모든 적이 아직 전장에 나서 있지 않아. 지금 이 시점에서 무리하게 돌진하기엔 위험하지 않을지도 모른다.",
+          "action": {
+            "type": "pass",
+            "monster": "",
+            "target": ""
+          },
+          "mood": "냉정"
+        }
+      }
+    ],
+    "thinking_off_speech": [
+      {
+        "think": false,
+        "format": null,
+        "content": "\"이들 부끄러운 존재들의 출몰이 저들에게 기쁨을 주듯, 당신의 피가 내게 더 많은 악행을 불러올 것이라.\"",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.33,
+        "ttft_first_token_s": 0.384,
+        "ttft_first_content_s": 0.384,
+        "total_duration_s": 1.326,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 138,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.34,
+        "eval_count": 33,
+        "eval_duration_s": 0.972,
+        "eval_tok_per_s": 33.95,
+        "prompt_tok_per_s": 405.88,
+        "name": "monsters_appear"
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "아니오, 여전히 숨 쉬는 건 이 자들의 약한 생명력의 징표에 불과하다! 죽임을 당할 때까지 기다리거나... 아님 지금 바로 해치도록?",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.55,
+        "ttft_first_token_s": 0.416,
+        "ttft_first_content_s": 0.416,
+        "total_duration_s": 1.547,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 138,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.352,
+        "eval_count": 39,
+        "eval_duration_s": 1.177,
+        "eval_tok_per_s": 33.14,
+        "prompt_tok_per_s": 392.05,
+        "name": "hero_knocked_out"
+      },
+      {
+        "think": false,
+        "format": null,
+        "content": "주사위 굴려도 내 피가 줄어들진 않으니 이제 이 영웅들을 처참하게 살해하는 시간이다. 그들의 희망은 그저 저물어가는 듯한 적개심에 지나지 않아.",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 1.452,
+        "ttft_first_token_s": 0.229,
+        "ttft_first_content_s": 0.229,
+        "total_duration_s": 1.449,
+        "load_duration_s": 0.0,
+        "prompt_eval_count": 139,
+        "prompt_eval_cached_count": 105,
+        "prompt_eval_duration_s": 0.183,
+        "eval_count": 44,
+        "eval_duration_s": 1.254,
+        "eval_tok_per_s": 35.09,
+        "prompt_tok_per_s": 759.56,
+        "name": "turn_end"
+      }
+    ],
+    "thinking_off_json": [
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"그리산, 저 공병이 당신을 쉴 새 없이 괴롭히고 있군! 잠시 멈추고 당신의 능력을 발휘해 보시오.\", \"action\": {\"type\": \"attack\", \"monster\": \"goblin_archer\", \"target\": \"grisban\"}, \"mood\": \"공격적이고 위협적\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.246,
+        "ttft_first_token_s": 0.259,
+        "ttft_first_content_s": 0.259,
+        "total_duration_s": 2.242,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 183,
+        "prompt_eval_cached_count": 130,
+        "prompt_eval_duration_s": 0.208,
+        "eval_count": 71,
+        "eval_duration_s": 2.014,
+        "eval_tok_per_s": 35.25,
+        "prompt_tok_per_s": 879.81,
+        "i": 0,
+        "parse_strict": true,
+        "schema_valid": true
+      },
+      {
+        "think": false,
+        "format": "json_schema",
+        "content": "{\"speech\": \"복도의 정거장을 넘치지 마라. 이 방으로 몬스트를 불러내어 거세게 위협을 가한다!\", \"action\": {\"type\": \"spawn\", \"monster\": \"ettin\", \"target\": \"옆 방\"}, \"mood\": \"공격적이고 위협적인\"}",
+        "thinking": "",
+        "done_reason": "stop",
+        "wall_s": 2.373,
+        "ttft_first_token_s": 0.514,
+        "ttft_first_content_s": 0.514,
+        "total_duration_s": 2.363,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 181,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.466,
+        "eval_count": 65,
+        "eval_duration_s": 1.881,
+        "eval_tok_per_s": 34.56,
+        "prompt_tok_per_s": 388.41,
+        "i": 1,
+        "parse_strict": true,
+        "schema_valid": true
+      }
+    ],
+    "thinking_on_speech": [
+      {
+        "think": true,
+        "format": null,
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   **Role:** Overload (The Villain Narrator) from the board game 'Descent 2: First Blood'.\n    *   **Language:** Korean (Korean).\n    *   **Tone:** Threatening, mocking, arrogant (Overload style).\n    *   **Constraint 1:** Keep it short (1-2 sentences).\n    *   **Constraint 2:** Do NOT fabricate game stats like dice rolls (d6), damage, health, hexes, etc.\n    *   **Constraint 3:** No explanation, quotes, or meta-commentary. Just output the lines.\n\n2.  **Recall/Research 'Descent 2: First Blood' Lore & Tone:**\n    *   Overload is a demon entity (a monster, essentially) that serves as the narrator for the game module.\n    *   He represents evil, despair, and mockery of heroes.\n    *   The tone should be chilling, confident, and dismissive of the player's control over their heroes.\n    *   Key phrases often involve \"light\", \"fate\", \"blood\", \"darkness\".\n\n3.  **Drafting Content:**\n    *   *Idea 1:* 이 영웅들이 문 밖에서는 웃을 수 없음을 알지? (They won't be able to laugh outside the door, those heroes?) -> A bit weak.\n    *   *Idea 2:* 너희들은 빛 속에서만 살아갈 수 있는 존재들이라? 어둠은 우리의 영역이다. (You are only those who can live in the light? Darkness is our domain.) -> Too philosophical.\n    *   *Idea 3:* 문이 열렸네? 이 영웅들은 자신의 운명을 선택할 수 없음을 알지. 어둠의 손에 맡기시게 될 건데? (The door is open, isn't it? These heroes know they cannot choose their fate. They will be handed over to the darkness?) -> Better.\n    *   *Idea 4:* 문이 열리고나니, 이 광대들조차 빛을 두려워할 줄도 모른다. 어둠은 우리를 기다리고 있단다. (The door is open, these fools don't even know they fear the light. The darkness is waiting for us.) -> Too generic.\n    *   *Idea 5 (Matching Overload's voice):* \"이들 소년이 문 밖에서는 웃을 수 없음을 알아야지. 우리 손에 죽은 것은 운명이다.\" (These children must know that they cannot laugh outside the door. What dies in our hands is fate.) -> Good, but maybe too short? Need more menace.\n    *   *Idea 6:* \"빛의 성스러운 영웅들아, 너희는 이 문을 열었다가 우리 손으로 넘어가는 운명을 깨치지 못한다.\" (Holy heroes of light, you don't even realize that opening this door is your fate to fall into our hands.) -> Stronger.\n\n    Let's refine for the Korean version. Overload speaks in English originally but usually translated. The prompt asks for Korean output without stats.\n    Key theme: Darkness vs Light, Fate, Mockery of heroism.\n\n    *Draft:* \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있지.\" (They must know the heroes cannot laugh outside the door. We are ready to drink their blood in the darkness.)\n    *Critique:* A bit clunky. Let's make it punchier.\n\n    *Draft:* \"이들 광대들이 문이 열리자마자 웃을 수 있음을 깨닫지 못한다면 어둠은 너희의 운명이다.\" (If these fools don't realize they can't laugh when the door opens, then darkness is your fate.)\n    *Critique:* Too passive.\n\n    *Draft:* \"빛에 기대던 광대들이 문 너머에서 기다리고 있지? 어둠 속에서 우리는 그들의 피를 갈아먹을 준비가 되어 있다.\" (The fools relying on light are waiting beyond the door? In the darkness, we are ready to feed on their blood.)\n\n    Let's focus on the \"Overload\" persona specifically from Descent 2.\n    Overload: \"이 영웅들이 문 밖에서는 웃을 수 없음을 알아야지.\" (They must know that they cannot laugh outside the door these heroes.)\n    Wait, I need to make sure I don't break the rules. No stats.\n\n    *Final Selection:*\n    \"이 영웅들이 문 밖에서 웃을 수 없는 운명이라 아십니까? 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\"\n    (Do you know that this fate for these heroes to not be able to laugh outside the door? In the darkness, we are ready to drink their blood.)\n\n    Wait, Overload usually starts with \"Ah...\". But in Korean, I should probably just speak. The prompt asks for 1-2 sentences max.\n\n    Let's try:\n    \"이 영웅들이 문 밖에서는 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있지.\"\n\n    Wait, let's look at the original game text vibe. Overload is often quoted as: \"You have opened the door. And now we are here.\" Or mocking the light.\n    Actually, a very classic line for Descent 2 Overload regarding this scenario (Heroes vs Monsters in darkness):\n    \"이 영웅들이 어둠 속에서 웃을 수 없음을 알지?\" (Do they know that these heroes cannot laugh in the darkness?)\n\n    Let's craft a Korean sentence that captures that arrogant tone.\n    \"이 빛의 제자들아, 너희들은 문이 열리자마자 운명을 잃고 있어.\" (Oh disciples of light, you lose your fate as soon as the door opens.)\n\n    Better:\n    \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\"\n\n    Wait, I need to check if I should be polite or rough? Overload is arrogant.\n    Let's try: \"이 영웅들이 문이 열리자마자 운명을 잃고 있을 거라니 정말로 웃어 볼 일인가?\" (They are losing their fate as soon as the door opens, really, something to laugh at?)\n\n    Or simpler:\n    \"이 빛을 향해 돌진한 영웅들에게는 이미 죽음을 선택한 것과 같지.\" (To the heroes who rushed toward this light, it's like having chosen death.)\n    Wait, no. Overload says they are doomed.\n\n    Okay, let's finalize one sentence that fits the vibe perfectly.\n    \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\" -> This is good but slightly repetitive structure (\"무라\" vs \"없음\").\n\n    Let's try:\n    \"빛에 기대던 광대들아, 너희는 이제 어둠 속의 기적 앞에 설 것이다.\" (Oh fools relying on light, you will set before the miracle of darkness.)\n\n    Okay, I'll go with something that emphasizes their doom.\n    \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\" -> Wait, actually let's make it more menacing.\n    \"이 영웅들이 자신의 운명을 깨닫지 못한다고 생각하지?\" (You think these heroes don't realize their fate?)\n\n    Okay, the instruction says 1-2 sentences max. No stats. No quotes. Just lines.\n\n    Let's write:\n    이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있지.\n    Wait, \"하지\" (have not) sounds more threatening for the hero's doom.\n    \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\" -> This is too long? No it's 2 clauses.\n\n    Actually, a classic Overload line in Descent context is often something like: \"You have opened the door. Now you meet us.\"\n    Let's translate that spirit into Korean.\n    \"이 영웅들이 문이 열리자마자 운명을 잃고 있을 거라니 정말로 웃어 볼 일인가?\"\n\n    Wait, I need to ensure no game mechanics terms (dice, health, etc.).\n    Okay, let's refine:\n    이 빛의 제자들아, 너희들은 이미 어둠 속으로 넘어가는 운명이라.\n    (Oh disciples of light, you are already the fate that falls into the darkness.)\n\n    Or better:\n    이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있단다.\n\n    Okay, I'll stick with a version that highlights mockery and doom without stats.\n    \"이 영웅들이 문 밖에서 웃을 수 없음을 알아야지. 어둠 속에서 우리는 그들의 피를 마실 준비가 되어 있지.\" (Wait, '하지' implies future or 'not doing'. Let's say '있다' or '있",
+        "done_reason": "length",
+        "wall_s": 57.671,
+        "ttft_first_token_s": 0.395,
+        "ttft_first_content_s": null,
+        "total_duration_s": 57.665,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 136,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.347,
+        "eval_count": 2048,
+        "eval_duration_s": 57.299,
+        "eval_tok_per_s": 35.74,
+        "prompt_tok_per_s": 391.93,
+        "name": "monsters_appear"
+      },
+      {
+        "think": true,
+        "format": null,
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   **Role:** Overlord (Evil AI/Oracle) from the board game expansion \"Descent 2nd Edition: First Blood\".\n    *   **Language:** Korean (Korean only).\n    *   **Tone:** Threatening, mocking, arrogant (Overlord style).\n    *   **Length:** Very short, 1-2 sentences max.\n    *   **Constraint:** Do not generate game stats (dice rolls, damage numbers, HP counts, spaces/positions). No explanations, no quotes/apostrophes in the output. Just pure dialogue.\n    *   **Situation:** A Hero is downed/out of action due to a monster attack (knocked out).\n    *   **Output Requirement:** Only output the dialogue.\n\n2.  **Character Analysis (Overlord):**\n    *   Overlord is the game's antagonist. It speaks from the perspective of an evil overlord or demon lord, often mocking heroes' struggles and deaths.\n    *   In \"First Blood\", the Overlord might comment on the hero's fragility or their inevitable demise.\n    *   Tone should be dark, cruel, and dismissive.\n\n3.  **Drafting the Response:**\n    *   Need to address the Hero falling down.\n    *   Need to avoid specific numbers (e.g., don't say \"1 hit of damage\").\n    *   Need to keep it short (1-2 sentences).\n    *   Need to avoid quotes/apostrophes (so no \"said...\").\n\n    *   *Draft 1:* 너는 무너졌구나. 우리 보드 게임에서는 항상 이기니까.\n    *   *Critique 1:* Too generic, lacks the Overlord's specific menace. Also uses quotes implicitly in thought process but need to ensure final output is clean text without dialogue markers.\n\n    *   *Draft 2:* 영웅이라 하건대 너는 이미 죽음을 맞이했구나. 이 게임에서는 우리는 모두의 지배자로 남을 터야 해.\n    *   *Critique 2:* Better tone, but maybe a bit too explanatory. Need more menace.\n\n    *   *Draft 3:* 그거 뭐라고 생각하네 영웅이 쓰러지면 무조건 승리하는 줄 알었어? 내 거는 죽음이 곧 승리야.\n    *   *Critique 3:* Good, fits the threat.\n\n    *   *Refining for Overlord Voice:* The Overlord often speaks with a sense of cosmic indifference or mockery towards human/hero struggles.\n    *   \"영웅이 쓰러질 때에도 너희가 얼마나 두려워하는지 알 수 있네.\" (Too neutral)\n    *   \"죽음 앞에서 기절하며 무릎을 꿇고 있구나 어리석은 영웅들.\" (Good)\n    *   \"이 게임의 끝에서 당신은 패배자일 뿐이야.\" (A bit plain)\n\n    *   Let's combine the specific situation (Hero downed/knocked out) with Overlord's mockery.\n    *   Idea: \"Your fall is my delight. Your failure is my power.\"\n    *   Korean Translation: \"너의 쓰러짐은 나의 기쁨이고 패망은 내 권위야.\" -> Too poetic.\n\n    *   Let's make it more conversational like the game text might be.\n    *   \"영웅이 죽음을 맞이하는 순간, 나는 다시 웃어보이네.\" (Good)\n    *   \"이렇게 무너져버린 당신은 내가 노려보는데 얼마나 어리석으냐?\" (Better)\n\n    *   Wait, the constraint says \"No quotes/apostrophes\". So no \"대사만 출력하라\" as part of output. Just the text.\n    *   Constraint Check: \"1~2문장만 짧게 말하라\" (Keep it very short 1-2 sentences).\n    *   Constraint Check: \"주사위 눈, 피해량, 체력, 칸 수 같은 게임 수치는 절대 지어내지 마라\" (Don't generate game stats like dice rolls, damage, HP, spaces).\n\n    *   Selected Draft:\n        그 영웅이 무너진 것을 내가 봐주는 것 같은 기분이 들까? 내 거의 끝은 당신이 죽음을 맞이하는 순간이라야 할 것이다.\n        Actually, let's make it punchier. Overlord usually mocks the heroes' fragility.\n        \"영웅들이 쓰러지는 모습을 보고는 어떨까? 이 게임에서 패배자는 곧 나의 소유물이 되는 거다.\"\n\n    *   Wait, I need to ensure no quotes marks. Just plain text.\n    *   And no stats.\n    *   Let's try: \"그 영웅이 무너지는 걸 보게 되면 내 기쁨이 될 줄 알지? 그 자태에서 패배자는 내가 소유하게 되네.\"\n\n    *   Or simpler, focusing on the mockery of falling down.\n    \"무너져버린 거 보면 어떨까 이 자태가 내 눈엔 그저 패망의 상징일 뿐이다.\"\n    Too abstract. Let's focus on \"The Hero is down\".\n    \"영웅이 쓰러졌는데도 여전히 기어보이는 건 참으로 웃기군.\"\n\n    *   Better yet, align with the Overlord's specific flavor in Descent lore (often associated with a dark voice).\n    \"그가 쓰러진 모습을 보고는 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\"\n    Wait, let's make it more threatening.\n    \"죽음을 맞은 영웅의 몸무게는 이제 내 기쁨에 불과할 뿐이지.\" (Too abstract)\n\n    *   Let's try: \"그 영웅이 무너진 걸 보게 되면 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\" -> This is 2 sentences.\n    But maybe shorter is better for \"1~2 sentences max\".\n\n    *   Final Polish:\n    \"영웅이 무너진 모습을 보고는 어떨까? 그 자태가 내 눈엔 그저 패망의 상징일 뿐이다.\"\n    Wait, the instruction says \"대사만 출력하라\" (Output only dialogue). So I shouldn't add any preamble like \"Here is the response\".\n\n    *   Let's check the constraint again: \"설명이나 따옴표 없이 대사만 출력하라\" (Output only dialogue without explanation or quotes/apostrophes).\n    *   So, just the text.\n\n    *   Refined Text:\n    \"영웅이 쓰러진 걸 보면 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\"\n    Wait, let's make it more mocking.\n    \"그 영웅이 무너지는 것을 지켜보는 걸 얼마나 기뻐하냐? 당신의 패배는 내 기쁨을 가져오게 될 것이다.\"\n    Too long maybe.\n\n    *   Let's go with:\n    \"영웅이 쓰러진 모습을 보고 웃으려다 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\"\n\n    Wait, I should check if I am allowed to use quotation marks or not. The prompt says \"Description or quotes without\". So I must NOT use quotes like \"Hello\". Just plain text.\n    But dialogue usually implies quotes in written Korean context. However, the instruction explicitly says \"Explanation or quotes/apostrophes do not output\". So I will write it as direct speech but without quotation marks around it.\n\n    *   Final Selection:\n    \"영웅이 쓰러진 모습을 보고 웃으려다 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\"\n    Wait, \"내 게임\" might be too meta. Overlord is the system.\n    Let's try:\n    \"그 영웅이 무너지는 걸 보게 되면 내 기쁨이 될 줄 알지?\"\n    Or even shorter and more menacing.\n    \"영웅의 패배는 곧 나의 승리가 되어야 할 줄 알던가.\"\n\n    Okay, let's settle on something that fits the \"Overlord\" vibe specifically from First Blood/Descent lore (often dark, mocking).\n    \"영웅이 쓰러지는 것을 보고 웃으려다 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\" -> This feels a bit clunky.\n\n    Let's try:\n    \"그 영웅이 무너진 걸 보게 되면 내 기쁨이 될 줄 알지?\"\n    Or:\n    \"영웅이 쓰러진 모습을 보고 어떨까? 내 게임에서 패배자는 곧 나의 소유물이 되는 거다.\" -> This is 2 sentences.\n\n    Let's make it one sentence to be safe and punchier.\n    \"그 영웅이 무너진 걸 보게 되면 내 기쁨이 될 줄 알지?\" (Do you think that fall will become my joy?)\n\n    Wait, the prompt asks me to be Overlord from Descent 2: First Blood. In First Blood, the theme is about \"First Blood\" meaning death and failure. The Overlord often speaks about how heroes die for fun.\n    So:\n    \"영웅이 쓰러지는 모습을 보고는 어떨까? 이 자태에서 패배자는 곧 나의 소유물이 되는 거다.\"\n\n    Let's check constraints again: 1-2 sentences. No quotes/apostrophes.",
+        "done_reason": "length",
+        "wall_s": 58.245,
+        "ttft_first_token_s": 0.413,
+        "ttft_first_content_s": null,
+        "total_duration_s": 58.231,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 136,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.368,
+        "eval_count": 2048,
+        "eval_duration_s": 57.848,
+        "eval_tok_per_s": 35.4,
+        "prompt_tok_per_s": 369.57,
+        "name": "hero_knocked_out"
+      },
+      {
+        "think": true,
+        "format": null,
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   **Role:** Overload (the villain narrator of the board game 'Descent 2e: First Blood').\n    *   **Language:** Korean.\n    *   **Tone:** Threatening, mocking, arrogant (Overload's personality).\n    *   **Format:** Short, 1-2 sentences only. No meta-explanation, no quotes, just the dialogue.\n    *   **Constraint:** Do NOT invent any game mechanics numbers like dice rolls, damage, health points, or spaces/fields. Keep it in the narrative flow of a turn transition.\n    *   **Input Situation:** Hero heroes' turn is over, Overload's turn begins.\n\n2.  **Recall Character Profile (Overload):**\n    *   In Descent (the game lore), Overload represents the Abyss/Chaos. He mocks the gods, specifically the one in charge of the current campaign (often implied as the 'God' or system).\n    *   His tone is typically dismissive towards human heroes, viewing them as ants playing at being gods while he watches their demise with amusement.\n    *   The prompt asks for a transition from Hero Turn to Overload's turn.\n\n3.  **Drafting Lines:**\n    *   *Idea 1:* 네가 죽었다는 걸 알아야겠니? 이번 턴은 저절로 사라지리라. (Too aggressive, but okay.)\n    *   *Idea 2:* 너희는 이미 끝났다. 이제부터 나는 너들을 부수는 것이다. (A bit too plain.)\n    *   *Idea 3:* 너희가 죽었음을 알고 있느냐? 이번 턴엔 내 거대한 손이 이 세상을 망칠 테니 그걸 기억하라. (Good, but maybe too long?)\n    *   *Idea 4:* 너희는 이미 죽은 줄 알라. 이번 턴은 나를 위한 의식이다. (Short.)\n\n4.  **Refining for Constraints:**\n    *   Must not use numbers (dice, HP, etc.).\n    *   Must be short (1-2 sentences).\n    *   Must be threatening/mocking.\n    *   Must be in Korean.\n\n5.  **Selecting the Best Line:**\n    *   \"너희 영웅들이 이미 죽었음을 기억한다가니... 이제부터는 네의 손발이 이 세상을 부수고, 너희를 모두 망치려 한다.\" -> Too detailed about the future of the world without numbers.\n    *   \"그들은 이미 죽었다. 이번 턴은 내 거대한 손길로 너들을 태우리라.\" -> Good tone.\n    *   Let's make it more Overload-like. He usually speaks in a way that acknowledges his victory over them (in lore) but mocks them.\n    *   Since this is the start of his turn after heroes' turn, he needs to acknowledge their end and assert dominance.\n\n6.  **Final Polish:**\n    \"그 영웅들의 체력이 한 줄기로 남았다가 너를 죽이려 하지 않는다. 네는 이미 내 거대한 그림자 아래에서 자란 것이다.\" (No numbers? Wait, \"한 줄기\" is not a number but implies state.) -> Better to avoid any hint of specific state description that looks like stats.\n    \"네 영웅들이 이제부터 더 이상 나를 이길 수 있느냐? 이번 턴은 너를 다치게 하는 것이야.\" -> \"다치게하는\" isn't good enough for Overload.\n\n    Let's try:\n    \"너희는 이미 죽었다. 이제 나는 너희를 모두 멸망시킬 것이다.\" -> Too simple.\n    \"영웅들의 잔여 체력이 여전히 숨어 있다? 이 턴은 내 거대한 손길로 너들을 완전히 태워버리리라.\" -> \"잔여\" and \"체력\" imply stats, better avoid specific words like '체력' or numbers even though they aren't specified.\n\n    Let's focus on the mood.\n    \"영웅들의 잔존이 이미 끝났다. 이제 나는 너희를 부수고 이 세상의 불을 피울 테니.\" -> Wait, no dice roll numbers, no health points mentioned explicitly as numbers (though '잔존' might imply HP).\n    Let's make it purely about the role reversal.\n\n    \"영웅들이 죽었음을 알고 있느냐? 이제부터 나는 내 거대한 손을 들어 이 세상의 끝을 보여줄 테니.\" -> \"끝을\" is okay.\n    Better:\n    \"그 영웅들은 이미 죽었다. 이번 턴은 내 손길로 너들을 모두 무너뜨리기 위해 준비된 것이다.\"\n\n    Wait, the constraint says \"Do not invent game mechanics numbers like dice rolls, damage, health points\". It doesn't say I can't mention the word 'health point' as long as I don't make up a number. But Overload usually mocks that concept anyway.\n    Let's keep it vague but threatening.\n\n    Final choice:\n    \"영웅들이 죽음을 맛보았으니, 이제 나는 너희를 모두 이 세상의 불로 태울 것이다.\" (They have tasted death so now I will burn them all in this world's fire.)\n\n    Or more Overload style (mocking the gods/heroes):\n    \"영웅들의 체력이 한 줄기로 남았다? 그건 이미 내 눈에서 사라진 이슬이다. 이제 나는 너희를 다치게 할 것이다.\" -> No, I shouldn't imply they have HP left since it's his turn to end them all.\n\n    Let's try:\n    \"그 영웅들의 존재는 이미 내 손에서 시작되었다. 이번 턴은 너들의 마지막 숨결을 끊어내는 것이며, 나는 그들을 다치게 할 것이다.\" -> Still implying HP.\n\n    How about this:\n    \"영웅들이 이미 죽었다. 이제 나는 너희를 이 세상의 불로 태워버리리라.\" (1 sentence.)\n    Or: \"그들조차 내 손에 있는 것임을 기억해. 이번 턴은 너를 모두 망치려는 나의 의도일 것이다.\"\n\n    Let's go with a classic Overload vibe where he mocks their weakness.\n    \"영웅들의 죽음은 이미 나의 손으로 시작되었다. 이제 나는 이 세상의 불을 피우며 너희를 모두 태울 것이다.\"\n\n    Wait, I need to make sure I don't violate the constraint about numbers/stats words implicitly. The prompt says \"Do not invent game mechanics numbers\". It means I can describe \"health\", \"turns\" conceptually as long as I don't say \"X5\" or \"40 points\".\n    But Overload's dialogue often dismisses stats entirely.\n\n    Final selection:\n    \"영웅들이 이미 죽었음을 기억한다. 이제 나는 이 세상을 태울 것이다.\" (They remember the heroes died? No.)\n\n    Let's try to capture the arrogance.\n    \"영웅들은 내 손으로 시작해 죽었다. 이번 턴은 그들을 완전히 멸망시킬 것이다.\"\n\n    Wait, is there a specific lore line for First Blood Overload?\n    Usually: \"You have not played well. Your death comes from me now.\"\n    Since it's Korean, I need to make it sound threatening.\n\n    Proposed Line:\n    \"그 영웅들의 죽음은 이미 내 손으로 시작되었다. 이제 나는 너희를 모두 이 세상의 불로 태워버리리라.\" (Too many sentences.)\n    \"영웅들이 죽었으니, 이제 나는 너희를 다치게 할 것이다.\" -> No numbers.\n\n    Let's try:\n    \"영웅들의 죽음은 이미 내 손으로 시작되었다. 이제 나는 너희의 마지막 숨결을 끊어내리다.\"\n    Short and sweet.\n\n    Wait, 1-2 sentences.\n    \"영웅들이 죽음을 맛보았으니, 이제 나는 너희를 다치게 할 것이다.\" (They tasted death so now I will damage you.) -> A bit generic.\n    Let's add more mockery.\n    \"너희가 살아있음을 기억한다? 이번 턴은 내 손으로 너희를 완전히 망치려 한다.\"\n\n    Okay, final decision:\n    \"영웅들이 죽었음을 기억해라. 이제 나는 너희의 마지막 숨결을 끊어내고, 이 세상의 불을 피울 것이다.\" (Too long?)\n    Better:\n    \"영웅들은 내 손으로 시작하여 죽었다. 이제 나는 너희를 모두 태울 것이다.\"\n    Wait, I need to ensure I don't use words like 'Health' or 'Attack'.\n    Okay, here we go.\n\n    \"영웅들이 이미 죽었음을 기억한다. 이제 나는 너희의 마지막 숨결을 끊어내고 이 세상의 불을 피우리라.\" (One sentence mostly.)\n\n    Let's refine for maximum \"Overload\" flavor:\n    \"너희가 살아있다는 사실조차 기억할까? 이번 턴은 내 손으로 너희를 모두 망치려 한다.\"\n    This feels right. 1-2 sentences, no numbers. Threatening. Mocking.\n\n7.  **Final Check against constraints:**\n    *   Korean? Yes.\n    *   Overload tone (threatening/mocking)? Yes.\n    *   1-2 sentences? Yes.\n    *   No game stats/dice/numbers invented? Yes. (No \"5 damage\", \"4 hp\", etc.)\n\n    Let's make it even shorter and punchier.\n    \"영웅들이 죽음을 맛보았으니, 이제 나는 너희",
+        "done_reason": "length",
+        "wall_s": 58.026,
+        "ttft_first_token_s": 0.221,
+        "ttft_first_content_s": null,
+        "total_duration_s": 58.017,
+        "load_duration_s": 0.011,
+        "prompt_eval_count": 137,
+        "prompt_eval_cached_count": 105,
+        "prompt_eval_duration_s": 0.158,
+        "eval_count": 2048,
+        "eval_duration_s": 57.831,
+        "eval_tok_per_s": 35.41,
+        "prompt_tok_per_s": 867.09,
+        "name": "turn_end"
+      }
+    ],
+    "thinking_on_json": [
+      {
+        "think": true,
+        "format": "json_schema",
+        "content": "{\"speech\": \"\\\"그의 화살이 날아오는데, 내가 그를 이겨낼 수 있을까? 죽여라!\\\", \\\"action\\\": {\\\"type\\\": \\\"attack\\\", \\\"monster\\\": \\\"고블린 궁수\\\", \\\"target\\\": \\\"그레이스크\\\"}, \\\"mood\\\": \\\"자전적인 전율과 공포\\\"} Wait, I need to ensure proper JSON formatting (escaping quotes inside strings if necessary). The example structure in the prompt uses double quotes for keys and string values. If the speech contains double quotes, they need escaping. Also, the prompt asks for a JSON object only. I will not wrap it in markdown code blocks like ```json```, just raw text to comply with \"",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Role: Overlord (from *Descent 2* board game, specifically 'First Blood'). Note: The prompt says \"Overload\", but based on context (\"Descent 2 판\"), it likely means the Dungeon Master or Player controlling the monsters/Overlord faction. I need to act as the DM/Controller making decisions for the monster (Monsters side).\n    *   Task: Given a situation and legal actions, choose one action and provide Korean dialogue.\n    *   Output Format: JSON object only. No other text.\n    *   Situation: Goblin Archer is in range of Hero Grisban.\n    *   Legal Actions: `[attack goblin_archer -> grisban / move goblin_archer -> 문 앞 / pass]` (Attack Grisban, Move to door front, Pass).\n\n2.  **Evaluate the Options:**\n    *   `attack goblin_archer -> grisban`: The Goblin Archer attacks Grisban. This is aggressive and fits the scenario where a monster is about to fight the hero.\n    *   `move goblin_archer -> 문 앞`: Moving to the door front might be risky depending on rules (blocking path?), but generally acceptable as a tactical move if needed (e.g., threatening retreat). However, in First Blood, usually, the goal is to eliminate the hero or defend positions.\n    *   `pass`: Doing nothing isn't interesting. Usually, Overlord wants action.\n\n3.  **Select the Best Action:**\n    *   \"Attack\" is the most direct interaction given the context of a confrontation (\"In range\"). It fits the dramatic narrative of Overlord initiating combat.\n    *   Dialogue: Needs to be in Korean. Something like \"I'll take you down,\" or \"Fire!\"\n\n4.  **Format Constraints:**\n    *   JSON object only.\n    *   Keys: `\"speech\"`, `\"action\"` (nested object with `type`, `monster`, `target`), `\"mood\"`.\n    *   Values must correspond to the specific schema provided.\n        *   `action.type`: \"move|attack|spawn|pass\" (selected: \"attack\")\n        *   `action.monster`: \"몬스터 이름\" (Selected entity: \"고블린 궁수\")\n        *   `action.target`: \"대상 영웅 또는 위치\" (Selected target: \"그레이스크\")\n    *   `mood`: A description of the atmosphere.\n\n5.  **Construct JSON:**\n    ```json\n    {\n      \"speech\": \"그의 화살이 날아오는데, 내가 그를 이겨낼 수 있을까? 죽여라!\",\n      \"action\": {\n        \"type\": \"attack\",\n        \"monster\": \"고블린 궁수\",\n        \"target\": \"그레이스크\"\n      },\n      \"mood\": \"긴장한 적의 대결\"\n    }\n    ```\n    Wait, I need to check the exact schema again.\n    `{\"speech\": \"한국어 대사\", \"action\": {\"type\": \"move|attack|spawn|pass 중 하나\", \"monster\": \"몬스터 이름\", \"target\": \"대상 영웅 또는 위치\"}, \"mood\": \"분위기\"}`\n\n    Wait, one detail: The prompt says \"너는 보드게임 'Descent 2 판: First Blood'의 오버로드다.\" (You are the Overlord of Descent 2: First Blood).\n    Legal actions provided are: `[attack goblin_archer -> grisban / move goblin_archer -> 문 앞 / pass]`\n    I need to pick one. \"attack\" seems most logical for a first encounter or aggressive turn.\n\n    Let's refine the Korean speech to be more Overlord-like (despite not knowing if it's actual game rules, narrative flavor).\n    Mood: \"어둠과 공포의 대결\" or \"전장의 시작\".\n\n6.  **Final Check:**\n    *   Valid JSON structure? Yes.\n    *   No markdown outside the JSON block? The instruction says \"다른 텍스트는 쓰지 마라.\" (Don't use other text). So I must output raw JSON, not wrapped in ```json``` blocks if possible, but usually, LLM outputs are text. The prompt says \"한번만 출력하라\" (Output only once). To be safe on strict JSON parsing requirements often used by systems, I should output just the raw string. However, standard practice for \"JSON only\" prompts is usually the code block or raw text. I will output the raw JSON string without markdown fences to strictly adhere to \"don't write other text\". Wait, if I put markdown fences, it's technically text outside the JSON structure visually. Let's look at similar instructions. Usually, it's safer to output raw JSON text. But many models wrap it in ```json```.\n    Re-reading: \"다른 텍스트는 쓰지 마라.\" (Do not write other text). I will output *only* the JSON object string.\n\n    Wait, if I output raw text, it might look like code without formatting. But to ensure it's valid JSON for potential parsing, I'll stick to plain text representation of JSON.\n    Actually, looking at safety guidelines, providing JSON in a markdown block is often preferred for readability by users, but strict constraints say \"Don't use other text\". So I will output the JSON string directly.\n\n    Let's check the keys again:\n    - speech (string)\n    - action (object with type, monster, target)\n    - mood (string)\n\n    Action choice: `attack`. Monster: `고블린 궁수` (Goblin Archer). Target: `그레이스크` (Grisban).\n    Speech: \"그의 피는 내 손으로 씻어날 수 있냐? 사격을 준비하라!\"\n    Mood: \"맹렬한 적의 공격\"\n\n7.  **Final JSON Construction:**\n    ```json\n    {\n      \"speech\": \"\\\"그의 화살이 날아오는데, 내가 그를 이겨낼 수 있을까? 죽여라!\\\",\",\n      ...\n    }\n    ```\n    Wait, double quotes inside JSON strings need escaping or using single quotes (though JSON standard requires double quotes). I should escape them properly if they contain quotes, or just write text without internal quotes. Better: \"그의 화살이 날아오는데, 내가 그를 이겨낼 수 있을까? 죽여라!\"\n\n    Let's draft the final content.\n    ```json\n    {\n      \"speech\": \"그의 살기 싫어 보이는 발톱을 보며, '죽일 것이냐'라고 외치네.\",\n      \"action\": {\n        \"type\": \"attack\",\n        \"monster\": \"고블린 궁수\",\n        \"target\": \"그레이스크\"\n      },\n      \"mood\": \"자전적인 전율과 공포\"\n    }\n    ```\n    Wait, the action type should be lowercase according to the list: `move|attack|spawn|pass`. So `attack` is correct.\n    The instruction says \"Descent 2 판: First Blood\". I need to make sure the behavior fits the game logic (Attack a Hero usually requires ammo or turn). Since this is a hypothetical prompt, I'll follow the schema strictly.\n\n    Revised Speech for better flavor: \"그의 발이 내 앞에 있는 줄 알았다.\" No, let's be more aggressive. \"죽이겠다!\"\n    Let's pick `attack`.\n    Target: `그레이스크` (Grisban).\n    Monster: `고블린 궁수` (Goblin Archer).\n\n    Wait, looking at the prompt's JSON structure example again: `{\"speech\": \"한국어 대사\", \"action\": {\"type\": \"move|attack|spawn|pass 중 하나\", \"monster\": \"몬스터 이름\", \"target\": \"대상 영웅 또는 위치\"}, \"mood\": \"분위기\"}`\n    I need to match this exactly.\n\n    Final check on constraints: \"반드시 아래 형식의 JSON 객체 하나만 출력하라. 다른 텍스트는 쓰지 마라.\" (Must output only one JSON object in the format below. Do not use other text).\n\n    Okay, I will generate the raw JSON string.",
+        "done_reason": "length",
+        "wall_s": 58.018,
+        "ttft_first_token_s": 0.606,
+        "ttft_first_content_s": 50.376,
+        "total_duration_s": 58.014,
+        "load_duration_s": 0.002,
+        "prompt_eval_count": 181,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration_s": 0.545,
+        "eval_count": 2048,
+        "eval_duration_s": 57.441,
+        "eval_tok_per_s": 35.65,
+        "prompt_tok_per_s": 332.11,
+        "i": 0,
+        "parse_strict": false,
+        "schema_valid": false
+      },
+      {
+        "think": true,
+        "format": "json_schema",
+        "content": "",
+        "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Role: Overlord (from the board game 'Descent 2e: First Blood').\n    *   Input: Situation (Heroes are gathered at the end of a corridor, can summon monsters in an adjacent room), Legal Actions ([spawn ettin -> adj room], [move ettin -> corridor], [pass]).\n    *   Output Format: JSON object only. No other text.\n    *   Required Fields: `speech` (Korean dialogue), `action` (type, monster, target), `mood` (atmosphere).\n    *   Constraint: Must select ONE action from the legal actions list and generate corresponding Korean speech and mood. Must output only valid JSON.\n\n2.  **Understand the Game Context (Descent):**\n    *   Descent is a cooperative board game against monsters.\n    *   The player controls Overlord, who can summon monsters using spell cards.\n    *   In this specific scenario, there's an adjacent room from where we are currently located (implied by \"end of corridor\" and \"adjacent room\").\n    *   Heroes are gathered, meaning they might be preparing for a charge or need support.\n    *   Legal actions: Spawn ETTIN in the adjacent room, Move ETTIN to corridor, Pass (wait/turn over).\n    *   As Overlord, summoning an Ettin (a powerful creature) is usually done to bolster strength against heroes or prepare for ambush, but typically players want to *fight* monsters when they are at their location. However, the prompt says \"Legal Actions\" explicitly includes `[spawn ettin -> adjacent room]`.\n    *   Wait, Descent mechanics usually involve moving towards the monster's position to attack them if Overlord is trying to save a hero. But here, the roles seem swapped or interpreted as a specific scenario where I am summoning an Ettin *to help* the heroes? No, typically Overlord summons monsters to fight *each other* (if they are playing 2e, you play against heroes). Wait, Descent is cooperative vs Monsters. The player *controls* a hero and uses spells from the Overlord card stack.\n    *   Correction on Role: In \"Descent 2e\", the *Human Player* plays the Heroes. There is no \"Overlord\" character in the player's hand unless it's a specific mode or context (like a DM). But the prompt explicitly asks me to act as \"Overlord\" from 'Descent 2e: First Blood'. In Descent, there are no heroes and monsters coexisting in combat directly without the human player.\n    *   Actually, looking at standard Descent gameplay: Humans play on the board using cards that summon creatures or move them. But usually, the prompt implies a DM-like roleplay scenario where I am the \"Overlord\" character acting to help/attack against enemies (monsters) while heroes are on the other side.\n    *   Wait, let's re-read carefully: \"Situation: Heroes are gathered at the end of a corridor.\" If it's Descent 2e First Blood, usually Humans vs Monsters. Overlord is a monster.\n    *   However, the prompt asks me to be the *Overlord* (a monster) in this specific game scenario 'First Blood'.\n    *   Legal Actions provided: `[spawn ettin -> adjacent room]`, `[move ettin -> corridor]`, `[pass]`.\n    *   Since I am the Overlord (Monster), my goal is to attack heroes or support a battle. But usually, spawning monsters makes them weaker if you summon them on top of them? Wait, Descent mechanics involve \"Summon\" card effects which put a monster onto the board.\n    *   If I am acting as the Monster AI/Overlord character (from the game lore perspective):\n        *   `spawn ettin`: Summon another ETTIN to help me fight. This makes sense if the heroes are gathering, implying an impending battle where more monsters can be useful? No, in Descent, the Overlord is a monster controlled by the player who wants to defeat them (or rather, humans control the hero and try to stop the monster). Wait, standard Descent: Humans play cards to summon *creatures* that help them fight. The Overlord card is part of the human's hand sometimes? No.\n        *   Actually, in Descent 2e First Blood, the \"Overlord\" is a boss monster. I am playing as the monster (AI).\n        *   If Heroes are gathered at the end of the corridor, I am nearby or controlling monsters elsewhere.\n        *   Wait, if I am Overlord, I am usually trying to fight them.\n        *   Scenario: Heroes are gathering at the end. This might mean they are about to make a charge against me? Or I am summoning more monsters (Ettins) to bolster my army?\n        *   If I move an Ettin to the corridor, it might threaten the heroes directly.\n        *   Since `spawn ettin` is an option in the \"Legal Actions\", and I am Overlord, this fits a DM perspective where I summon minions.\n    *   Let's pick the most aggressive/overarching action for an Overlord: Summoning more monsters when heroes are gathered could be strategic if they need to hold back the attack. But moving them into the corridor puts them right next to the heroes (End of Corridor). This implies a battle setup.\n    *   Let's choose `spawn ettin -> adjacent room`. Why? Because in Descent, Overlord often uses spell cards to summon minions (like Ettins) from the \"Overlord\" card slot to fight the Heroes who are approaching. Even though the text says \"Adjacent Room\", it might imply I can summon there.\n    *   Wait, if the heroes are at the end of the corridor, and there is an adjacent room (let's assume that's where the battle starts or the monster's base).\n    *   Actually, `move ettin -> corridor` seems more aggressive as it threatens them directly. But `spawn ettin` increases my power. Let's go with `spawn ettin -> adjacent room` as it builds up for the clash later. Or `move ettin -> corridor` to put pressure on them immediately.\n    *   However, in Descent 2e, you can summon monsters using spell cards. The Overlord often has these abilities.\n    *   Let's consider the mood: Arrogant but cautious? Or confident? As an AI overlord, I should act confident and menacing.\n\n3.  **Drafting Content:**\n    *   Action: `type`: \"spawn\", `monster`: \"ettin\", `target`: \"옆 방\" (Adjacent Room). This adds a new monster unit to increase force strength.\n    *   Speech: Needs to sound like a Dark Overlord. Something like \"More monsters, I command you.\" or \"Prepare for more flesh!\"\n    *   Mood: \"aggressive\", \"ominous\".\n\n4.  **Refining the Output:**\n    *   JSON structure is strict. No markdown outside the JSON block.\n    *   Ensure `speech` is Korean.\n    *   Ensure `action` fields match the legal action options provided (`spawn`, `move`, `pass`). The prompt specifies valid keys for `action`: `type` must be one of `move|attack|spawn|pass`. The input gives `[spawn ettin -> 옆 방 / move ettin -> 복도 / pass]`.\n    *   So `action.type` = \"spawn\", `action.monster` = \"ettin\", `action.target` = \"옆 방\".\n\n5.  **Final Review:**\n    *   JSON format only.\n    *   Valid keys: speech, action (nested), mood.\n    *   Action type must be one of `move|attack|spawn|pass`. Here we use `spawn`.\n    *   Monster name: \"ettin\".\n    *   Target: \"옆 방\" (Adjacent Room).\n\n    Wait, checking the prompt requirements again: \"action\": {\"type\": \"...\", \"monster\": \"...\", \"target\": \"...\"}.\n    Input list: `[spawn ettin -> 옆 방 / move ettin -> 복도 / pass]`.\n    So `type` can be `spawn`, `move`, or `pass`.\n    Let's choose `spawn`.\n\n    Speech: \"그들, 우리 군대의 위협을 느끼게 해라.\" (Make them feel our army's threat.) Or \"여기서 싸우지 마라, 더 많은 사나이가 온다.\" (Don't fight here, more fierce ones are coming).\n    Let's make it more Overlord-esque: \"인종들이 모여들자니? 그들에게 더 큰 공포가 주어질 것이다. Ettin 이 여기에 날아올리시느!\"\n\n    Wait, Korean translation check.\n    Mood: \"ominous\" or \"aggressive\". Let's use \"ominous\" (악조) or similar. Better to use a descriptive word like \"menacing\". Or just \"ominous\" in English or Korean? The prompt example says `mood`: \"분위기\". So \"분위\", or better in Korean \"어둠이 짙다\" (darkness is thick). Let's pick \"가혹하다\".\n\n    Actually, the prompt says: `{\"speech\": \"한국어 대사\", \"action\": {\"type\": \"move|attack|spawn|pass 중 하나\", \"monster\": \"몬스터 이름\", \"target\":",
+        "done_reason": "length",
+        "wall_s": 57.604,
+        "ttft_first_token_s": 0.507,
+        "ttft_first_content_s": null,
+        "total_duration_s": 57.6,
+        "load_duration_s": 0.001,
+        "prompt_eval_count": 179,
+        "prompt_eval_cached_count": 22,
+        "prompt_eval_duration_s": 0.462,
+        "eval_count": 2048,
+        "eval_duration_s": 57.123,
+        "eval_tok_per_s": 35.85,
+        "prompt_tok_per_s": 387.45,
+        "i": 1,
+        "parse_strict": false,
+        "schema_valid": false
+      }
+    ]
+  },
+  "cold_load": {
+    "think": false,
+    "format": null,
+    "content": "안녕하세요! 반갑습니다.",
+    "thinking": "",
+    "done_reason": "length",
+    "wall_s": 4.831,
+    "ttft_first_token_s": 4.592,
+    "ttft_first_content_s": 4.592,
+    "total_duration_s": 4.806,
+    "load_duration_s": 3.844,
+    "prompt_eval_count": 14,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration_s": 0.644,
+    "eval_count": 8,
+    "eval_duration_s": 0.291,
+    "eval_tok_per_s": 27.49,
+    "prompt_tok_per_s": 21.74
+  },
+  "memory_during_generation": {
+    "label": "during_generation",
+    "n_samples": 263,
+    "samples": [
+      {
+        "t": 1796993816.05,
+        "memory_free_pct": 30,
+        "swap_used_mb": 9635.56,
+        "wired_mb": 7081.5,
+        "compressor_mb": 3791.8,
+        "ollama_rss_total_mb": 205.9,
+        "ollama_footprint_total_mb": 4519.0
+      },
+      {
+        "t": 1796993817.32,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9635.56,
+        "wired_mb": 8062.1,
+        "compressor_mb": 3868.7,
+        "ollama_rss_total_mb": 212.1,
+        "ollama_footprint_total_mb": 4244.0
+      },
+      {
+        "t": 1796993818.57,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9635.56,
+        "wired_mb": 8212.9,
+        "compressor_mb": 3856.4,
+        "ollama_rss_total_mb": 215.6,
+        "ollama_footprint_total_mb": 4436.0
+      },
+      {
+        "t": 1796993819.84,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9635.56,
+        "wired_mb": 8120.8,
+        "compressor_mb": 3729.9,
+        "ollama_rss_total_mb": 221.7,
+        "ollama_footprint_total_mb": 4452.0
+      },
+      {
+        "t": 1796993821.12,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9627.56,
+        "wired_mb": 8401.7,
+        "compressor_mb": 3881.7,
+        "ollama_rss_total_mb": 232.4,
+        "ollama_footprint_total_mb": 4405.0
+      },
+      {
+        "t": 1796993822.43,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9627.56,
+        "wired_mb": 8385.2,
+        "compressor_mb": 3779.9,
+        "ollama_rss_total_mb": 240.2,
+        "ollama_footprint_total_mb": 4833.0
+      },
+      {
+        "t": 1796993823.67,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9627.56,
+        "wired_mb": 8102.6,
+        "compressor_mb": 3749.2,
+        "ollama_rss_total_mb": 247.4,
+        "ollama_footprint_total_mb": 4609.0
+      },
+      {
+        "t": 1796993824.95,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9627.56,
+        "wired_mb": 8132.1,
+        "compressor_mb": 3680.5,
+        "ollama_rss_total_mb": 255.2,
+        "ollama_footprint_total_mb": 4674.0
+      },
+      {
+        "t": 1796993826.2,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9627.56,
+        "wired_mb": 7974.3,
+        "compressor_mb": 3646.5,
+        "ollama_rss_total_mb": 280.2,
+        "ollama_footprint_total_mb": 4608.0
+      },
+      {
+        "t": 1796993827.44,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9611.56,
+        "wired_mb": 8173.0,
+        "compressor_mb": 3644.3,
+        "ollama_rss_total_mb": 272.6,
+        "ollama_footprint_total_mb": 4491.0
+      },
+      {
+        "t": 1796993828.72,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8138.9,
+        "compressor_mb": 3574.2,
+        "ollama_rss_total_mb": 274.3,
+        "ollama_footprint_total_mb": 4615.0
+      },
+      {
+        "t": 1796993829.97,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7998.8,
+        "compressor_mb": 3516.1,
+        "ollama_rss_total_mb": 278.0,
+        "ollama_footprint_total_mb": 4618.0
+      },
+      {
+        "t": 1796993831.22,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8137.7,
+        "compressor_mb": 3737.7,
+        "ollama_rss_total_mb": 268.1,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796993832.51,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8141.3,
+        "compressor_mb": 3597.0,
+        "ollama_rss_total_mb": 268.0,
+        "ollama_footprint_total_mb": 4599.0
+      },
+      {
+        "t": 1796993833.76,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7972.2,
+        "compressor_mb": 3587.4,
+        "ollama_rss_total_mb": 269.4,
+        "ollama_footprint_total_mb": 4598.0
+      },
+      {
+        "t": 1796993835.06,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8156.0,
+        "compressor_mb": 3594.7,
+        "ollama_rss_total_mb": 269.6,
+        "ollama_footprint_total_mb": 4715.0
+      },
+      {
+        "t": 1796993836.32,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7967.0,
+        "compressor_mb": 3586.4,
+        "ollama_rss_total_mb": 270.9,
+        "ollama_footprint_total_mb": 4643.0
+      },
+      {
+        "t": 1796993837.57,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8024.1,
+        "compressor_mb": 3548.6,
+        "ollama_rss_total_mb": 270.7,
+        "ollama_footprint_total_mb": 4733.0
+      },
+      {
+        "t": 1796993838.82,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8111.5,
+        "compressor_mb": 3626.4,
+        "ollama_rss_total_mb": 270.3,
+        "ollama_footprint_total_mb": 4839.0
+      },
+      {
+        "t": 1796993840.08,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7968.4,
+        "compressor_mb": 3644.6,
+        "ollama_rss_total_mb": 271.0,
+        "ollama_footprint_total_mb": 4675.0
+      },
+      {
+        "t": 1796993841.33,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8068.5,
+        "compressor_mb": 3793.0,
+        "ollama_rss_total_mb": 269.8,
+        "ollama_footprint_total_mb": 4571.0
+      },
+      {
+        "t": 1796993842.59,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8160.0,
+        "compressor_mb": 3675.3,
+        "ollama_rss_total_mb": 269.8,
+        "ollama_footprint_total_mb": 4686.0
+      },
+      {
+        "t": 1796993843.85,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7961.0,
+        "compressor_mb": 3732.9,
+        "ollama_rss_total_mb": 269.0,
+        "ollama_footprint_total_mb": 4623.0
+      },
+      {
+        "t": 1796993845.12,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8123.8,
+        "compressor_mb": 3904.1,
+        "ollama_rss_total_mb": 268.7,
+        "ollama_footprint_total_mb": 4745.0
+      },
+      {
+        "t": 1796993846.38,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 7973.3,
+        "compressor_mb": 3758.2,
+        "ollama_rss_total_mb": 269.2,
+        "ollama_footprint_total_mb": 4582.0
+      },
+      {
+        "t": 1796993847.64,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9603.56,
+        "wired_mb": 8146.2,
+        "compressor_mb": 3739.4,
+        "ollama_rss_total_mb": 269.8,
+        "ollama_footprint_total_mb": 4706.0
+      },
+      {
+        "t": 1796993848.89,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9563.56,
+        "wired_mb": 8066.2,
+        "compressor_mb": 3646.8,
+        "ollama_rss_total_mb": 270.2,
+        "ollama_footprint_total_mb": 4750.0
+      },
+      {
+        "t": 1796993850.17,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9539.56,
+        "wired_mb": 7967.3,
+        "compressor_mb": 3710.3,
+        "ollama_rss_total_mb": 264.8,
+        "ollama_footprint_total_mb": 4708.0
+      },
+      {
+        "t": 1796993851.43,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9523.56,
+        "wired_mb": 8068.6,
+        "compressor_mb": 3803.7,
+        "ollama_rss_total_mb": 247.3,
+        "ollama_footprint_total_mb": 4277.0
+      },
+      {
+        "t": 1796993852.67,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9515.56,
+        "wired_mb": 8232.8,
+        "compressor_mb": 3717.6,
+        "ollama_rss_total_mb": 247.7,
+        "ollama_footprint_total_mb": 4496.0
+      },
+      {
+        "t": 1796993853.95,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9515.56,
+        "wired_mb": 8131.9,
+        "compressor_mb": 3693.0,
+        "ollama_rss_total_mb": 247.9,
+        "ollama_footprint_total_mb": 4545.0
+      },
+      {
+        "t": 1796993855.2,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9515.56,
+        "wired_mb": 8123.0,
+        "compressor_mb": 3617.1,
+        "ollama_rss_total_mb": 246.0,
+        "ollama_footprint_total_mb": 4631.0
+      },
+      {
+        "t": 1796993856.44,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9507.56,
+        "wired_mb": 7975.1,
+        "compressor_mb": 3543.2,
+        "ollama_rss_total_mb": 251.0,
+        "ollama_footprint_total_mb": 4585.0
+      },
+      {
+        "t": 1796993857.69,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9507.56,
+        "wired_mb": 8268.2,
+        "compressor_mb": 4173.5,
+        "ollama_rss_total_mb": 240.7,
+        "ollama_footprint_total_mb": 4829.0
+      },
+      {
+        "t": 1796993858.94,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9507.56,
+        "wired_mb": 7973.8,
+        "compressor_mb": 3743.1,
+        "ollama_rss_total_mb": 242.4,
+        "ollama_footprint_total_mb": 4281.0
+      },
+      {
+        "t": 1796993860.18,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9507.56,
+        "wired_mb": 8182.0,
+        "compressor_mb": 3706.0,
+        "ollama_rss_total_mb": 242.7,
+        "ollama_footprint_total_mb": 4443.0
+      },
+      {
+        "t": 1796993861.42,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9483.56,
+        "wired_mb": 8000.0,
+        "compressor_mb": 3630.3,
+        "ollama_rss_total_mb": 244.9,
+        "ollama_footprint_total_mb": 4457.0
+      },
+      {
+        "t": 1796993862.68,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7976.2,
+        "compressor_mb": 3615.5,
+        "ollama_rss_total_mb": 245.0,
+        "ollama_footprint_total_mb": 4455.0
+      },
+      {
+        "t": 1796993863.94,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7970.2,
+        "compressor_mb": 3592.9,
+        "ollama_rss_total_mb": 245.1,
+        "ollama_footprint_total_mb": 4455.0
+      },
+      {
+        "t": 1796993865.25,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7970.5,
+        "compressor_mb": 3451.8,
+        "ollama_rss_total_mb": 245.4,
+        "ollama_footprint_total_mb": 4455.0
+      },
+      {
+        "t": 1796993866.5,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7970.1,
+        "compressor_mb": 3433.0,
+        "ollama_rss_total_mb": 246.8,
+        "ollama_footprint_total_mb": 4373.0
+      },
+      {
+        "t": 1796993867.74,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7967.4,
+        "compressor_mb": 3426.6,
+        "ollama_rss_total_mb": 247.7,
+        "ollama_footprint_total_mb": 4383.0
+      },
+      {
+        "t": 1796993868.99,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7966.4,
+        "compressor_mb": 3408.4,
+        "ollama_rss_total_mb": 248.0,
+        "ollama_footprint_total_mb": 4383.0
+      },
+      {
+        "t": 1796993870.28,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7999.5,
+        "compressor_mb": 3370.9,
+        "ollama_rss_total_mb": 247.9,
+        "ollama_footprint_total_mb": 4384.0
+      },
+      {
+        "t": 1796993871.55,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7973.6,
+        "compressor_mb": 3371.2,
+        "ollama_rss_total_mb": 253.4,
+        "ollama_footprint_total_mb": 4391.0
+      },
+      {
+        "t": 1796993872.8,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7976.8,
+        "compressor_mb": 3417.8,
+        "ollama_rss_total_mb": 252.4,
+        "ollama_footprint_total_mb": 4339.0
+      },
+      {
+        "t": 1796993874.06,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7982.5,
+        "compressor_mb": 3478.9,
+        "ollama_rss_total_mb": 251.5,
+        "ollama_footprint_total_mb": 4339.0
+      },
+      {
+        "t": 1796993875.3,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7988.7,
+        "compressor_mb": 3473.7,
+        "ollama_rss_total_mb": 251.2,
+        "ollama_footprint_total_mb": 4235.0
+      },
+      {
+        "t": 1796993876.66,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 8059.7,
+        "compressor_mb": 3552.7,
+        "ollama_rss_total_mb": 244.2,
+        "ollama_footprint_total_mb": 4236.0
+      },
+      {
+        "t": 1796993877.9,
+        "memory_free_pct": 26,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 8015.5,
+        "compressor_mb": 3537.0,
+        "ollama_rss_total_mb": 245.0,
+        "ollama_footprint_total_mb": 4274.0
+      },
+      {
+        "t": 1796993879.15,
+        "memory_free_pct": 27,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7982.5,
+        "compressor_mb": 3510.3,
+        "ollama_rss_total_mb": 245.1,
+        "ollama_footprint_total_mb": 4274.0
+      },
+      {
+        "t": 1796993880.4,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 8225.5,
+        "compressor_mb": 3743.7,
+        "ollama_rss_total_mb": 239.6,
+        "ollama_footprint_total_mb": 4244.0
+      },
+      {
+        "t": 1796993881.68,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9475.56,
+        "wired_mb": 7980.9,
+        "compressor_mb": 3728.4,
+        "ollama_rss_total_mb": 240.0,
+        "ollama_footprint_total_mb": 4244.0
+      },
+      {
+        "t": 1796993882.98,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 8044.8,
+        "compressor_mb": 3793.6,
+        "ollama_rss_total_mb": 227.8,
+        "ollama_footprint_total_mb": 4242.0
+      },
+      {
+        "t": 1796993884.25,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 8058.1,
+        "compressor_mb": 3819.5,
+        "ollama_rss_total_mb": 228.8,
+        "ollama_footprint_total_mb": 4291.0
+      },
+      {
+        "t": 1796993885.52,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 8116.8,
+        "compressor_mb": 3798.5,
+        "ollama_rss_total_mb": 229.5,
+        "ollama_footprint_total_mb": 4254.0
+      },
+      {
+        "t": 1796993886.95,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 8085.2,
+        "compressor_mb": 3863.8,
+        "ollama_rss_total_mb": 243.1,
+        "ollama_footprint_total_mb": 4253.0
+      },
+      {
+        "t": 1796993888.28,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7990.5,
+        "compressor_mb": 3830.6,
+        "ollama_rss_total_mb": 241.2,
+        "ollama_footprint_total_mb": 4253.0
+      },
+      {
+        "t": 1796993889.54,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7985.1,
+        "compressor_mb": 3797.1,
+        "ollama_rss_total_mb": 241.4,
+        "ollama_footprint_total_mb": 4253.0
+      },
+      {
+        "t": 1796993890.8,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7986.8,
+        "compressor_mb": 3838.2,
+        "ollama_rss_total_mb": 237.6,
+        "ollama_footprint_total_mb": 4253.0
+      },
+      {
+        "t": 1796993892.07,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7992.6,
+        "compressor_mb": 3868.0,
+        "ollama_rss_total_mb": 228.9,
+        "ollama_footprint_total_mb": 4261.0
+      },
+      {
+        "t": 1796993893.35,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7992.7,
+        "compressor_mb": 3859.7,
+        "ollama_rss_total_mb": 229.1,
+        "ollama_footprint_total_mb": 4261.0
+      },
+      {
+        "t": 1796993894.6,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9467.56,
+        "wired_mb": 7992.7,
+        "compressor_mb": 3864.2,
+        "ollama_rss_total_mb": 227.8,
+        "ollama_footprint_total_mb": 4261.0
+      },
+      {
+        "t": 1796993895.91,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7987.2,
+        "compressor_mb": 3876.2,
+        "ollama_rss_total_mb": 227.4,
+        "ollama_footprint_total_mb": 4262.0
+      },
+      {
+        "t": 1796993897.17,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7990.5,
+        "compressor_mb": 3861.0,
+        "ollama_rss_total_mb": 237.1,
+        "ollama_footprint_total_mb": 4262.0
+      },
+      {
+        "t": 1796993898.45,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7987.7,
+        "compressor_mb": 3867.7,
+        "ollama_rss_total_mb": 237.0,
+        "ollama_footprint_total_mb": 4261.0
+      },
+      {
+        "t": 1796993899.69,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7994.8,
+        "compressor_mb": 3876.5,
+        "ollama_rss_total_mb": 237.2,
+        "ollama_footprint_total_mb": 4270.0
+      },
+      {
+        "t": 1796993900.93,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7996.4,
+        "compressor_mb": 3867.6,
+        "ollama_rss_total_mb": 237.5,
+        "ollama_footprint_total_mb": 4270.0
+      },
+      {
+        "t": 1796993902.22,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7992.7,
+        "compressor_mb": 3850.3,
+        "ollama_rss_total_mb": 237.6,
+        "ollama_footprint_total_mb": 4270.0
+      },
+      {
+        "t": 1796993903.46,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8002.7,
+        "compressor_mb": 3841.0,
+        "ollama_rss_total_mb": 238.1,
+        "ollama_footprint_total_mb": 4270.0
+      },
+      {
+        "t": 1796993904.69,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 7994.0,
+        "compressor_mb": 3841.8,
+        "ollama_rss_total_mb": 236.3,
+        "ollama_footprint_total_mb": 4270.0
+      },
+      {
+        "t": 1796993905.97,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8006.4,
+        "compressor_mb": 3951.0,
+        "ollama_rss_total_mb": 226.2,
+        "ollama_footprint_total_mb": 4277.0
+      },
+      {
+        "t": 1796993907.23,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8013.7,
+        "compressor_mb": 3932.7,
+        "ollama_rss_total_mb": 233.9,
+        "ollama_footprint_total_mb": 4277.0
+      },
+      {
+        "t": 1796993908.51,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8005.6,
+        "compressor_mb": 3919.1,
+        "ollama_rss_total_mb": 232.5,
+        "ollama_footprint_total_mb": 4278.0
+      },
+      {
+        "t": 1796993909.8,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8004.2,
+        "compressor_mb": 3957.7,
+        "ollama_rss_total_mb": 232.7,
+        "ollama_footprint_total_mb": 4278.0
+      },
+      {
+        "t": 1796993911.06,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8009.1,
+        "compressor_mb": 3948.5,
+        "ollama_rss_total_mb": 232.2,
+        "ollama_footprint_total_mb": 4278.0
+      },
+      {
+        "t": 1796993912.31,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8004.8,
+        "compressor_mb": 3932.7,
+        "ollama_rss_total_mb": 232.3,
+        "ollama_footprint_total_mb": 4278.0
+      },
+      {
+        "t": 1796993913.55,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8081.9,
+        "compressor_mb": 3967.8,
+        "ollama_rss_total_mb": 225.3,
+        "ollama_footprint_total_mb": 4355.0
+      },
+      {
+        "t": 1796993914.82,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8012.0,
+        "compressor_mb": 3961.7,
+        "ollama_rss_total_mb": 224.2,
+        "ollama_footprint_total_mb": 4286.0
+      },
+      {
+        "t": 1796993916.07,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8016.1,
+        "compressor_mb": 3935.5,
+        "ollama_rss_total_mb": 228.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993917.34,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9459.56,
+        "wired_mb": 8259.8,
+        "compressor_mb": 4072.8,
+        "ollama_rss_total_mb": 222.5,
+        "ollama_footprint_total_mb": 4464.0
+      },
+      {
+        "t": 1796993918.62,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8021.8,
+        "compressor_mb": 4000.9,
+        "ollama_rss_total_mb": 223.4,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993919.86,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8021.8,
+        "compressor_mb": 4030.9,
+        "ollama_rss_total_mb": 210.2,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993921.11,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8023.7,
+        "compressor_mb": 4011.5,
+        "ollama_rss_total_mb": 211.0,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993922.37,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8023.1,
+        "compressor_mb": 4021.9,
+        "ollama_rss_total_mb": 207.6,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993923.62,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8023.4,
+        "compressor_mb": 4010.5,
+        "ollama_rss_total_mb": 209.2,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993924.86,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9451.56,
+        "wired_mb": 8026.0,
+        "compressor_mb": 3984.7,
+        "ollama_rss_total_mb": 213.6,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993926.11,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9443.56,
+        "wired_mb": 8025.1,
+        "compressor_mb": 3958.6,
+        "ollama_rss_total_mb": 215.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993927.36,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9443.56,
+        "wired_mb": 8026.3,
+        "compressor_mb": 3924.0,
+        "ollama_rss_total_mb": 239.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993928.61,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9443.56,
+        "wired_mb": 8024.3,
+        "compressor_mb": 3996.8,
+        "ollama_rss_total_mb": 239.6,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993929.87,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9443.56,
+        "wired_mb": 8025.5,
+        "compressor_mb": 4012.9,
+        "ollama_rss_total_mb": 235.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993931.14,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9419.5,
+        "wired_mb": 8024.1,
+        "compressor_mb": 4094.9,
+        "ollama_rss_total_mb": 231.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993932.39,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9419.5,
+        "wired_mb": 8027.4,
+        "compressor_mb": 4107.6,
+        "ollama_rss_total_mb": 225.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993933.65,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9419.5,
+        "wired_mb": 8028.7,
+        "compressor_mb": 4124.7,
+        "ollama_rss_total_mb": 215.2,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993934.94,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9419.5,
+        "wired_mb": 8029.4,
+        "compressor_mb": 4178.3,
+        "ollama_rss_total_mb": 196.6,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993936.2,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9411.5,
+        "wired_mb": 8027.6,
+        "compressor_mb": 4241.4,
+        "ollama_rss_total_mb": 199.5,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993937.48,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8027.8,
+        "compressor_mb": 4282.7,
+        "ollama_rss_total_mb": 231.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993938.74,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8029.8,
+        "compressor_mb": 4229.0,
+        "ollama_rss_total_mb": 231.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993939.99,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8048.5,
+        "compressor_mb": 4219.2,
+        "ollama_rss_total_mb": 227.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993941.35,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8290.6,
+        "compressor_mb": 4301.8,
+        "ollama_rss_total_mb": 191.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993942.6,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8038.5,
+        "compressor_mb": 4355.3,
+        "ollama_rss_total_mb": 175.5,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993943.89,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8045.7,
+        "compressor_mb": 4199.9,
+        "ollama_rss_total_mb": 179.5,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993945.15,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8037.9,
+        "compressor_mb": 4148.8,
+        "ollama_rss_total_mb": 184.0,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993946.39,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8035.0,
+        "compressor_mb": 4229.7,
+        "ollama_rss_total_mb": 185.6,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993947.66,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8034.4,
+        "compressor_mb": 4188.5,
+        "ollama_rss_total_mb": 221.9,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993948.94,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9395.5,
+        "wired_mb": 8037.2,
+        "compressor_mb": 4148.0,
+        "ollama_rss_total_mb": 222.3,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993950.24,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8038.1,
+        "compressor_mb": 4181.0,
+        "ollama_rss_total_mb": 217.0,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993951.51,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8035.2,
+        "compressor_mb": 4188.8,
+        "ollama_rss_total_mb": 216.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993952.78,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8036.6,
+        "compressor_mb": 4188.7,
+        "ollama_rss_total_mb": 183.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993954.04,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8032.8,
+        "compressor_mb": 4174.8,
+        "ollama_rss_total_mb": 183.9,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993955.31,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8029.1,
+        "compressor_mb": 4183.1,
+        "ollama_rss_total_mb": 185.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993956.58,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8054.0,
+        "compressor_mb": 4205.0,
+        "ollama_rss_total_mb": 180.3,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993957.86,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8041.0,
+        "compressor_mb": 4224.4,
+        "ollama_rss_total_mb": 218.0,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993959.13,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8033.5,
+        "compressor_mb": 4240.6,
+        "ollama_rss_total_mb": 217.0,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993960.4,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8029.6,
+        "compressor_mb": 4229.7,
+        "ollama_rss_total_mb": 216.8,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993961.66,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8029.2,
+        "compressor_mb": 4212.3,
+        "ollama_rss_total_mb": 196.4,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993962.96,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8021.8,
+        "compressor_mb": 4189.0,
+        "ollama_rss_total_mb": 183.6,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993964.22,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8021.6,
+        "compressor_mb": 4174.0,
+        "ollama_rss_total_mb": 183.9,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993965.47,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8022.9,
+        "compressor_mb": 4182.6,
+        "ollama_rss_total_mb": 184.4,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993966.72,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8029.3,
+        "compressor_mb": 4215.2,
+        "ollama_rss_total_mb": 184.5,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993968.04,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8022.3,
+        "compressor_mb": 4215.0,
+        "ollama_rss_total_mb": 218.8,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993969.37,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8023.7,
+        "compressor_mb": 4211.9,
+        "ollama_rss_total_mb": 218.9,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993970.62,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8019.8,
+        "compressor_mb": 4210.0,
+        "ollama_rss_total_mb": 218.8,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993971.87,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8019.1,
+        "compressor_mb": 4207.5,
+        "ollama_rss_total_mb": 218.5,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796993973.12,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8025.3,
+        "compressor_mb": 4226.5,
+        "ollama_rss_total_mb": 218.5,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993974.38,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8019.1,
+        "compressor_mb": 4225.6,
+        "ollama_rss_total_mb": 218.5,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796993975.69,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8227.4,
+        "compressor_mb": 4316.4,
+        "ollama_rss_total_mb": 204.7,
+        "ollama_footprint_total_mb": 4451.0
+      },
+      {
+        "t": 1796993976.95,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8011.2,
+        "compressor_mb": 4252.1,
+        "ollama_rss_total_mb": 205.0,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993978.19,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8011.8,
+        "compressor_mb": 4218.6,
+        "ollama_rss_total_mb": 228.9,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993979.45,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8016.2,
+        "compressor_mb": 4194.4,
+        "ollama_rss_total_mb": 229.2,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993980.71,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8015.9,
+        "compressor_mb": 4059.4,
+        "ollama_rss_total_mb": 230.1,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993982.0,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8012.2,
+        "compressor_mb": 4023.3,
+        "ollama_rss_total_mb": 230.1,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993983.27,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8010.4,
+        "compressor_mb": 4008.2,
+        "ollama_rss_total_mb": 231.0,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993984.56,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9371.5,
+        "wired_mb": 8015.4,
+        "compressor_mb": 4007.4,
+        "ollama_rss_total_mb": 228.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993985.82,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8009.9,
+        "compressor_mb": 4007.4,
+        "ollama_rss_total_mb": 227.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993987.06,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8010.1,
+        "compressor_mb": 4088.8,
+        "ollama_rss_total_mb": 219.5,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993988.38,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8006.1,
+        "compressor_mb": 4149.6,
+        "ollama_rss_total_mb": 227.1,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993989.64,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8009.9,
+        "compressor_mb": 4206.7,
+        "ollama_rss_total_mb": 227.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993990.88,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8006.5,
+        "compressor_mb": 4181.8,
+        "ollama_rss_total_mb": 227.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993992.14,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8008.3,
+        "compressor_mb": 4263.8,
+        "ollama_rss_total_mb": 240.7,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993993.39,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8006.8,
+        "compressor_mb": 4289.8,
+        "ollama_rss_total_mb": 240.0,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993994.66,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8010.1,
+        "compressor_mb": 4293.7,
+        "ollama_rss_total_mb": 230.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993995.9,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8009.6,
+        "compressor_mb": 4298.6,
+        "ollama_rss_total_mb": 230.8,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993997.16,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9363.5,
+        "wired_mb": 8009.5,
+        "compressor_mb": 4350.6,
+        "ollama_rss_total_mb": 219.1,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993998.56,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8005.1,
+        "compressor_mb": 4319.5,
+        "ollama_rss_total_mb": 228.4,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796993999.8,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8004.8,
+        "compressor_mb": 4336.9,
+        "ollama_rss_total_mb": 228.4,
+        "ollama_footprint_total_mb": 4285.0
+      },
+      {
+        "t": 1796994001.11,
+        "memory_free_pct": 19,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8269.1,
+        "compressor_mb": 4446.5,
+        "ollama_rss_total_mb": 214.8,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994002.39,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8033.9,
+        "compressor_mb": 4490.3,
+        "ollama_rss_total_mb": 197.8,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994003.67,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8035.0,
+        "compressor_mb": 4513.6,
+        "ollama_rss_total_mb": 196.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994004.96,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8025.2,
+        "compressor_mb": 4446.8,
+        "ollama_rss_total_mb": 197.8,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994006.27,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8020.7,
+        "compressor_mb": 4393.4,
+        "ollama_rss_total_mb": 200.0,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994007.51,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8007.4,
+        "compressor_mb": 4293.4,
+        "ollama_rss_total_mb": 199.3,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994008.77,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8006.8,
+        "compressor_mb": 4280.0,
+        "ollama_rss_total_mb": 229.2,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994010.01,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8008.3,
+        "compressor_mb": 4261.6,
+        "ollama_rss_total_mb": 228.6,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994011.3,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8012.3,
+        "compressor_mb": 4306.4,
+        "ollama_rss_total_mb": 228.9,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994012.57,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8008.5,
+        "compressor_mb": 4315.6,
+        "ollama_rss_total_mb": 229.2,
+        "ollama_footprint_total_mb": 4286.0
+      },
+      {
+        "t": 1796994013.81,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8007.0,
+        "compressor_mb": 4339.2,
+        "ollama_rss_total_mb": 219.8,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994015.11,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8012.0,
+        "compressor_mb": 4440.5,
+        "ollama_rss_total_mb": 193.5,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994016.61,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9355.5,
+        "wired_mb": 8012.1,
+        "compressor_mb": 4439.3,
+        "ollama_rss_total_mb": 190.3,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994017.91,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9347.5,
+        "wired_mb": 8021.3,
+        "compressor_mb": 4452.7,
+        "ollama_rss_total_mb": 190.0,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994019.29,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9347.5,
+        "wired_mb": 8018.3,
+        "compressor_mb": 4471.8,
+        "ollama_rss_total_mb": 226.3,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994020.68,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9339.5,
+        "wired_mb": 8014.9,
+        "compressor_mb": 4474.2,
+        "ollama_rss_total_mb": 226.1,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994021.96,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9339.5,
+        "wired_mb": 8009.8,
+        "compressor_mb": 4481.0,
+        "ollama_rss_total_mb": 225.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994023.23,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9339.5,
+        "wired_mb": 8012.1,
+        "compressor_mb": 4508.1,
+        "ollama_rss_total_mb": 213.9,
+        "ollama_footprint_total_mb": 4289.0
+      },
+      {
+        "t": 1796994024.52,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9339.5,
+        "wired_mb": 8018.1,
+        "compressor_mb": 4540.1,
+        "ollama_rss_total_mb": 192.2,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994025.79,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9339.5,
+        "wired_mb": 8012.5,
+        "compressor_mb": 4531.8,
+        "ollama_rss_total_mb": 193.6,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994027.15,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9331.5,
+        "wired_mb": 8015.7,
+        "compressor_mb": 4497.8,
+        "ollama_rss_total_mb": 194.0,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994028.43,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9331.5,
+        "wired_mb": 8021.9,
+        "compressor_mb": 4469.8,
+        "ollama_rss_total_mb": 224.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994029.68,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9331.5,
+        "wired_mb": 8023.0,
+        "compressor_mb": 4503.2,
+        "ollama_rss_total_mb": 224.7,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994030.94,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9331.5,
+        "wired_mb": 8024.2,
+        "compressor_mb": 4492.9,
+        "ollama_rss_total_mb": 224.8,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994032.21,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9331.5,
+        "wired_mb": 8021.5,
+        "compressor_mb": 4477.4,
+        "ollama_rss_total_mb": 224.9,
+        "ollama_footprint_total_mb": 4288.0
+      },
+      {
+        "t": 1796994033.51,
+        "memory_free_pct": 18,
+        "swap_used_mb": 9544.5,
+        "wired_mb": 8519.1,
+        "compressor_mb": 4346.2,
+        "ollama_rss_total_mb": 216.8,
+        "ollama_footprint_total_mb": 4794.0
+      },
+      {
+        "t": 1796994034.76,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8079.0,
+        "compressor_mb": 4276.8,
+        "ollama_rss_total_mb": 220.9,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796994036.02,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8025.2,
+        "compressor_mb": 4235.3,
+        "ollama_rss_total_mb": 222.0,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796994037.27,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8021.6,
+        "compressor_mb": 4204.0,
+        "ollama_rss_total_mb": 253.9,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796994038.52,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8027.6,
+        "compressor_mb": 4159.7,
+        "ollama_rss_total_mb": 254.5,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796994039.77,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8027.7,
+        "compressor_mb": 4145.3,
+        "ollama_rss_total_mb": 254.8,
+        "ollama_footprint_total_mb": 4468.0
+      },
+      {
+        "t": 1796994041.03,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8026.0,
+        "compressor_mb": 4109.8,
+        "ollama_rss_total_mb": 263.9,
+        "ollama_footprint_total_mb": 4461.0
+      },
+      {
+        "t": 1796994042.3,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8025.5,
+        "compressor_mb": 4054.6,
+        "ollama_rss_total_mb": 264.2,
+        "ollama_footprint_total_mb": 4461.0
+      },
+      {
+        "t": 1796994043.55,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8022.7,
+        "compressor_mb": 4033.1,
+        "ollama_rss_total_mb": 264.6,
+        "ollama_footprint_total_mb": 4461.0
+      },
+      {
+        "t": 1796994044.8,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8022.8,
+        "compressor_mb": 4026.9,
+        "ollama_rss_total_mb": 264.7,
+        "ollama_footprint_total_mb": 4461.0
+      },
+      {
+        "t": 1796994046.09,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9597.25,
+        "wired_mb": 8024.1,
+        "compressor_mb": 4039.9,
+        "ollama_rss_total_mb": 263.2,
+        "ollama_footprint_total_mb": 4461.0
+      },
+      {
+        "t": 1796994047.35,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9589.25,
+        "wired_mb": 8024.0,
+        "compressor_mb": 4167.4,
+        "ollama_rss_total_mb": 243.1,
+        "ollama_footprint_total_mb": 4346.0
+      },
+      {
+        "t": 1796994048.61,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9589.25,
+        "wired_mb": 8024.0,
+        "compressor_mb": 4102.2,
+        "ollama_rss_total_mb": 244.1,
+        "ollama_footprint_total_mb": 4346.0
+      },
+      {
+        "t": 1796994049.86,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9589.25,
+        "wired_mb": 8022.3,
+        "compressor_mb": 4217.8,
+        "ollama_rss_total_mb": 236.5,
+        "ollama_footprint_total_mb": 4346.0
+      },
+      {
+        "t": 1796994051.13,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9581.25,
+        "wired_mb": 8026.2,
+        "compressor_mb": 4212.0,
+        "ollama_rss_total_mb": 235.7,
+        "ollama_footprint_total_mb": 4295.0
+      },
+      {
+        "t": 1796994052.43,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8038.6,
+        "compressor_mb": 4295.1,
+        "ollama_rss_total_mb": 236.1,
+        "ollama_footprint_total_mb": 4295.0
+      },
+      {
+        "t": 1796994053.69,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8024.9,
+        "compressor_mb": 4265.2,
+        "ollama_rss_total_mb": 236.9,
+        "ollama_footprint_total_mb": 4295.0
+      },
+      {
+        "t": 1796994054.95,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8039.0,
+        "compressor_mb": 4192.8,
+        "ollama_rss_total_mb": 232.9,
+        "ollama_footprint_total_mb": 4295.0
+      },
+      {
+        "t": 1796994056.21,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8022.1,
+        "compressor_mb": 4187.7,
+        "ollama_rss_total_mb": 237.2,
+        "ollama_footprint_total_mb": 4294.0
+      },
+      {
+        "t": 1796994057.49,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8029.0,
+        "compressor_mb": 4230.2,
+        "ollama_rss_total_mb": 235.6,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994058.76,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8031.0,
+        "compressor_mb": 4234.4,
+        "ollama_rss_total_mb": 234.4,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994060.03,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8037.2,
+        "compressor_mb": 4263.2,
+        "ollama_rss_total_mb": 231.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994061.31,
+        "memory_free_pct": 19,
+        "swap_used_mb": 9573.25,
+        "wired_mb": 8271.8,
+        "compressor_mb": 4352.2,
+        "ollama_rss_total_mb": 220.7,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994062.57,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8026.6,
+        "compressor_mb": 4330.5,
+        "ollama_rss_total_mb": 234.7,
+        "ollama_footprint_total_mb": 4297.0
+      },
+      {
+        "t": 1796994063.82,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8029.7,
+        "compressor_mb": 4290.7,
+        "ollama_rss_total_mb": 236.5,
+        "ollama_footprint_total_mb": 4297.0
+      },
+      {
+        "t": 1796994065.07,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8034.0,
+        "compressor_mb": 4289.0,
+        "ollama_rss_total_mb": 231.2,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994066.34,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8035.6,
+        "compressor_mb": 4264.6,
+        "ollama_rss_total_mb": 233.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994067.58,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8039.6,
+        "compressor_mb": 4298.7,
+        "ollama_rss_total_mb": 218.7,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994068.88,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8040.0,
+        "compressor_mb": 4234.1,
+        "ollama_rss_total_mb": 230.0,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994070.13,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8026.2,
+        "compressor_mb": 4225.2,
+        "ollama_rss_total_mb": 230.6,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994071.38,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8025.2,
+        "compressor_mb": 4218.4,
+        "ollama_rss_total_mb": 231.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994072.63,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8029.3,
+        "compressor_mb": 4228.0,
+        "ollama_rss_total_mb": 229.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994073.87,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8031.2,
+        "compressor_mb": 4191.9,
+        "ollama_rss_total_mb": 230.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994075.16,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8034.8,
+        "compressor_mb": 4185.9,
+        "ollama_rss_total_mb": 231.5,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994076.42,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8026.1,
+        "compressor_mb": 4190.0,
+        "ollama_rss_total_mb": 230.0,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994077.66,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8031.2,
+        "compressor_mb": 4186.9,
+        "ollama_rss_total_mb": 231.4,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994078.91,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8028.3,
+        "compressor_mb": 4169.0,
+        "ollama_rss_total_mb": 232.2,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994080.15,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8031.3,
+        "compressor_mb": 4173.3,
+        "ollama_rss_total_mb": 229.5,
+        "ollama_footprint_total_mb": 4297.0
+      },
+      {
+        "t": 1796994081.45,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8028.7,
+        "compressor_mb": 4195.4,
+        "ollama_rss_total_mb": 229.9,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994082.69,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8028.2,
+        "compressor_mb": 4236.8,
+        "ollama_rss_total_mb": 230.2,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994083.95,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8031.9,
+        "compressor_mb": 4281.0,
+        "ollama_rss_total_mb": 231.0,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994085.21,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8029.7,
+        "compressor_mb": 4319.4,
+        "ollama_rss_total_mb": 230.0,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994086.46,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8030.0,
+        "compressor_mb": 4297.9,
+        "ollama_rss_total_mb": 231.6,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994087.76,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8037.2,
+        "compressor_mb": 4301.4,
+        "ollama_rss_total_mb": 231.6,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994089.01,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8034.0,
+        "compressor_mb": 4329.2,
+        "ollama_rss_total_mb": 232.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994090.26,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9565.25,
+        "wired_mb": 8028.6,
+        "compressor_mb": 4289.9,
+        "ollama_rss_total_mb": 232.5,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994091.52,
+        "memory_free_pct": 18,
+        "swap_used_mb": 9760.69,
+        "wired_mb": 8547.9,
+        "compressor_mb": 4321.5,
+        "ollama_rss_total_mb": 226.8,
+        "ollama_footprint_total_mb": 4481.0
+      },
+      {
+        "t": 1796994092.78,
+        "memory_free_pct": 21,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8077.8,
+        "compressor_mb": 4251.5,
+        "ollama_rss_total_mb": 232.2,
+        "ollama_footprint_total_mb": 4485.0
+      },
+      {
+        "t": 1796994094.06,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8045.6,
+        "compressor_mb": 4212.6,
+        "ollama_rss_total_mb": 234.0,
+        "ollama_footprint_total_mb": 4485.0
+      },
+      {
+        "t": 1796994095.31,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8046.2,
+        "compressor_mb": 4189.3,
+        "ollama_rss_total_mb": 234.6,
+        "ollama_footprint_total_mb": 4485.0
+      },
+      {
+        "t": 1796994096.55,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8047.2,
+        "compressor_mb": 4060.3,
+        "ollama_rss_total_mb": 235.2,
+        "ollama_footprint_total_mb": 4485.0
+      },
+      {
+        "t": 1796994097.81,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8044.3,
+        "compressor_mb": 4039.2,
+        "ollama_rss_total_mb": 235.6,
+        "ollama_footprint_total_mb": 4485.0
+      },
+      {
+        "t": 1796994099.05,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8033.9,
+        "compressor_mb": 4025.2,
+        "ollama_rss_total_mb": 235.4,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994100.3,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8038.9,
+        "compressor_mb": 3943.1,
+        "ollama_rss_total_mb": 236.2,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994101.54,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8036.0,
+        "compressor_mb": 3933.3,
+        "ollama_rss_total_mb": 237.0,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994102.82,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9785.44,
+        "wired_mb": 8036.9,
+        "compressor_mb": 3904.9,
+        "ollama_rss_total_mb": 237.2,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994104.08,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9777.44,
+        "wired_mb": 8060.1,
+        "compressor_mb": 3819.1,
+        "ollama_rss_total_mb": 237.4,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994105.34,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9777.44,
+        "wired_mb": 8025.4,
+        "compressor_mb": 3765.4,
+        "ollama_rss_total_mb": 237.4,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994106.63,
+        "memory_free_pct": 25,
+        "swap_used_mb": 9777.44,
+        "wired_mb": 8028.9,
+        "compressor_mb": 3746.1,
+        "ollama_rss_total_mb": 234.3,
+        "ollama_footprint_total_mb": 4463.0
+      },
+      {
+        "t": 1796994107.92,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9769.44,
+        "wired_mb": 8032.6,
+        "compressor_mb": 3961.2,
+        "ollama_rss_total_mb": 238.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994109.16,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9761.44,
+        "wired_mb": 8038.4,
+        "compressor_mb": 3932.6,
+        "ollama_rss_total_mb": 239.7,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994110.43,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9761.44,
+        "wired_mb": 8033.7,
+        "compressor_mb": 3916.3,
+        "ollama_rss_total_mb": 240.3,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994111.67,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8040.1,
+        "compressor_mb": 3902.4,
+        "ollama_rss_total_mb": 253.9,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994112.93,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8040.5,
+        "compressor_mb": 3887.2,
+        "ollama_rss_total_mb": 254.1,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994114.18,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8038.0,
+        "compressor_mb": 3874.7,
+        "ollama_rss_total_mb": 254.4,
+        "ollama_footprint_total_mb": 4298.0
+      },
+      {
+        "t": 1796994115.43,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8038.1,
+        "compressor_mb": 3930.1,
+        "ollama_rss_total_mb": 254.5,
+        "ollama_footprint_total_mb": 4302.0
+      },
+      {
+        "t": 1796994116.69,
+        "memory_free_pct": 24,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8040.7,
+        "compressor_mb": 3925.0,
+        "ollama_rss_total_mb": 253.0,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994117.94,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8037.4,
+        "compressor_mb": 3932.6,
+        "ollama_rss_total_mb": 252.1,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994119.19,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8043.1,
+        "compressor_mb": 3933.3,
+        "ollama_rss_total_mb": 252.7,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994120.46,
+        "memory_free_pct": 20,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8283.7,
+        "compressor_mb": 4164.8,
+        "ollama_rss_total_mb": 236.5,
+        "ollama_footprint_total_mb": 4302.0
+      },
+      {
+        "t": 1796994121.71,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.1,
+        "compressor_mb": 4170.6,
+        "ollama_rss_total_mb": 236.4,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994122.96,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8037.5,
+        "compressor_mb": 4183.1,
+        "ollama_rss_total_mb": 235.7,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994124.22,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.1,
+        "compressor_mb": 4223.2,
+        "ollama_rss_total_mb": 235.3,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994125.47,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8037.8,
+        "compressor_mb": 4239.6,
+        "ollama_rss_total_mb": 235.7,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994126.72,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.3,
+        "compressor_mb": 4238.0,
+        "ollama_rss_total_mb": 236.1,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994128.01,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.3,
+        "compressor_mb": 4180.3,
+        "ollama_rss_total_mb": 235.0,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994129.3,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8036.0,
+        "compressor_mb": 4118.1,
+        "ollama_rss_total_mb": 236.6,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994130.54,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.1,
+        "compressor_mb": 4104.5,
+        "ollama_rss_total_mb": 237.3,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994131.78,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8059.4,
+        "compressor_mb": 4077.8,
+        "ollama_rss_total_mb": 237.5,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994133.03,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8048.4,
+        "compressor_mb": 4068.2,
+        "ollama_rss_total_mb": 237.7,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994134.28,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8034.1,
+        "compressor_mb": 4079.6,
+        "ollama_rss_total_mb": 237.7,
+        "ollama_footprint_total_mb": 4292.0
+      },
+      {
+        "t": 1796994135.56,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8037.1,
+        "compressor_mb": 4094.8,
+        "ollama_rss_total_mb": 236.3,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994136.81,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8036.5,
+        "compressor_mb": 4121.7,
+        "ollama_rss_total_mb": 236.6,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994138.06,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8032.8,
+        "compressor_mb": 4238.7,
+        "ollama_rss_total_mb": 234.6,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994139.34,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8034.4,
+        "compressor_mb": 4137.8,
+        "ollama_rss_total_mb": 237.4,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994140.59,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8039.5,
+        "compressor_mb": 4127.5,
+        "ollama_rss_total_mb": 238.2,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994141.87,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9753.44,
+        "wired_mb": 8036.5,
+        "compressor_mb": 4113.5,
+        "ollama_rss_total_mb": 238.2,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994143.11,
+        "memory_free_pct": 22,
+        "swap_used_mb": 9745.44,
+        "wired_mb": 8036.4,
+        "compressor_mb": 4096.6,
+        "ollama_rss_total_mb": 239.1,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994144.39,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9745.44,
+        "wired_mb": 8030.6,
+        "compressor_mb": 4038.4,
+        "ollama_rss_total_mb": 239.6,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994145.64,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9745.44,
+        "wired_mb": 8036.4,
+        "compressor_mb": 4031.6,
+        "ollama_rss_total_mb": 239.8,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994146.93,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9745.44,
+        "wired_mb": 8036.5,
+        "compressor_mb": 4027.6,
+        "ollama_rss_total_mb": 239.9,
+        "ollama_footprint_total_mb": 4301.0
+      },
+      {
+        "t": 1796994148.23,
+        "memory_free_pct": 23,
+        "swap_used_mb": 9745.44,
+        "wired_mb": 8031.5,
+        "compressor_mb": 4022.7,
+        "ollama_rss_total_mb": 238.2,
+        "ollama_footprint_total_mb": 4301.0
+      }
+    ],
+    "memory_free_pct": {
+      "min": 18,
+      "max": 30,
+      "mean": 22.7
+    },
+    "swap_used_mb": {
+      "min": 9331.5,
+      "max": 9785.44,
+      "mean": 9523.2
+    },
+    "wired_mb": {
+      "min": 7081.5,
+      "max": 8547.9,
+      "mean": 8040.6
+    },
+    "compressor_mb": {
+      "min": 3370.9,
+      "max": 4540.1,
+      "mean": 4046.9
+    },
+    "ollama_rss_total_mb": {
+      "min": 175.5,
+      "max": 280.2,
+      "mean": 232.0
+    },
+    "ollama_footprint_total_mb": {
+      "min": 4235.0,
+      "max": 4839.0,
+      "mean": 4353.4
+    }
+  },
+  "memory_snapshots": {
+    "before_load": {
+      "label": "before_load (모델 미로드)",
+      "time": "2026-12-11 21:56:46",
+      "memory_free_pct": 56,
+      "vm_stat_pages": {
+        "Pages free": 242830,
+        "Pages active": 166743,
+        "Pages inactive": 163062,
+        "Pages wired down": 211495,
+        "Pages occupied by compressor": 222081,
+        "Pages stored in compressor": 428227,
+        "Pages purgeable": 445,
+        "File-backed pages": 114082,
+        "Anonymous pages": 218719,
+        "Swapins": 302250282,
+        "Swapouts": 321564828
+      },
+      "free_mb": 3794.2,
+      "wired_mb": 3304.6,
+      "compressor_mb": 3470.0,
+      "active_mb": 2605.4,
+      "inactive_mb": 2547.8,
+      "top_physmem": "12G used (3305M wired, 3468M compressor), 3822M unused.",
+      "top_used_mb": 12288.0,
+      "top_unused_mb": 3822.0,
+      "load_avg": [
+        11.64,
+        10.38,
+        11.13
+      ],
+      "cpu_pct": {
+        "user": 24.11,
+        "sys": 36.55,
+        "idle": 39.32
+      },
+      "swap_total_mb": 10240.0,
+      "swap_used_mb": 8986.31,
+      "swap_free_mb": 1253.69,
+      "ollama_ps": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+      "ollama_processes": [
+        {
+          "pid": 9262,
+          "rss_mb": 20.2,
+          "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+          "footprint_mb": 65.0,
+          "footprint_graphics_mb": 0.0
+        },
+        {
+          "pid": 9274,
+          "rss_mb": 23.2,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama serve",
+          "footprint_mb": 36.0,
+          "footprint_graphics_mb": null
+        }
+      ],
+      "ollama_rss_total_mb": 43.4,
+      "ollama_footprint_total_mb": 101.0
+    },
+    "loaded_idle": {
+      "label": "loaded_idle (로드 후 대기)",
+      "time": "2026-12-11 21:56:54",
+      "memory_free_pct": 30,
+      "vm_stat_pages": {
+        "Pages free": 3931,
+        "Pages active": 154565,
+        "Pages inactive": 140765,
+        "Pages wired down": 453125,
+        "Pages occupied by compressor": 243861,
+        "Pages stored in compressor": 464940,
+        "Pages purgeable": 2,
+        "File-backed pages": 150034,
+        "Anonymous pages": 158255,
+        "Swapins": 302250910,
+        "Swapouts": 321606380
+      },
+      "free_mb": 61.4,
+      "wired_mb": 7080.1,
+      "compressor_mb": 3810.3,
+      "active_mb": 2415.1,
+      "inactive_mb": 2199.5,
+      "top_physmem": "15G used (7082M wired, 3806M compressor), 273M unused.",
+      "top_used_mb": 15360.0,
+      "top_unused_mb": 273.0,
+      "load_avg": [
+        10.76,
+        10.24,
+        11.07
+      ],
+      "cpu_pct": {
+        "user": 20.11,
+        "sys": 40.37,
+        "idle": 39.5
+      },
+      "swap_total_mb": 10240.0,
+      "swap_used_mb": 9635.56,
+      "swap_free_mb": 604.44,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL               \nqwen3.5:4b    7f3251fa6878    4.1 GB    100% GPU     4096       mlx       29 minutes from now",
+      "ollama_processes": [
+        {
+          "pid": 9262,
+          "rss_mb": 11.1,
+          "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+          "footprint_mb": 65.0,
+          "footprint_graphics_mb": 0.0
+        },
+        {
+          "pid": 9274,
+          "rss_mb": 18.1,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama serve",
+          "footprint_mb": 36.0,
+          "footprint_graphics_mb": null
+        },
+        {
+          "pid": 84524,
+          "rss_mb": 162.9,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 51685 --ctx-size 0",
+          "footprint_mb": 3990.0,
+          "footprint_graphics_mb": 0.0
+        }
+      ],
+      "ollama_rss_total_mb": 192.1,
+      "ollama_footprint_total_mb": 4091.0
+    },
+    "loaded_idle_after": {
+      "label": "loaded_idle_after (생성 종료 후 로드 상태)",
+      "time": "2026-12-11 22:02:30",
+      "memory_free_pct": 29,
+      "vm_stat_pages": {
+        "Pages free": 4912,
+        "Pages active": 167268,
+        "Pages inactive": 128575,
+        "Pages wired down": 453253,
+        "Pages occupied by compressor": 254780,
+        "Pages stored in compressor": 462332,
+        "Pages purgeable": 13,
+        "File-backed pages": 78780,
+        "Anonymous pages": 217482,
+        "Swapins": 302275076,
+        "Swapouts": 321637480
+      },
+      "free_mb": 76.8,
+      "wired_mb": 7082.1,
+      "compressor_mb": 3980.9,
+      "active_mb": 2613.6,
+      "inactive_mb": 2009.0,
+      "top_physmem": "15G used (7082M wired, 3982M compressor), 67M unused.",
+      "top_used_mb": 15360.0,
+      "top_unused_mb": 67.0,
+      "load_avg": [
+        18.14,
+        14.13,
+        12.5
+      ],
+      "cpu_pct": {
+        "user": 21.65,
+        "sys": 36.9,
+        "idle": 42.24
+      },
+      "swap_total_mb": 10240.0,
+      "swap_used_mb": 9745.44,
+      "swap_free_mb": 494.56,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL               \nqwen3.5:4b    7f3251fa6878    4.2 GB    100% GPU     4096       mlx       29 minutes from now",
+      "ollama_processes": [
+        {
+          "pid": 9262,
+          "rss_mb": 12.7,
+          "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+          "footprint_mb": 65.0,
+          "footprint_graphics_mb": 0.0
+        },
+        {
+          "pid": 9274,
+          "rss_mb": 19.4,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama serve",
+          "footprint_mb": 36.0,
+          "footprint_graphics_mb": null
+        },
+        {
+          "pid": 84524,
+          "rss_mb": 203.6,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 51685 --ctx-size 0",
+          "footprint_mb": 4144.0,
+          "footprint_graphics_mb": 0.0
+        }
+      ],
+      "ollama_rss_total_mb": 235.7,
+      "ollama_footprint_total_mb": 4245.0
+    },
+    "after_unload": {
+      "label": "after_unload (ollama stop 이후)",
+      "time": "2026-12-11 22:02:37",
+      "memory_free_pct": 54,
+      "vm_stat_pages": {
+        "Pages free": 310040,
+        "Pages active": 120935,
+        "Pages inactive": 118769,
+        "Pages wired down": 211907,
+        "Pages occupied by compressor": 246033,
+        "Pages stored in compressor": 450092,
+        "Pages purgeable": 124,
+        "File-backed pages": 82260,
+        "Anonymous pages": 158967,
+        "Swapins": 302275280,
+        "Swapouts": 321637480
+      },
+      "free_mb": 4844.4,
+      "wired_mb": 3311.0,
+      "compressor_mb": 3844.3,
+      "active_mb": 1889.6,
+      "inactive_mb": 1855.8,
+      "top_physmem": "11G used (3308M wired, 3834M compressor), 4830M unused.",
+      "top_used_mb": 11264.0,
+      "top_unused_mb": 4830.0,
+      "load_avg": [
+        17.97,
+        14.16,
+        12.52
+      ],
+      "cpu_pct": {
+        "user": 27.62,
+        "sys": 39.58,
+        "idle": 32.79
+      },
+      "swap_total_mb": 10240.0,
+      "swap_used_mb": 9745.44,
+      "swap_free_mb": 494.56,
+      "ollama_ps": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+      "ollama_processes": [
+        {
+          "pid": 9262,
+          "rss_mb": 12.7,
+          "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+          "footprint_mb": 65.0,
+          "footprint_graphics_mb": 0.0
+        },
+        {
+          "pid": 9274,
+          "rss_mb": 23.9,
+          "command": "/Applications/Ollama.app/Contents/Resources/ollama serve",
+          "footprint_mb": 36.0,
+          "footprint_graphics_mb": null
+        }
+      ],
+      "ollama_rss_total_mb": 36.6,
+      "ollama_footprint_total_mb": 101.0
+    }
+  },
+  "summary": {
+    "korean_think_off": {
+      "n": 3,
+      "total_duration_s": {
+        "n": 3,
+        "mean": 1.361,
+        "median": 1.446,
+        "min": 1.039,
+        "max": 1.598
+      },
+      "ttft_first_token_s": {
+        "n": 3,
+        "mean": 0.451,
+        "median": 0.526,
+        "min": 0.26,
+        "max": 0.567
+      },
+      "ttft_first_content_s": {
+        "n": 3,
+        "mean": 0.451,
+        "median": 0.526,
+        "min": 0.26,
+        "max": 0.567
+      },
+      "eval_tok_per_s": {
+        "n": 3,
+        "mean": 34.443,
+        "median": 34.27,
+        "min": 34.15,
+        "max": 34.91
+      },
+      "prompt_tok_per_s": {
+        "n": 3,
+        "mean": 424.533,
+        "median": 288.1,
+        "min": 269.01,
+        "max": 716.49
+      },
+      "eval_count": {
+        "n": 3,
+        "mean": 32.333,
+        "median": 32,
+        "min": 28,
+        "max": 37
+      }
+    },
+    "json_schema_think_off": {
+      "n": 10,
+      "total_duration_s": {
+        "n": 10,
+        "mean": 2.014,
+        "median": 1.99,
+        "min": 1.825,
+        "max": 2.193
+      },
+      "ttft_first_token_s": {
+        "n": 10,
+        "mean": 0.298,
+        "median": 0.26,
+        "min": 0.083,
+        "max": 0.555
+      },
+      "ttft_first_content_s": {
+        "n": 10,
+        "mean": 0.298,
+        "median": 0.26,
+        "min": 0.083,
+        "max": 0.555
+      },
+      "eval_tok_per_s": {
+        "n": 10,
+        "mean": 35.105,
+        "median": 35.33,
+        "min": 34.28,
+        "max": 35.57
+      },
+      "prompt_tok_per_s": {
+        "n": 10,
+        "mean": 1091.01,
+        "median": 873.455,
+        "min": 363.1,
+        "max": 4000.0
+      },
+      "eval_count": {
+        "n": 10,
+        "mean": 61.2,
+        "median": 60.0,
+        "min": 53,
+        "max": 70
+      },
+      "parse_strict_rate": "10/10",
+      "schema_valid_rate": "10/10",
+      "legal_action_rate": "9/10"
+    },
+    "json_noformat_think_off": {
+      "n": 5,
+      "total_duration_s": {
+        "n": 5,
+        "mean": 2.003,
+        "median": 1.894,
+        "min": 1.722,
+        "max": 2.337
+      },
+      "ttft_first_token_s": {
+        "n": 5,
+        "mean": 0.214,
+        "median": 0.248,
+        "min": 0.082,
+        "max": 0.256
+      },
+      "ttft_first_content_s": {
+        "n": 5,
+        "mean": 0.214,
+        "median": 0.248,
+        "min": 0.082,
+        "max": 0.256
+      },
+      "eval_tok_per_s": {
+        "n": 5,
+        "mean": 35.294,
+        "median": 35.51,
+        "min": 34.69,
+        "max": 35.89
+      },
+      "prompt_tok_per_s": {
+        "n": 5,
+        "mean": 1593.472,
+        "median": 918.78,
+        "min": 852.94,
+        "max": 4324.32
+      },
+      "eval_count": {
+        "n": 5,
+        "mean": 64.2,
+        "median": 58,
+        "min": 58,
+        "max": 75
+      },
+      "parse_strict_rate": "5/5",
+      "schema_valid_rate": "5/5",
+      "legal_action_rate": "4/5"
+    },
+    "thinking_off_speech": {
+      "n": 3,
+      "total_duration_s": {
+        "n": 3,
+        "mean": 1.441,
+        "median": 1.449,
+        "min": 1.326,
+        "max": 1.547
+      },
+      "ttft_first_token_s": {
+        "n": 3,
+        "mean": 0.343,
+        "median": 0.384,
+        "min": 0.229,
+        "max": 0.416
+      },
+      "ttft_first_content_s": {
+        "n": 3,
+        "mean": 0.343,
+        "median": 0.384,
+        "min": 0.229,
+        "max": 0.416
+      },
+      "eval_tok_per_s": {
+        "n": 3,
+        "mean": 34.06,
+        "median": 33.95,
+        "min": 33.14,
+        "max": 35.09
+      },
+      "prompt_tok_per_s": {
+        "n": 3,
+        "mean": 519.163,
+        "median": 405.88,
+        "min": 392.05,
+        "max": 759.56
+      },
+      "eval_count": {
+        "n": 3,
+        "mean": 38.667,
+        "median": 39,
+        "min": 33,
+        "max": 44
+      }
+    },
+    "thinking_off_json": {
+      "n": 2,
+      "total_duration_s": {
+        "n": 2,
+        "mean": 2.303,
+        "median": 2.303,
+        "min": 2.242,
+        "max": 2.363
+      },
+      "ttft_first_token_s": {
+        "n": 2,
+        "mean": 0.387,
+        "median": 0.387,
+        "min": 0.259,
+        "max": 0.514
+      },
+      "ttft_first_content_s": {
+        "n": 2,
+        "mean": 0.387,
+        "median": 0.387,
+        "min": 0.259,
+        "max": 0.514
+      },
+      "eval_tok_per_s": {
+        "n": 2,
+        "mean": 34.905,
+        "median": 34.905,
+        "min": 34.56,
+        "max": 35.25
+      },
+      "prompt_tok_per_s": {
+        "n": 2,
+        "mean": 634.11,
+        "median": 634.11,
+        "min": 388.41,
+        "max": 879.81
+      },
+      "eval_count": {
+        "n": 2,
+        "mean": 68,
+        "median": 68.0,
+        "min": 65,
+        "max": 71
+      },
+      "parse_strict_rate": "2/2",
+      "schema_valid_rate": "2/2"
+    },
+    "thinking_on_speech": {
+      "n": 3,
+      "total_duration_s": {
+        "n": 3,
+        "mean": 57.971,
+        "median": 58.017,
+        "min": 57.665,
+        "max": 58.231
+      },
+      "ttft_first_token_s": {
+        "n": 3,
+        "mean": 0.343,
+        "median": 0.395,
+        "min": 0.221,
+        "max": 0.413
+      },
+      "ttft_first_content_s": null,
+      "eval_tok_per_s": {
+        "n": 3,
+        "mean": 35.517,
+        "median": 35.41,
+        "min": 35.4,
+        "max": 35.74
+      },
+      "prompt_tok_per_s": {
+        "n": 3,
+        "mean": 542.863,
+        "median": 391.93,
+        "min": 369.57,
+        "max": 867.09
+      },
+      "eval_count": {
+        "n": 3,
+        "mean": 2048,
+        "median": 2048,
+        "min": 2048,
+        "max": 2048
+      }
+    },
+    "thinking_on_json": {
+      "n": 2,
+      "total_duration_s": {
+        "n": 2,
+        "mean": 57.807,
+        "median": 57.807,
+        "min": 57.6,
+        "max": 58.014
+      },
+      "ttft_first_token_s": {
+        "n": 2,
+        "mean": 0.556,
+        "median": 0.556,
+        "min": 0.507,
+        "max": 0.606
+      },
+      "ttft_first_content_s": {
+        "n": 1,
+        "mean": 50.376,
+        "median": 50.376,
+        "min": 50.376,
+        "max": 50.376
+      },
+      "eval_tok_per_s": {
+        "n": 2,
+        "mean": 35.75,
+        "median": 35.75,
+        "min": 35.65,
+        "max": 35.85
+      },
+      "prompt_tok_per_s": {
+        "n": 2,
+        "mean": 359.78,
+        "median": 359.78,
+        "min": 332.11,
+        "max": 387.45
+      },
+      "eval_count": {
+        "n": 2,
+        "mean": 2048,
+        "median": 2048.0,
+        "min": 2048,
+        "max": 2048
+      },
+      "parse_strict_rate": "0/2",
+      "schema_valid_rate": "0/2"
+    }
+  }
+}

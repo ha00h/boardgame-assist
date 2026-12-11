@@ -1,0 +1,17 @@
+=== pull start 2026-12-11 21:54:52 ===
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+writing manifest [K
+success [K[?25h[?2026l
+real 1.07
+user 0.01
+sys 0.01
+=== pull end 2026-12-11 21:54:53 ===
+qwen3.5:4b                             7f3251fa6878    4.0 GB    Less than a second ago    
+  Model
+    architecture        qwen3_5            
+    parameters          4.5B               
+    context length      262144             
+    embedding length    2560               
+    quantization        nvfp4              
+    requires            0.19.0             
+    renderer            qwen3.5            

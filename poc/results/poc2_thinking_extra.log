@@ -1,0 +1,4 @@
+speech stop 3523 102.906 101.826 '아니, 이 영웅들이 문을 여는 순간은 이미 지나버린 건가? 하하, 어둠 속의 우리는 너희를 웃으며 죽여버릴 것이다.' thinking_chars 9423
+speech length 8192 233.993 None '' thinking_chars 23685
+json_schema stop 4174 115.917 114.406 '{"speech": "그들의 총을 쏘아라! 그레이스크를 처치하자.", "action": {"type": "attack", "monster": "goblin_archer", "target": "grisban"}, "mood": "aggressive"}' thinking_chars 15050
+saved 20261211_221042

@@ -1,0 +1,72 @@
+=== baseline 2026-12-11 21:54:39 KST ===
+ProductName:		macOS ProductVersion:		27.0.1 BuildVersion:		26A434 
+Apple M1 Pro
+hw.memsize: 17179869184
+/dev/disk3s1s1   460Gi    13Gi   121Gi    10%    484k  1.3G    0%   /
+ollama version is 0.40.21
+{"models":[]}
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 4227 
+Pages purgeable: 3 
+Pages purged: 265892344 
+
+Swap I/O:
+Swapins: 302244820 
+Swapouts: 321362492 
+
+Page Q counts:
+Pages active: 201864 
+Pages inactive: 200679 
+Pages speculative: 424 
+Pages throttled: 0 
+Pages wired down: 213099 
+
+Compressor Stats:
+Pages used by compressor: 388914 
+Pages decompressed: 6597890526 
+Pages compressed: 7077669529 
+
+File I/O:
+Pageins: 873153151 
+Pageouts: 3910608 
+
+System-wide memory free percentage: 40%
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4225.
+Pages active:                                 201865.
+Pages inactive:                               200679.
+Pages speculative:                               425.
+Pages throttled:                                   0.
+Pages wired down:                             213099.
+Pages purgeable:                                   3.
+"Translation faults":                    19668190551.
+Pages copy-on-write:                       540532393.
+Pages zero filled:                       12748197669.
+Pages reactivated:                        5972540277.
+Pages purged:                              265892344.
+File-backed pages:                            145716.
+Anonymous pages:                              257253.
+Pages stored in compressor:                   736034.
+Pages occupied by compressor:                 388914.
+Decompressions:                           6597890526.
+Compressions:                             7077669529.
+Pageins:                                   873153154.
+Pageouts:                                    3910608.
+Swapins:                                   302244820.
+Swapouts:                                  321362492.
+Processes: 836 total, 6 running, 1 stuck, 829 sleeping, 4660 threads 
+2026/12/11 21:54:40
+Load Avg: 10.55, 9.27, 10.91 
+CPU usage: 18.11% user, 32.3% sys, 49.85% idle 
+SharedLibs: 458M resident, 88M data, 75M linkedit.
+MemRegions: 777682 total, 3716M resident, 199M private, 1229M shared.
+PhysMem: 15G used (3324M wired, 6084M compressor), 77M unused.
+VM: 422T vsize, 57G framework vsize, 302244824(0) swapins, 321362492(0) swapouts.
+Networks: packets: 218987648/232G in, 160642563/149G out.
+Disks: 624327555/22T read, 186805389/6614G written.
+
+PID    COMMAND          %CPU TIME     #TH   #WQ   #PORTS MEM   PURG CMPRS PGRP  PPID  STATE    BOOSTS         %CPU_ME %CPU_OTHRS UID FAULTS    COW    MSGSENT    MSGRECV    SYSBSD     SYSMACH    CSW        PAGEINS  IDLEW  POWER INSTRS CYCLES JETPRI USER                  #MREGS RPRVT VPRVT VSIZE KPRVT KSHRD
+vm.swapusage: total = 7168.00M  used = 5904.81M  free = 1263.19M  (encrypted)
+(eval):1: no matches found: [o]llama

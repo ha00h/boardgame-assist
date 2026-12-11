@@ -1,0 +1,354 @@
+before_load 56 8986.31
+cold load_duration_s 3.844
+loaded_idle 30 4091.0
+korean monsters_appear '창문이 뚫려 보이는 건 너희가 죽은 줄 알았나? 이제부터는 그들의 피가 내 전설을 채울 테니 기뻐해.' 1.598
+korean hero_knocked_out '그들이나 죽은 채로 땅에 엎드려 있네, 피바다 위에 있는 미친 새끼들. 웃기지 않았나?' 1.446
+korean turn_end '영웅들은 다시금 그들과의 전쟁에서 패배했고, 지금부터가 저들의 참혹한 실망이 될 것입니다.' 1.039
+json_schema_think_off 0 True True True 2.072 '{"speech": "그여름이 오지 전에 그들을 모두 처치할 테니.", "action": {"type": "attack", "monster": "goblin_archer", "target": "grisban"}, "mood": "가혹"}'
+json_schema_think_off 1 True True True 2.175 '{"speech": "복도로의 혼란을 끝내기 위해, 우리들의 지위와 용모를 드러나게 하라!", "action": {"type": "spawn", "monster": "ettin", "target": "옆 방"}, "mood": "강압적"}'
+json_schema_think_off 2 True True True 1.9 '{"speech": "아쉨, 너의 기마가 나쁜 무덤에서 지치기 시작하지? 제발 움직여.", "action": {"type": "move", "monster": "ettin", "target": "계단"}, "mood": "위장"}'
+json_schema_think_off 3 True True True 2.181 '{"speech": "그들이 너무도 느리구나. 내가 먼저 달려가 그들의 기만 속도를 확인해 보려나.", "action": {"type": "move", "monster": "goblin_archer", "target": "시르스 쪽 방"}, "mood": "서사적인"}'
+json_schema_think_off 4 True True True 1.825 '{"speech": "그들의 위치는 아직 무너지지 않았음을 증명한다. 이번 순은 쉬우니 기꺼히 이들을 기다리게 하겠다.", "action": {"type": "pass", "monster": "", "target": ""}, "mood": "침착"}'
+json_schema_think_off 5 True True True 1.907 '{"speech": "여보, 그 고블린이나 여긴 그냥 지나쳐라! 제 대포가 바로 눈앞인데", "action": {"type": "pass", "monster": "null", "target": "null"}, "mood": "분노"}'
+json_schema_think_off 6 True True True 2.095 '{"speech": "여기서 싸우느라 더이상 유용이 없어! 이제 내 거대한 본성을 이용해 이 공간에 새로운 위기를 만들어 보자!", "action": {"type": "spawn", "monster": "ettin", "target": "옆 방"}, "mood": "강력"}'
+json_schema_think_off 7 True True False 2.193 '{"speech": "아쉨의 검길이가 내 어둠을 저버리려는지? 그 미련한 기적을 이용해라!", "action": {"type": "spawn", "monster": "피로사크 (Bloodsight)", "target": ""}, "mood": "악마적이고 우호적"}'
+json_schema_think_off 8 True True True 1.907 '{"speech": "그곳에서 발동은 하지 마. 우리 위치를 바꾸지 않고 기다리면 죽을 것이다.", "action": {"type": "move", "monster": "goblin_archer", "target": "시르스"}, "mood": "긴장"}'
+json_schema_think_off 9 True True True 1.89 '{"speech": "지금 이 순간, 우리는 더 나아가서는커녕 한 단계도 진다. 하지만 그 것이 주어진 최후의 기개임을 받아들여야만 한다.", "action": {"type": "pass", "monster": "", "target": ""}, "mood": "절망적"}'
+json_noformat_think_off 0 True True True 2.229 '{"speech": "그 거대한 돌발사총이 저의 목을 찌를지 모른다! 하지만 내 검이 먼저 그 불명예스러운 피를 마실 것이다!", "action": {"type": "attack", "monster": "goblin_archer", "target": "grisban"}, "mood": '
+json_noformat_think_off 1 True True True 2.337 '{"speech": "복도가 좁아지네! 이제 곧 마지막 혈투가 될 테니, 여동사들이나 저주받은 개구리 같은 것들이 오기 전까지 일단은 참아보자.", "action": {"type": "pass", "monster": "none", "target": "none"}, "mood": "침착함'
+json_noformat_think_off 2 True True False 1.894 '{"speech": "아쉨이 가만히 서 있지 않네. 이 적을 쓰러뜨려보자.", "action": {"type": "attack", "monster": "에틴", "target": "아쉨"}, "mood": "감각적"}'
+json_noformat_think_off 3 True True True 1.833 '{"speech": "그곳은 아직 우리의 것이 아닙니다. 조금만 더 밀어붙이자.", "action": {"type": "move", "monster": "goblin_archer", "target": "시르스"}, "mood": "차분하지만 진지한"}'
+json_noformat_think_off 4 True True True 1.722 '{"speech": "모든 적이 아직 전장에 나서 있지 않아. 지금 이 시점에서 무리하게 돌진하기엔 위험하지 않을지도 모른다.", "action": {"type": "pass", "monster": "", "target": ""}, "mood": "냉정"}'
+think False monsters_appear 1.326 33 '"이들 부끄러운 존재들의 출몰이 저들에게 기쁨을 주듯, 당신의 피가 내게 더 많은 악행을 불러올 것이라."' thinking_chars 0
+think False hero_knocked_out 1.547 39 '아니오, 여전히 숨 쉬는 건 이 자들의 약한 생명력의 징표에 불과하다! 죽임을 당할 때까지 기다리거나... 아님 지금 바로 해치도록?' thinking_chars 0
+think False turn_end 1.449 44 '주사위 굴려도 내 피가 줄어들진 않으니 이제 이 영웅들을 처참하게 살해하는 시간이다. 그들의 희망은 그저 저물어가는 듯한 적개심에 지나지 않아.' thinking_chars 0
+think-json False 0 2.242 71 True thinking_chars 0 '{"speech": "그리산, 저 공병이 당신을 쉴 새 없이 괴롭히고 있군! 잠시 멈추고 당신의 능력을 발휘해 보시오.", "action": {"type": "attack", "monster": "goblin_archer", "target": "grisban"}, "mood": "공격적'
+think-json False 1 2.363 65 True thinking_chars 0 '{"speech": "복도의 정거장을 넘치지 마라. 이 방으로 몬스트를 불러내어 거세게 위협을 가한다!", "action": {"type": "spawn", "monster": "ettin", "target": "옆 방"}, "mood": "공격적이고 위협적인"}'
+think True monsters_appear 57.665 2048 '' thinking_chars 6310
+think True hero_knocked_out 58.231 2048 '' thinking_chars 6039
+think True turn_end 58.017 2048 '' thinking_chars 6070
+think-json True 0 58.014 2048 False thinking_chars 6240 '{"speech": "\\"그의 화살이 날아오는데, 내가 그를 이겨낼 수 있을까? 죽여라!\\", \\"action\\": {\\"type\\": \\"attack\\", \\"monster\\": \\"고블린 궁수\\", \\"target\\": \\"그레이스크\\"}, \\"mood\\": \\"자전적인 전율과 공포'
+think-json True 1 57.6 2048 False thinking_chars 7887 ''
+after_unload 54 9745.44
+saved /Users/hayoung/Desktop/ToyProject/boardgame-assist/poc/results/poc2_20261211_215643.json
+{
+ "korean_think_off": {
+  "n": 3,
+  "total_duration_s": {
+   "n": 3,
+   "mean": 1.361,
+   "median": 1.446,
+   "min": 1.039,
+   "max": 1.598
+  },
+  "ttft_first_token_s": {
+   "n": 3,
+   "mean": 0.451,
+   "median": 0.526,
+   "min": 0.26,
+   "max": 0.567
+  },
+  "ttft_first_content_s": {
+   "n": 3,
+   "mean": 0.451,
+   "median": 0.526,
+   "min": 0.26,
+   "max": 0.567
+  },
+  "eval_tok_per_s": {
+   "n": 3,
+   "mean": 34.443,
+   "median": 34.27,
+   "min": 34.15,
+   "max": 34.91
+  },
+  "prompt_tok_per_s": {
+   "n": 3,
+   "mean": 424.533,
+   "median": 288.1,
+   "min": 269.01,
+   "max": 716.49
+  },
+  "eval_count": {
+   "n": 3,
+   "mean": 32.333,
+   "median": 32,
+   "min": 28,
+   "max": 37
+  }
+ },
+ "json_schema_think_off": {
+  "n": 10,
+  "total_duration_s": {
+   "n": 10,
+   "mean": 2.014,
+   "median": 1.99,
+   "min": 1.825,
+   "max": 2.193
+  },
+  "ttft_first_token_s": {
+   "n": 10,
+   "mean": 0.298,
+   "median": 0.26,
+   "min": 0.083,
+   "max": 0.555
+  },
+  "ttft_first_content_s": {
+   "n": 10,
+   "mean": 0.298,
+   "median": 0.26,
+   "min": 0.083,
+   "max": 0.555
+  },
+  "eval_tok_per_s": {
+   "n": 10,
+   "mean": 35.105,
+   "median": 35.33,
+   "min": 34.28,
+   "max": 35.57
+  },
+  "prompt_tok_per_s": {
+   "n": 10,
+   "mean": 1091.01,
+   "median": 873.455,
+   "min": 363.1,
+   "max": 4000.0
+  },
+  "eval_count": {
+   "n": 10,
+   "mean": 61.2,
+   "median": 60.0,
+   "min": 53,
+   "max": 70
+  },
+  "parse_strict_rate": "10/10",
+  "schema_valid_rate": "10/10",
+  "legal_action_rate": "9/10"
+ },
+ "json_noformat_think_off": {
+  "n": 5,
+  "total_duration_s": {
+   "n": 5,
+   "mean": 2.003,
+   "median": 1.894,
+   "min": 1.722,
+   "max": 2.337
+  },
+  "ttft_first_token_s": {
+   "n": 5,
+   "mean": 0.214,
+   "median": 0.248,
+   "min": 0.082,
+   "max": 0.256
+  },
+  "ttft_first_content_s": {
+   "n": 5,
+   "mean": 0.214,
+   "median": 0.248,
+   "min": 0.082,
+   "max": 0.256
+  },
+  "eval_tok_per_s": {
+   "n": 5,
+   "mean": 35.294,
+   "median": 35.51,
+   "min": 34.69,
+   "max": 35.89
+  },
+  "prompt_tok_per_s": {
+   "n": 5,
+   "mean": 1593.472,
+   "median": 918.78,
+   "min": 852.94,
+   "max": 4324.32
+  },
+  "eval_count": {
+   "n": 5,
+   "mean": 64.2,
+   "median": 58,
+   "min": 58,
+   "max": 75
+  },
+  "parse_strict_rate": "5/5",
+  "schema_valid_rate": "5/5",
+  "legal_action_rate": "4/5"
+ },
+ "thinking_off_speech": {
+  "n": 3,
+  "total_duration_s": {
+   "n": 3,
+   "mean": 1.441,
+   "median": 1.449,
+   "min": 1.326,
+   "max": 1.547
+  },
+  "ttft_first_token_s": {
+   "n": 3,
+   "mean": 0.343,
+   "median": 0.384,
+   "min": 0.229,
+   "max": 0.416
+  },
+  "ttft_first_content_s": {
+   "n": 3,
+   "mean": 0.343,
+   "median": 0.384,
+   "min": 0.229,
+   "max": 0.416
+  },
+  "eval_tok_per_s": {
+   "n": 3,
+   "mean": 34.06,
+   "median": 33.95,
+   "min": 33.14,
+   "max": 35.09
+  },
+  "prompt_tok_per_s": {
+   "n": 3,
+   "mean": 519.163,
+   "median": 405.88,
+   "min": 392.05,
+   "max": 759.56
+  },
+  "eval_count": {
+   "n": 3,
+   "mean": 38.667,
+   "median": 39,
+   "min": 33,
+   "max": 44
+  }
+ },
+ "thinking_off_json": {
+  "n": 2,
+  "total_duration_s": {
+   "n": 2,
+   "mean": 2.303,
+   "median": 2.303,
+   "min": 2.242,
+   "max": 2.363
+  },
+  "ttft_first_token_s": {
+   "n": 2,
+   "mean": 0.387,
+   "median": 0.387,
+   "min": 0.259,
+   "max": 0.514
+  },
+  "ttft_first_content_s": {
+   "n": 2,
+   "mean": 0.387,
+   "median": 0.387,
+   "min": 0.259,
+   "max": 0.514
+  },
+  "eval_tok_per_s": {
+   "n": 2,
+   "mean": 34.905,
+   "median": 34.905,
+   "min": 34.56,
+   "max": 35.25
+  },
+  "prompt_tok_per_s": {
+   "n": 2,
+   "mean": 634.11,
+   "median": 634.11,
+   "min": 388.41,
+   "max": 879.81
+  },
+  "eval_count": {
+   "n": 2,
+   "mean": 68,
+   "median": 68.0,
+   "min": 65,
+   "max": 71
+  },
+  "parse_strict_rate": "2/2",
+  "schema_valid_rate": "2/2"
+ },
+ "thinking_on_speech": {
+  "n": 3,
+  "total_duration_s": {
+   "n": 3,
+   "mean": 57.971,
+   "median": 58.017,
+   "min": 57.665,
+   "max": 58.231
+  },
+  "ttft_first_token_s": {
+   "n": 3,
+   "mean": 0.343,
+   "median": 0.395,
+   "min": 0.221,
+   "max": 0.413
+  },
+  "ttft_first_content_s": null,
+  "eval_tok_per_s": {
+   "n": 3,
+   "mean": 35.517,
+   "median": 35.41,
+   "min": 35.4,
+   "max": 35.74
+  },
+  "prompt_tok_per_s": {
+   "n": 3,
+   "mean": 542.863,
+   "median": 391.93,
+   "min": 369.57,
+   "max": 867.09
+  },
+  "eval_count": {
+   "n": 3,
+   "mean": 2048,
+   "median": 2048,
+   "min": 2048,
+   "max": 2048
+  }
+ },
+ "thinking_on_json": {
+  "n": 2,
+  "total_duration_s": {
+   "n": 2,
+   "mean": 57.807,
+   "median": 57.807,
+   "min": 57.6,
+   "max": 58.014
+  },
+  "ttft_first_token_s": {
+   "n": 2,
+   "mean": 0.556,
+   "median": 0.556,
+   "min": 0.507,
+   "max": 0.606
+  },
+  "ttft_first_content_s": {
+   "n": 1,
+   "mean": 50.376,
+   "median": 50.376,
+   "min": 50.376,
+   "max": 50.376
+  },
+  "eval_tok_per_s": {
+   "n": 2,
+   "mean": 35.75,
+   "median": 35.75,
+   "min": 35.65,
+   "max": 35.85
+  },
+  "prompt_tok_per_s": {
+   "n": 2,
+   "mean": 359.78,
+   "median": 359.78,
+   "min": 332.11,
+   "max": 387.45
+  },
+  "eval_count": {
+   "n": 2,
+   "mean": 2048,
+   "median": 2048.0,
+   "min": 2048,
+   "max": 2048
+  },
+  "parse_strict_rate": "0/2",
+  "schema_valid_rate": "0/2"
+ }
+}
