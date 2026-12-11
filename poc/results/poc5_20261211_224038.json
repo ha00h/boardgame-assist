@@ -1,0 +1,102 @@
+{
+  "poc": "PoC-5",
+  "started_at": "2026-12-11T22:40:38+09:00",
+  "host_var": "MYSQL_HOST",
+  "port": 3307,
+  "database": "boardgame_assist",
+  "user": "boardgame_assist",
+  "client": "PyMySQL 1.2.4",
+  "python": "3.15.2",
+  "checks": {
+    "tables_7_exist": true,
+    "missing_tables": [],
+    "game_sessions_insert_select": true,
+    "game_events_insert_select": true,
+    "korean_fulltext": true
+  },
+  "latency": {
+    "connect_5x": {
+      "n": 5,
+      "min_ms": 57.442,
+      "median_ms": 59.079,
+      "p95_ms": 65.854,
+      "max_ms": 65.854,
+      "mean_ms": 61.155
+    },
+    "select1_50x": {
+      "n": 50,
+      "min_ms": 6.211,
+      "median_ms": 7.981,
+      "p95_ms": 10.671,
+      "max_ms": 19.491,
+      "mean_ms": 8.327
+    },
+    "insert_select_pair_20x": {
+      "n": 20,
+      "min_ms": 28.203,
+      "median_ms": 34.167,
+      "p95_ms": 56.693,
+      "max_ms": 57.373,
+      "mean_ms": 37.447
+    },
+    "insert_only_20x": {
+      "n": 20,
+      "min_ms": 21.48,
+      "median_ms": 25.977,
+      "p95_ms": 41.346,
+      "max_ms": 46.107,
+      "mean_ms": 28.452
+    },
+    "select_only_20x": {
+      "n": 20,
+      "min_ms": 6.724,
+      "median_ms": 8.642,
+      "p95_ms": 10.725,
+      "max_ms": 16.028,
+      "mean_ms": 8.995
+    }
+  },
+  "server": {
+    "version": "8.4.13",
+    "character_set_server": "utf8mb4",
+    "collation_server": "utf8mb4_unicode_ci",
+    "character_set_database": "utf8mb4"
+  },
+  "tables": [
+    "game_events",
+    "game_sessions",
+    "notion_sync",
+    "overlord_logs",
+    "rule_chunks",
+    "session_heroes",
+    "session_monsters"
+  ],
+  "fulltext": {
+    "이동": {
+      "natural_found": true,
+      "boolean_found": true
+    },
+    "공격": {
+      "natural_found": true,
+      "boolean_found": true
+    },
+    "이동력": {
+      "natural_found": true,
+      "boolean_found": true
+    },
+    "몬스터": {
+      "natural_found": true,
+      "boolean_found": true
+    },
+    "_negative_드래곤비행": {
+      "natural_found": false
+    }
+  },
+  "cleanup": {
+    "leftover_sessions": 0,
+    "leftover_rule_chunks": 0,
+    "leftover_events": 0
+  },
+  "ok": true,
+  "finished_at": "2026-12-11T22:40:42+09:00"
+}

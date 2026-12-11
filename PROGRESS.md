@@ -10,4 +10,8 @@
   - thinking off: JSON 스키마 format 10/10 파싱·스키마 유효, format 없이 5/5 파싱·스키마 유효. 한국어 대사는 형식은 되지만 문장이 어색한 경우가 많음
   - thinking on: 대사 응답이 약 58초(2048토큰 상한)에서 본문 없이 끝남, 상한을 8192로 올려도 1/2만 완료(약 103초). 생성 속도는 약 35 tok/s로 off와 비슷 → 오버로드 호출은 think: false 권장
   - 메모리: 로드 시 Ollama footprint 약 4.0~4.8GB, 로드 상태 top 미사용 273M → 67M, 생성 중 memory_pressure 여유 최저 18%. 2차 Cam 판단은 1차 MVP 전체 구동 상태에서 재측정 필요
-- 다음 할 일: 개발 환경 세팅, Tailscale Docker MySQL 접속 확인 (STEP 4 2절), PoC-1 엔진 JSON, PoC-3 RAG
+- (이전 메모) 다음 할 일: 개발 환경 세팅, Tailscale Docker MySQL 접속 확인 → PoC-5로 완료
+- PoC-5 Docker MySQL over Tailscale: Windows PC에 mysql:8.4 컨테이너(boardgame-assist-mysql) 실행, init/schema.sql로 테이블 7개 생성 확인. Tailscale IP의 3307 포트에만 바인딩(3306은 기존 game-db 컨테이너가 사용 중이라 MYSQL_PORT=3307). Mac에서 접속·삽입/조회/삭제·한국어 FULLTEXT 모두 통과. 쿼리 지연 중앙값: SELECT 1 약 8 ms, INSERT+SELECT 한 쌍 약 34 ms, 접속 약 59 ms. 방화벽 변경 없음. 스크립트 poc/poc5_mysql_tailscale.py, 결과 poc/results/poc5_summary.md
+  - SSH 세션에서 docker pull이 자격 증명 저장소 오류로 실패해, 프로젝트 폴더 안 임시 DOCKER_CONFIG로 mysql:8.4를 받음 (자세한 내용은 poc5_summary.md)
+- 다음 할 일: PoC-1 엔진 JSON, PoC-3 RAG
+
