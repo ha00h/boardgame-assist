@@ -1,0 +1,58 @@
+# macOS
+.DS_Store
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Model weights / checkpoints / adapters
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.mlx
+models/
+checkpoints/
+finetune/adapters/*
+!finetune/adapters/README.md
+
+# Vector store data
+rag_data/vector_store/
+rag_data/chroma/
+rag_data/index/
+*.faiss
+*.lance
+
+# MySQL data volume
+docker/mysql/data/
+docker/mysql/mysql-data/
+mysql-data/
+
+# Copyrighted originals (rulebook / quest book / card scans)
+data/raw/
+rag_data/raw/
+rag_data/originals/
+*.pdf

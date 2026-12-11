@@ -1,0 +1,24 @@
+# Docker MySQL 8.x — Tailscale 별도 PC에서 실행
+# 사용: 프로젝트 루트 .env 값을 참조하거나, 이 폴더에 .env를 두고 docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: boardgame-assist-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-boardgame_assist}
+      MYSQL_USER: ${MYSQL_USER:-boardgame_assist}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      # 공용 인터넷에 노출하지 않도록 Tailscale 주소로만 바인딩 (예: 100.x.x.x:3306)
+      - "${MYSQL_BIND_ADDRESS:-127.0.0.1}:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  mysql_data:
