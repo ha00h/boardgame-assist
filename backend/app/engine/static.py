@@ -21,6 +21,7 @@ class StaticData:
     lieutenants: dict[str, dict]
     conditions: dict[str, dict]
     quests: dict[str, dict]
+    dice: dict[str, dict]
 
     def hero(self, hero_id: str) -> dict:
         if hero_id not in self.heroes:
@@ -102,4 +103,5 @@ def load_static(directory: Path | str | None = None) -> StaticData:
         lieutenants={m["id"]: m for m in _load(d, "monsters.json")["lieutenants"]},
         conditions={c["id"]: c for c in _load(d, "conditions.json")["conditions"]},
         quests=quests,
+        dice=_load(d, "dice.json")["dice"],
     )

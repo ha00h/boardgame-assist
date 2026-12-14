@@ -430,11 +430,45 @@ class Engine:
     def _monster_abilities(m: Monster) -> list[Ab]:
         return [Ab(ab["id"], ab["text"], ab["effects"]) for ab in m.abilities if ab.get("effects")]
 
-    @staticmethod
-    def _dice(raw: Any, expected: int, label: str) -> list[dict]:
+    def _resolve_pick(self, d: dict, allowed: list[str], pool: list[str], label: str) -> dict:
+        """{"die": "blue", "face": 3} -> dice.json 의 눈 값."""
+        die, face = d.get("die"), d.get("face")
+        if die not in self.static.dice:
+            raise RuleError(f"알 수 없는 주사위입니다: {die!r}")
+        if not isinstance(face, int) or isinstance(face, bool) or not 1 <= face <= 6:
+            raise RuleError(f"주사위 눈 번호는 1~6 이어야 합니다: {face!r}")
+        if die not in allowed:
+            raise RuleError(f"{label}에 쓸 수 없는 주사위입니다: {self.static.dice[die]['token']}")
+        if die not in pool:
+            raise RuleError(f"{label}에 없는 주사위입니다: {self.static.dice[die]['token']}")
+        f = self.static.dice[die]["faces"][face - 1]
+        out = {k: f.get(k, 0) for k in ("damage", "range", "surge", "shield")}
+        if f.get("miss"):
+            out["miss"] = True
+        return out
+
+    def _dice(self, raw: Any, pool: list[str], label: str, role: str) -> list[dict]:
+        """주사위 결과 입력. 눈 선택 {"die": "blue", "face": 3} 또는 값 직접 입력 {damage, range, surge} / {miss: true} / 방어는 {shield: n}.
+        목록은 전부 눈 선택이거나 전부 직접 입력이어야 한다."""
+        expected = len(pool)
         if not isinstance(raw, list) or len(raw) != expected:
             got = len(raw) if isinstance(raw, list) else 0
             raise RuleError(f"{label} 주사위 {expected}개의 결과가 필요합니다 (받은 개수 {got}).")
+        kinds = {"attack": ("attack", "power"), "defense": ("defense",), "recover": ("power",)}[role]
+        allowed = [c for c, v in self.static.dice.items() if set(v["kinds"]) & set(kinds)]
+        picks = [isinstance(d, dict) and "die" in d for d in raw]
+        if any(picks) and not all(picks):
+            raise RuleError(f"{label} 주사위는 눈 선택(die/face)과 값 직접 입력을 섞을 수 없습니다.")
+        if all(picks) and picks:
+            colors = [d["die"] for d in raw]
+            for c in colors:
+                if c not in self.static.dice:
+                    raise RuleError(f"알 수 없는 주사위입니다: {c!r}")
+            if sorted(colors) != sorted(pool):
+                need = ", ".join(self.static.dice[c]["token"] for c in pool) or "없음"
+                got = ", ".join(self.static.dice[c]["token"] for c in colors) or "없음"
+                raise RuleError(f"{label} 주사위 구성이 다릅니다 (필요: {need} / 입력: {got}).")
+            return [self._resolve_pick(d, allowed, pool, label) for d in raw]
         out = []
         for d in raw:
             if isinstance(d, int) and not isinstance(d, bool):
@@ -520,8 +554,8 @@ class Engine:
                 los = self.grid.line_of_sight(att.position, tgt.position, blockers)
             if not los:
                 raise RuleError("대상이 시야선에 들어오지 않습니다.")
-        dice = self._dice(a.get("dice"), len(atk_dice_colors), "공격")
-        defense = self._dice(a.get("defense"), len(tgt.defense), "방어")
+        dice = self._dice(a.get("dice"), list(atk_dice_colors), "공격", "attack")
+        defense = self._dice(a.get("defense"), list(tgt.defense), "방어", "defense")
         # 서지 선택(플레이어 입력)
         miss = any(d.get("miss") for d in dice)
         d_dmg, d_rng, d_sur = (sum(d.get(k, 0) for d in dice) for k in ("damage", "range", "surge"))
@@ -629,7 +663,7 @@ class Engine:
                pos=list(p), hero=h.id, unique=tok["unique"])
 
     def _recovery(self, r: _Run, h: Hero, dice: Any) -> None:
-        d = self._dice(dice, 2, "빨간 파워")
+        d = self._dice(dice, ["red", "red"], "빨간 파워", "recover")
         heal = min(sum(x.get("damage", 0) for x in d), h.damage)
         fat = min(sum(x.get("surge", 0) for x in d), h.fatigue)
         if heal:
