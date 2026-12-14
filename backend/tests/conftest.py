@@ -27,7 +27,7 @@ def engine(static, grid):
     return Engine(static, grid)
 
 
-def build(engine, pairs, mauler="ettin_1"):
+def build(engine, pairs, mauler="ettin_1", **kw):
     """pairs: [(hero_id, class_id)] -> (state, events). 몬스터는 무리 구성대로 자동 배치."""
     n = len(pairs)
     heroes = [{"hero_id": h, "class_id": c, "position": ENTRANCE[i]} for i, (h, c) in enumerate(pairs)]
@@ -38,8 +38,8 @@ def build(engine, pairs, mauler="ettin_1"):
         ranks = ["minion"] * mn + ["master"] * ms
         for i, rank in enumerate(ranks):
             monsters.append({"group": g, "rank": rank, "position": cells_of[g][i]})
-    return engine.new_game(heroes, monsters, mauler=mauler,
-                           search_tokens=[{"pos": (2, 2)}])
+    kw.setdefault("search_tokens", [{"pos": (2, 2)}])
+    return engine.new_game(heroes, monsters, mauler=mauler, **kw)
 
 
 @pytest.fixture

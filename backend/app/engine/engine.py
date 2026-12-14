@@ -45,6 +45,8 @@ class _Run:
     def __init__(self, state: GameState):
         self.s = state.clone()
         self.events: list[dict] = []
+        self.action: dict = {}              # 지금 처리 중인 행동 (덱 섞기 입력 reshuffle 등을 읽음)
+        self.in_pain = False                # 고통의 말: 추가 [피로]가 다시 고통의 말을 부르지 않게 하는 보호
 
     def emit(self, type_: str, text: str, **data) -> None:
         ev = {"seq": len(self.s.log) + 1, "type": type_, "text": text, "data": data}
@@ -72,6 +74,8 @@ class Engine:
             "revive": self._revive, "discard_condition": self._discard_condition, "use_skill": self._use_skill,
             "end_turn": self._end_turn_action, "activate_monster": self._activate_monster,
             "end_activation": self._end_activation, "end_overlord_turn": self._end_overlord_turn,
+            "play_overlord_card": self._play_overlord_card, "use_search_card": self._use_search_card,
+            "attribute_test": self._attribute_test_action,
         }
 
     # ------------------------------------------------------------ 공개 API
@@ -84,6 +88,7 @@ class Engine:
         if h is None:
             raise RuleError(f"알 수 없는 행동입니다: {action.get('type')!r}")
         r = _Run(state)
+        r.action = action
         h(r, action)
         self._check_victory(r)
         return r.s, r.events
@@ -93,8 +98,11 @@ class Engine:
         return _replay(events)
 
     def new_game(self, heroes: list[dict], monsters: list[dict], mauler: str | None = None,
-                 search_tokens: list[dict] | None = None) -> tuple[GameState, list[dict]]:
-        """heroes: [{hero_id, class_id, position}], monsters: [{group, rank, position}]."""
+                 search_tokens: list[dict] | None = None, overlord_deck: list[str] | None = None,
+                 search_deck: list[str] | None = None) -> tuple[GameState, list[dict]]:
+        """heroes: [{hero_id, class_id, position}], monsters: [{group, rank, position}].
+        overlord_deck / search_deck: 이미 섞인 카드 인스턴스 id 목록(맨 앞이 맨 위). 엔진은 난수를 쓰지 않으므로 순서는 입력이다
+        (섞기는 app/decks.py 의 seed 도우미 등). None 이면 그 덱 기능은 꺼짐(카드 없이 진행)."""
         q, st = self.quest, self.static
         n = len(heroes)
         if not q.hero_min <= n <= q.hero_max:
@@ -161,6 +169,16 @@ class Engine:
             raise RuleError(f"마울러 몬스터를 찾을 수 없습니다: {mauler}")
         for t in search_tokens or []:
             r.emit("search_token_added", "수색 토큰 배치", pos=list(_pos(t["pos"])), unique=bool(t.get("unique")))
+        if search_deck is not None:
+            if sorted(search_deck) != sorted(st.search_deck_ids()):
+                raise RuleError("수색 덱은 수색 카드 12장 전부를 섞은 순서여야 합니다 (u1.txt L627-628).")
+            r.emit("search_deck_created", "수색 덱 준비 (12장)", deck=list(search_deck))
+        if overlord_deck is not None:
+            if sorted(overlord_deck) != sorted(st.overlord_deck_ids()):
+                raise RuleError("오버로드 덱은 기본 오버로드 카드 15장 전부를 섞은 순서여야 합니다 (u1.txt L526-527, ko_rules L233-234).")
+            r.emit("overlord_deck_created", "오버로드 덱 준비 (기본 카드 15장)", deck=list(overlord_deck))
+            for _ in range(n):     # 오버로드 준비 4단계: 영웅 수만큼 뽑음 (u1.txt L528-529, ko_rules L240-241)
+                self._draw_overlord(r, "게임 준비")
         r.emit("round_started", "1라운드 시작: 영웅 턴", round=1)
         return r.s, r.events
 
@@ -218,7 +236,7 @@ class Engine:
             return r.s.monsters[aid]
         raise RuleError(f"알 수 없는 행동 주체입니다: {aid}")
 
-    def _need_action(self, r: _Run, actor, action_name: str) -> None:
+    def _need_action(self, r: _Run, actor, action_name: str, bonus: bool = False) -> None:
         """행동 1회를 쓸 수 있는지 확인 (기절·쓰러짐·남은 행동)."""
         s = r.s
         self._need_active(s, actor.id)
@@ -226,10 +244,13 @@ class Engine:
             raise RuleError(f"{actor.name} 은(는) 쓰러져 있어 '일어서기'만 할 수 있습니다.")
         if "stunned" in actor.conditions and action_name != "discard_condition":
             raise RuleError("기절 상태입니다. 먼저 [행동]으로 기절을 버려야 다른 행동을 할 수 있습니다.")
-        if s.actions_left < 1:
+        if s.actions_left < 1 and not bonus:
             raise RuleError("남은 행동이 없습니다.")
 
-    def _spend_action(self, r: _Run, actor, what: str) -> None:
+    def _spend_action(self, r: _Run, actor, what: str, bonus_kind: str | None = None) -> None:
+        if bonus_kind:    # 오버로드 카드로 얻은 추가 행동 (질주: 이동, 광분: 공격)
+            r.emit("bonus_action_spent", f"{self._name(r.s, actor.id)}: {what} (추가 행동 사용)", actor=actor.id, kind=bonus_kind, action=what)
+            return
         r.emit("action_spent", f"{actor.name}: {what} (행동 1회 사용)", actor=actor.id, action=what)
 
     def _name(self, s: GameState, i: str) -> str:
@@ -247,6 +268,13 @@ class Engine:
             r.emit("damage_changed", f"{target.name}: [체력] {n} 피해{why}", target=target.id, delta=n)
             if target.damage >= target.max_health:
                 self._knock_out(r, target)
+            elif r.s.pain_word and not r.in_pain:
+                # 고통의 말: [체력]을 받을 때마다 추가로 [피로] 1. 그 [피로]가 넘쳐 바뀐 피해는 다시 부르지 않음(애매)
+                r.in_pain = True
+                try:
+                    self._suffer_fatigue(r, target, 1)
+                finally:
+                    r.in_pain = False
         else:
             r.emit("damage_changed", f"{self._name(r.s, target.id)}: [체력] {n} 피해{why}", target=target.id, delta=n)
             if target.damage >= target.max_health:
@@ -270,8 +298,9 @@ class Engine:
             r.emit("fatigue_changed", f"{hero.name}: [피로] {n} 사용", target=hero.id, delta=n)
 
     def _knock_out(self, r: _Run, h: Hero) -> None:
-        # TODO: 쓰러질 때 오버로드가 카드 1장 뽑기(오버로드 카드 데이터 없음)
         r.emit("hero_knocked_out", f"{h.name} 쓰러짐 (기력·[체력] 한계까지 받고 상태 카드 버림)", hero=h.id)
+        if not r.action.get("skip_ko_draw"):     # 영웅이 쓰러지면 오버로드가 즉시 1장 뽑을 수 있다 (u1.txt L1565-1566) — 뽑는 쪽이 기본
+            self._draw_overlord(r, "영웅 쓰러짐")
         if r.s.active == h.id:
             self._end_turn(r, h, forced=True)
 
@@ -292,7 +321,13 @@ class Engine:
             if not cd["test_attribute"]:
                 continue
             auto_fail = isinstance(actor, Monster) and actor.rank != "lieutenant"
-            passed = False if auto_fail else bool(tests[cid])
+            tv = tests.get(cid)
+            if auto_fail:
+                passed = False
+            elif isinstance(tv, list):       # 실제 주사위 결과 입력 (회색+검정, u1.txt L1652-1659)
+                passed = self._roll_attribute(actor, cd["test_attribute"], tv, f"{COND_KO[cid]} 시험")[0]
+            else:
+                passed = bool(tv)
             r.emit("condition_test", f"{self._name(r.s, actor.id)}: {COND_KO[cid]} 시험 {'통과' if passed else '실패'}"
                    + (" (몬스터는 자동 실패)" if auto_fail else ""), target=actor.id, condition=cid, passed=passed)
             if passed:
@@ -339,8 +374,8 @@ class Engine:
             r.emit("condition_removed", "이동불가: 턴이 끝나 해제", target=h.id, condition="immobilized")
         r.emit("turn_ended", f"{h.name} 턴 종료" + (" (쓰러져 남은 행동 잃음)" if forced else ""), hero=h.id)
         if len(s.done_heroes) == len(s.heroes):
-            # TODO: 오버로드 턴 시작: 오버로드 카드 1장 뽑기 (카드 데이터 없음)
             r.emit("phase_changed", "모든 영웅 턴 끝: 오버로드 턴 시작", phase="overlord_turn")
+            self._draw_overlord(r, "오버로드 턴 시작")      # u1.txt L815-822, L1099-1100, L1689-1690
 
     def _end_turn_action(self, r: _Run, a: dict) -> None:
         self._need_phase(r.s, "hero_turn")
@@ -381,7 +416,8 @@ class Engine:
         new_action = a.get("new_action")
         if new_action is None:
             new_action = s.movement_points == 0
-        if new_action and s.actions_left < 1:
+        bonus_move = (not is_hero) and s.bonus_actions.get("move", 0) >= 1
+        if new_action and s.actions_left < 1 and not bonus_move:
             raise RuleError("남은 행동이 없습니다.")
         if not new_action and s.movement_points < 1:
             raise RuleError("남은 이동 점수가 없습니다. new_action 으로 이동 행동을 새로 시작하세요.")
@@ -407,6 +443,20 @@ class Engine:
             if a.get("place") is None:
                 raise RuleError("거대 몬스터는 이동을 마치고(잠시 멈출 때도) 놓을 위치(place: 좌상단 칸)를 알려 주세요.")
         cur, cost = start, 0
+        # 오버로드 함정 카드 (영웅이 이동 행동 중 빈 칸에 들어올 때): traps=[{card, cell, attribute?, test}]
+        traps: dict[tuple, list] = {}
+        for tr in (a.get("traps") or []):
+            if not is_hero:
+                raise RuleError("함정 카드는 영웅의 이동에만 쓸 수 있습니다.")
+            tc = _pos(tr["cell"])
+            if tc not in path:
+                raise RuleError(f"함정 칸 {list(tc)} 이(가) 이동 경로에 없습니다.")
+            if figs.get(tc):
+                raise RuleError(f"{list(tc)} 은(는) 빈 칸이 아닙니다 (함정은 빈 칸에 들어올 때).")
+            c = self._overlord_card(r, tr.get("card"), ("hero_enters_empty_space",))
+            traps.setdefault(tc, []).append((tr, c))
+        trap_runs: list[dict] = []
+        local_plays: list = []
         for p in path:
             if chebyshev(cur, p) != 1:
                 raise RuleError(f"{list(cur)} 에서 {list(p)} 로는 한 칸씩(대각선 포함) 이동해야 합니다.")
@@ -420,6 +470,27 @@ class Engine:
                 raise RuleError(f"이동 점수가 부족합니다 ({list(p)} 진입에 {c} 필요, 남은 {mp - cost}).")
             cost += c
             cur = p
+            for tr, tc_ in traps.get(p, []):
+                env = {"a": {**tr, "attribute": tr.get("attribute")}, "card": tc_, "flags": {}, "hero": actor, "lm_stun": False}
+                blk = tc_["effects"]["apply"][0]
+                attr = blk["params"]["attributes"][0] if len(blk["params"]["attributes"]) == 1 else tr.get("attribute")
+                if attr not in blk["params"]["attributes"]:
+                    raise RuleError(f"시험할 능력치를 골라 주세요 ({' 또는 '.join(blk['params']['attributes'])}).")
+                rolled = self._roll_attribute(actor, attr, tr.get("test"), f"{actor.name} {attr} 시험")
+                env["rolled"] = rolled
+                if not rolled[0]:
+                    kinds = [x["type"] for x in blk["params"].get("on_fail", [])]
+                    if "end_move_action" in kinds and p != path[-1]:
+                        raise RuleError("올가미 함정에 걸리면 그 칸에서 이동 행동을 끝내야 합니다. 경로를 그 칸까지로 줄여 주세요.")
+                    if "lose_movement" in kinds:
+                        if cost + 1 <= mp:
+                            cost += 1                      # 이동 점수 1을 잃음
+                        else:
+                            env["lm_stun"] = True          # 더 잃을 점수가 없으면 스턴(기절) 상태
+                    for x in blk["params"].get("on_fail", []):
+                        if x["type"] == "suffer_damage" and actor.damage + int(x["params"]["amount"]) >= actor.max_health and p != path[-1]:
+                            raise RuleError("함정 피해로 쓰러지면 그 칸에서 이동이 끝나야 합니다. 경로를 그 칸까지로 줄여 주세요.")
+                trap_runs.append({"tr": tr, "card": tc_, "env": env, "cell": p})
         if path and cur in figs and figs[cur] != actor.id:
             raise RuleError(f"{list(cur)} 에서 이동을 끝낼 수 없습니다 (다른 말이 있음).")
         new_cells: list[Pos] | None = None
@@ -443,7 +514,10 @@ class Engine:
             if cost + 1 > mp:
                 raise RuleError("지도 밖으로 나가려면 이동 점수 1이 더 필요합니다.")
         if new_action:
-            self._spend_action(r, actor, "이동")
+            if bonus_move:
+                self._spend_action(r, actor, "이동", bonus_kind="move")
+            else:
+                self._spend_action(r, actor, "이동")
             r.emit("movement_gained", f"{self._name(s, actor.id)}: 이동 점수 +{actor.speed}", actor=actor.id, points=actor.speed)
         if path:
             extra = {}
@@ -451,6 +525,13 @@ class Engine:
                 extra = {"anchor": list(_pos(a["place"])), "cells": [list(c) for c in new_cells], "from_cell": list(start)}
             r.emit("moved", f"{self._name(s, actor.id)}: {list(path[-1])} 로 이동 (점수 {cost})", actor=actor.id,
                    path=[list(p) for p in path], to=list(path[-1]), cost=cost, **extra)
+        for run in trap_runs:         # 함정 카드 플레이·시험·효과 (이동 뒤에 이벤트로 기록)
+            if actor.knocked_out:
+                break
+            self._play_overlord(r, run["tr"]["card"], run["card"], actor.id, False, local_plays)
+            self._run_effects(r, run["card"]["effects"]["apply"], run["env"])
+            if run["env"]["flags"].get("end_move") and not actor.knocked_out and s.movement_points > 0:
+                r.emit("movement_gained", f"{actor.name}: 올가미 함정으로 이동 행동 종료 (남은 이동 점수 {s.movement_points} 잃음)", actor=actor.id, points=-s.movement_points)
         if exit_map:
             r.emit("movement_gained", "지도 밖으로 나감: 이동 점수 1 사용", actor=actor.id, points=-1)
             r.emit("monster_removed", f"{self._name(s, actor.id)} 출구로 탈출", monster=actor.id, reason="escaped")
@@ -532,9 +613,13 @@ class Engine:
         att = self._actor(r, a["actor"])
         is_hero = isinstance(att, Hero)
         self._need_phase(s, "hero_turn" if is_hero else "overlord_turn")
-        self._need_action(r, att, "attack")
-        if not is_hero and s.attacked:
-            raise RuleError("몬스터는 한 번 활성화에서 공격 행동을 한 번만 할 수 있습니다.")
+        bonus_atk = False
+        if not is_hero:
+            has_bonus = s.bonus_actions.get("attack", 0) >= 1
+            if s.attacked and not has_bonus:
+                raise RuleError("몬스터는 한 번 활성화에서 공격 행동을 한 번만 할 수 있습니다.")
+            bonus_atk = has_bonus and (s.attacked or s.actions_left < 1)     # 광분의 추가 공격 행동은 일반 행동이 없거나 이미 공격했을 때 씀
+        self._need_action(r, att, "attack", bonus=bonus_atk)
         # 대상
         tid = a.get("target")
         if is_hero:
@@ -548,6 +633,7 @@ class Engine:
         # 무기·능력
         item = None
         skill = None
+        icard = icdef = ifx = None
         if is_hero:
             if a.get("skill_id"):
                 skill = self.static.class_skills(att.class_id).get(a["skill_id"])
@@ -561,12 +647,23 @@ class Engine:
                     raise RuleError("장착하지 않은 장비입니다.")
                 if item.get("attack_type") not in ("melee", "ranged"):
                     raise RuleError("무기가 아닌 장비로는 공격할 수 없습니다.")
-            attack_type = item["attack_type"] if item else "melee"
-            atk_dice_colors = item["attack"] if item else ["blue"]
+            icard = a.get("item_card")
+            ifx = None
+            if icard:
+                if wid or skill:
+                    raise RuleError("아이템 카드로 공격할 때는 무기나 기술을 함께 고를 수 없습니다.")
+                ientry, icdef = self._hero_card(att, icard, ("action",))
+                ifx = next((e["params"] for e in icdef["effects"]["apply"] if e["type"] == "item_attack"), None)
+                if ifx is None:
+                    raise RuleError(f"'{icdef['name_ko']}' 은(는) 공격에 쓰는 카드가 아닙니다.")
+            attack_type = ifx["attack_type"] if ifx else (item["attack_type"] if item else "melee")
+            atk_dice_colors = ifx["dice"] if ifx else (item["attack"] if item else ["blue"])
             abilities = self._hero_abilities(att, item)
+            if ifx and ifx.get("surge_effects"):
+                abilities.append(Ab(f"{icard}#surge", icdef["text_ko"], ifx["surge_effects"]))
             facts = {"target_adjacent": False, "weapon_type": item["type"] if item else None,
                      "weapon_traits": item.get("traits", []) if item else [], "weapon_attack_type": attack_type}
-            hands_note = "맨손" if not item else item["name_ko"]
+            hands_note = icdef["name_ko"] if ifx else ("맨손" if not item else item["name_ko"])
         else:
             attack_type, atk_dice_colors = att.attack_type, att.attack
             abilities = self._monster_abilities(att)
@@ -619,11 +716,59 @@ class Engine:
         if chosen_pair is None:
             raise RuleError("대상이 시야선에 들어오지 않습니다.")
         dist, _ac, tcell = chosen_pair
-        dice = self._dice(a.get("dice"), list(atk_dice_colors), "공격", "attack")
-        defense = self._dice(a.get("defense"), list(tgt.defense), "방어", "defense")
+        raw_dice, raw_def = a.get("dice"), a.get("defense")
+        card_notes: list[str] = []
+        surge_bonus = 0
+        card_defense_bonus = 0
+        local_plays: list = []
+        flips: list = []
+        if icard:
+            flips.append((icard, icdef))
+        # 오버로드 카드: 오버로드가 주사위를 굴린 뒤(다시 굴리기), 몬스터 공격 주사위를 굴린 뒤(서지 추가·서지 능력 부여)
+        for pl in a.get("overlord_cards") or []:
+            c = self._overlord_card(r, pl.get("card"), ("overlord_after_roll", "overlord_after_attack_roll"))
+            self._play_overlord(r, pl["card"], c, tgt.id, False, local_plays)
+            card_notes.append(c["name_ko"])
+            for e in c["effects"]["apply"]:
+                p = e["params"]
+                if e["type"] == "reroll":
+                    pool = pl.get("pool")
+                    if pool == "attack" and not is_hero:
+                        raw_dice = self._reroll(raw_dice, pl, p, c["name_ko"])
+                    elif pool == "defense" and not isinstance(tgt, Hero):
+                        raw_def = self._reroll(raw_def, pl, p, c["name_ko"])
+                    else:
+                        raise RuleError("다시 굴릴 수 있는 것은 오버로드가 굴린 주사위(몬스터의 공격 주사위, 몬스터 대상의 방어 주사위)입니다 (pool: attack/defense).")
+                elif e["type"] in ("add_surge", "grant_surge"):
+                    if is_hero:
+                        raise RuleError(f"'{c['name_ko']}' 은(는) 몬스터의 공격에만 쓸 수 있습니다.")
+                    if e["type"] == "add_surge":
+                        surge_bonus += int(p["amount"])
+                    else:
+                        abilities.append(Ab(f"card:{pl['card']}", c["text_ko"], p["effects"]))
+        # 수색 카드: 공격을 실행한 뒤 다시 굴리기(파워 포션), 방어 주사위를 굴린 뒤 방어 추가(액막이 부적)
+        for pl in a.get("search_cards") or []:
+            holder = att if is_hero else (tgt if isinstance(tgt, Hero) else None)
+            if holder is None:
+                raise RuleError("수색 카드는 영웅만 쓸 수 있습니다.")
+            entry, c = self._hero_card(holder, pl.get("card"), ("after_attack", "after_defense_roll"))
+            if c["timing"] == "after_attack" and holder is not att:
+                raise RuleError(f"'{c['name_ko']}' 은(는) 공격한 영웅이 공격을 실행한 뒤에 씁니다.")
+            if c["timing"] == "after_defense_roll" and holder is not tgt:
+                raise RuleError(f"'{c['name_ko']}' 은(는) 방어하는 영웅이 방어 주사위를 굴린 뒤에 씁니다.")
+            flips.append((pl["card"], c))
+            card_notes.append(c["name_ko"])
+            for e in c["effects"]["apply"]:
+                if e["type"] == "reroll":
+                    raw_dice = self._reroll(raw_dice, pl, e["params"], c["name_ko"])      # 공격 주사위만 (방어 주사위 여부는 원문 없음 — 애매)
+                elif e["type"] == "defense_bonus":
+                    card_defense_bonus += int(e["params"]["amount"])
+        dice = self._dice(raw_dice, list(atk_dice_colors), "공격", "attack")
+        defense = self._dice(raw_def, list(tgt.defense), "방어", "defense")
         # 서지 선택(플레이어 입력)
         miss = any(d.get("miss") for d in dice)
         d_dmg, d_rng, d_sur = (sum(d.get(k, 0) for d in dice) for k in ("damage", "range", "surge"))
+        d_sur += surge_bonus
         chosen = list(a.get("surges") or [])
         spent = 0
         extra_fatigue = skill_cost
@@ -666,6 +811,7 @@ class Engine:
                 if iid in tgt.exhausted:
                     raise RuleError(f"{it['name_ko']} 은(는) 이미 눕혀져 있습니다.")
                 resolve_block(b, dctx)
+        dctx.defense_bonus += card_defense_bonus
         shields = sum(d.get("shield", 0) for d in defense) + dctx.defense_bonus
         eff_def = max(0, shields - (0 if reason else ctx.pierce))
         net = 0 if reason else max(0, total_dmg - eff_def)
@@ -690,7 +836,9 @@ class Engine:
                 vsh = sum(d.get("shield", 0) for d in vdef)
                 blast_hits.append((v, max(0, total_dmg - max(0, vsh - ctx.pierce))))
         # ---- 여기부터 상태 반영 ----
-        self._spend_action(r, att, "기술 공격" if skill else "공격")
+        self._spend_action(r, att, "기술 공격" if skill else "공격", bonus_kind="attack" if bonus_atk else None)
+        for inst, cd in flips:            # 쓴 수색 카드는 뒤집어 둠 (u1.txt L1010-1012)
+            self._flip(r, next(h for h in s.heroes.values() if any(x["id"] == inst for x in h.search_cards)), inst, cd)
         if not is_hero:
             r.emit("monster_attack_declared", "몬스터 공격 선언", actor=att.id)
         if is_hero:
@@ -701,7 +849,7 @@ class Engine:
                    + (f"빗나감 — {reason}" if reason else f"공격 {total_dmg}, 방어 {shields}, 관통 {ctx.pierce} → 피해 {net}"))
         r.emit("attack_resolved", summary, attacker=att.id, target=tgt.id, miss=bool(reason), reason=reason, damage_rolled=d_dmg,
                damage_total=total_dmg, range_total=total_rng, distance=dist, target_cell=list(tcell), shields=shields, pierce=ctx.pierce, net=net,
-               surges_spent=chosen, manual=ctx.manual)
+               surges_spent=chosen, manual=ctx.manual, cards=card_notes)
         if reason:
             return
         if is_hero and ctx.recover_fatigue_self:
@@ -751,9 +899,27 @@ class Engine:
             raise RuleError("그 칸에 수색 토큰이 없습니다.")
         if chebyshev(h.position, p) > 1:
             raise RuleError("수색 토큰이 있는 칸이거나 그 칸에 인접해야 수색할 수 있습니다.")
+        if s.search_on and not tok["unique"] and not s.search_deck:
+            raise RuleError("수색 덱이 비었습니다 — 덱이 끝났을 때의 규칙은 원문에 없습니다 (애매).")
         self._spend_action(r, h, "수색")
-        r.emit("search_token_removed", f"{h.name}: 수색 토큰 공개" + (" (고유 토큰: 퀘스트북 확인)" if tok["unique"] else " (수색 카드 1장: 카드 데이터 없음, TODO)"),
+        trap = a.get("trap")
+        if trap:     # 독 화살 등: 영웅이 수색을 할 때 오버로드가 플레이 (u1.txt L1706 카드가 정한 시점)
+            c = self._overlord_card(r, trap.get("card"), ("hero_opens_door_or_searches",))
+            self._play_overlord(r, trap["card"], c, h.id, False, [])
+            self._run_effects(r, c["effects"]["apply"], {"a": trap, "card": c, "flags": {}, "hero": h})
+            if h.knocked_out:
+                return        # 함정으로 쓰러지면 수색은 이뤄지지 않고 토큰은 남음 (원문 없음 — 애매)
+        r.emit("search_token_removed", f"{h.name}: 수색 토큰 공개" + (" (고유 토큰: 퀘스트북 확인)" if tok["unique"] else (" (수색 카드 1장)" if s.search_on else " (수색 덱 미설정: 카드 안 뽑음)")),
                pos=list(p), hero=h.id, unique=tok["unique"])
+        if s.search_on and not tok["unique"]:
+            inst = s.search_deck[0]
+            r.emit("search_card_drawn", f"{h.name}: 수색 카드 획득 ({self.static.search_cards[self.static.card_id(inst)]['name_ko']})", hero=h.id, card=inst)
+            c = self.static.search_cards[self.static.card_id(inst)]
+            if c["timing"] == "on_draw":        # 아무것도 없다 / 보물 상자: 뽑으면 버림
+                env = {"a": a, "card": c, "flags": {}, "hero": h, "target_hero": h}
+                self._run_effects(r, c["effects"]["apply"], env)
+                if env["flags"].get("discard"):
+                    r.emit("search_card_discarded", f"{h.name}: {c['name_ko']} 버림", hero=h.id, card=inst)
 
     def _recovery(self, r: _Run, h: Hero, dice: Any) -> None:
         d = self._dice(dice, ["red", "red"], "빨간 파워", "recover")
@@ -902,6 +1068,230 @@ class Engine:
         mid = f"{q.reinforce_group}_{idx}"
         r.emit("monster_added", f"지원군: {prof['name']} ({mid})",
                monster={"id": mid, "position": list(p), "cells": [list(c) for c in cells], "is_mauler": False, **prof}, mauler=False)
+
+
+    # ------------------------------------------------------------ 카드: 오버로드 덱 · 수색 덱 · 능력치 시험
+    # 덱 순서는 입력이다(엔진은 난수를 쓰지 않음). 규칙 근거:
+    #  오버로드: u1.txt L526-529 (준비: 15장 섞고 영웅 수만큼 뽑기), L815-822·L1099-1103·L1689-1692 (턴 시작에 1장 뽑고, "at the start of your turn" 카드를
+    #  원하는 만큼 플레이), L1565-1566 (영웅이 쓰러지면 즉시 1장 뽑을 수 있음), L1706-1709 (카드마다 플레이 시점, 같은 이름 카드는 같은 대상·같은 상황에 중복 불가,
+    #  쓴 카드는 앞면으로 버림), L1763-1765 (손 제한 없음, 덱이 끝나면 버림 더미를 섞어 새 덱)
+    #  수색: u1.txt L735-736·L1003-1012 (수색 행동: 토큰 위나 인접 → 토큰 공개·버리고 수색 덱 맨 위 카드를 가짐, 고유 토큰은 카드 안 뽑음, 쓴 카드는 뒤집어 둠), L1208-1212
+    #  능력치 시험: u1.txt L1652-1661 (회색+검정 방어 주사위 1개씩, 방패 수 <= 능력치면 통과), L1671-1675 (부하·두목 몬스터는 자동 실패, 부관은 시험)
+    def _draw_overlord(self, r: _Run, why: str) -> None:
+        s = r.s
+        if not s.overlord_on:
+            return
+        reshuffle = None
+        deck = s.overlord_deck
+        if not deck:
+            if not s.overlord_discard:
+                r.emit("overlord_draw_failed", f"오버로드 카드를 뽑을 수 없음: 덱과 버림 더미가 모두 비었음 ({why}) — 원문에 규칙 없음(애매)", why=why)
+                return
+            order = r.action.get("reshuffle")
+            if not isinstance(order, list) or sorted(order) != sorted(s.overlord_discard):
+                raise RuleError("오버로드 덱이 비어 버림 더미를 섞어야 합니다: reshuffle 에 버림 더미 카드 전부를 섞은 순서로 넣어 주세요 (u1.txt L1763-1765).")
+            reshuffle, deck = list(order), list(order)
+        r.emit("overlord_card_drawn", f"오버로드 카드 1장 뽑음 ({why})", card=deck[0], why=why, reshuffle=reshuffle)
+
+    def _overlord_card(self, r: _Run, inst: Any, windows: tuple[str, ...]) -> dict:
+        s = r.s
+        if not s.overlord_on:
+            raise RuleError("오버로드 카드 덱이 설정되지 않았습니다 (new_game 의 overlord_deck).")
+        if inst not in s.overlord_hand:
+            raise RuleError(f"오버로드의 손에 없는 카드입니다: {inst}")
+        c = self.static.overlord_cards[self.static.card_id(inst)]
+        if c["timing"] not in windows:
+            raise RuleError(f"'{c['name_ko']}' 은(는) 이 시점에 플레이할 수 없습니다. 카드 글: {c['text_ko'][:40]}…")
+        return c
+
+    def _play_overlord(self, r: _Run, inst: str, c: dict, target: str | None, track: bool, local: list) -> None:
+        key = [c["name_ko"], target, c["timing"]]
+        if key in r.s.card_plays or key in local:
+            raise RuleError(f"같은 이름의 오버로드 카드 '{c['name_ko']}' 는 같은 대상에 같은 상황으로 두 번 플레이할 수 없습니다 (u1.txt L1706-1708).")
+        local.append(key)
+        r.emit("overlord_card_played", f"오버로드 카드 플레이: {c['name_ko']}", card=inst, name=c["name_ko"], target=target, window=c["timing"], track=track)
+
+    def _reroll(self, raw: Any, pl: dict, params: dict, name: str) -> Any:
+        """다시 굴리기: 입력 목록의 indices 번째 주사위를 results 로 바꾼다. 눈 선택 입력이면 같은 색이어야 한다."""
+        idx = pl.get("indices", [pl["index"]] if "index" in pl else None)
+        res = pl.get("results", [pl["result"]] if "result" in pl else None)
+        if not isinstance(raw, list) or not idx or not res or len(idx) != len(res) or len(set(idx)) != len(idx):
+            raise RuleError(f"{name}: 다시 굴릴 주사위 번호(indices)와 새 결과(results)를 같은 개수로 넣어 주세요.")
+        cnt = params.get("count")
+        if isinstance(cnt, int) and len(idx) > cnt:
+            raise RuleError(f"{name}: 주사위 {cnt}개까지만 다시 굴릴 수 있습니다.")
+        out = list(raw)
+        for i, new in zip(idx, res):
+            if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(out):
+                raise RuleError(f"{name}: 주사위 번호가 잘못되었습니다: {i!r}")
+            old = out[i]
+            if isinstance(old, dict) and "die" in old and not (isinstance(new, dict) and new.get("die") == old["die"]):
+                raise RuleError(f"{name}: 다시 굴린 주사위는 같은 색({old['die']})의 눈 선택이어야 합니다.")
+            out[i] = new
+        return out
+
+    def _hero_card(self, h: Hero, inst: Any, windows: tuple[str, ...]) -> tuple[dict, dict]:
+        entry = next((x for x in h.search_cards if x["id"] == inst), None)
+        if entry is None:
+            raise RuleError(f"{h.name} 이(가) 가진 수색 카드가 아닙니다: {inst}")
+        if entry["flipped"]:
+            raise RuleError("이미 뒤집힌(사용한) 수색 카드입니다.")
+        c = self.static.search_cards[entry["card"]]
+        if c["timing"] not in windows:
+            raise RuleError(f"'{c['name_ko']}' 은(는) 이 시점에 쓸 수 없습니다. 카드 글: {c['text_ko'][:40]}…")
+        return entry, c
+
+    def _flip(self, r: _Run, h: Hero, inst: str, c: dict) -> None:
+        r.emit("search_card_flipped", f"{h.name}: {c['name_ko']} 사용(뒤집음)", hero=h.id, card=inst)
+
+    def _roll_attribute(self, subject, attribute: str, raw: Any, label: str) -> tuple[bool, int | None, int | None]:
+        """능력치 시험 결과(통과 여부, 방패 수, 능력치). 부하·두목 몬스터는 자동 실패 (u1.txt L1671-1675)."""
+        if attribute not in ("might", "knowledge", "willpower", "awareness"):
+            raise RuleError(f"알 수 없는 능력치입니다: {attribute!r}")
+        if isinstance(subject, Monster):
+            if subject.rank != "lieutenant":
+                return False, None, None
+            val = subject.attributes[attribute]
+        else:
+            val = subject.attributes[attribute]
+        dice = self._dice(raw, ["gray", "black"], label, "defense")      # 회색+검정 방어 주사위 1개씩 (u1.txt L1655-1657)
+        shields = sum(d.get("shield", 0) for d in dice)
+        return shields <= val, shields, val                                # 방패 수가 능력치 이하면 통과 (u1.txt L1657-1659)
+
+    def _attribute_test_action(self, r: _Run, a: dict) -> None:
+        s = r.s
+        subj = self._actor(r, a["actor"])
+        passed, sh, val = self._roll_attribute(subj, a["attribute"], a.get("dice"), "능력치 시험")
+        r.emit("attribute_test", f"{self._name(s, subj.id)}: {a['attribute']} 시험 " + ("자동 실패" if sh is None else f"방패 {sh} / 능력치 {val} → {'통과' if passed else '실패'}"),
+               target=subj.id, attribute=a["attribute"], shields=sh, value=val, passed=passed)
+
+    # --- 카드 효과 해석기 (공격 ctx 와 상관없는 카드 전용 효과)
+    def _run_effects(self, r: _Run, items: list[dict], env: dict) -> None:
+        for e in items:
+            fn = getattr(self, "_fx_" + e["type"], None)
+            if fn is None:
+                raise RuleError(f"카드 효과 '{e['type']}' 은(는) 이 시점에 처리할 수 없습니다.")
+            fn(r, e["params"], env)
+
+    def _fx_attribute_test(self, r: _Run, p: dict, env: dict) -> None:
+        hero, a = env["hero"], env["a"]
+        attrs = p["attributes"]
+        attr = attrs[0]
+        if len(attrs) > 1:
+            attr = a.get("attribute")
+            if attr not in attrs:
+                raise RuleError(f"시험할 능력치를 골라 주세요 (attribute: {' 또는 '.join(attrs)}).")
+        passed, sh, val = env["rolled"] if env.get("rolled") else self._roll_attribute(hero, attr, a.get("test"), f"{hero.name} {attr} 시험")
+        env["rolled"] = None
+        r.emit("attribute_test", f"{hero.name}: {attr} 시험 방패 {sh} / 능력치 {val} → {'통과' if passed else '실패'} ({env['card']['name_ko']})",
+               target=hero.id, attribute=attr, shields=sh, value=val, passed=passed, card=env["card"]["id"])
+        self._run_effects(r, p.get("on_pass" if passed else "on_fail", []), env)
+
+    def _fx_draw_overlord_card(self, r: _Run, p: dict, env: dict) -> None:
+        for _ in range(int(p.get("count", 1))):
+            self._draw_overlord(r, env["card"]["name_ko"])
+
+    def _fx_suffer_damage(self, r: _Run, p: dict, env: dict) -> None:
+        self._hurt(r, env["hero"], int(p["amount"]), f" ({env['card']['name_ko']})")
+
+    def _fx_suffer_fatigue(self, r: _Run, p: dict, env: dict) -> None:
+        self._suffer_fatigue(r, env["hero"], int(p["amount"]))
+
+    def _fx_apply_condition(self, r: _Run, p: dict, env: dict) -> None:
+        self._add_condition(r, env["hero"], p["condition"])
+
+    def _fx_end_move_action(self, r: _Run, p: dict, env: dict) -> None:
+        env["flags"]["end_move"] = True
+
+    def _fx_lose_movement(self, r: _Run, p: dict, env: dict) -> None:
+        # 이동 중 함정이면 _move 가 경로 계산 때 이미 점수를 깎았고, 잃을 점수가 없으면 lm_stun 을 켜 둠
+        if env.get("lm_stun") and p.get("if_none_condition"):
+            self._add_condition(r, env["hero"], p["if_none_condition"])
+
+    def _fx_extra_action(self, r: _Run, p: dict, env: dict) -> None:
+        m = env["monster"]
+        r.emit("bonus_action_granted", f"{self._name(r.s, m.id)}: 추가 {'이동' if p['kind'] == 'move' else '공격'} 행동 1회", monster=m.id, kind=p["kind"], count=int(p.get("count", 1)))
+
+    def _fx_fatigue_on_damage(self, r: _Run, p: dict, env: dict) -> None:
+        r.emit("pain_word_set", "고통의 말: 이번 턴 영웅이 [체력]을 받을 때마다 추가로 [피로] 1", amount=int(p["amount"]))
+
+    def _fx_control_hero(self, r: _Run, p: dict, env: dict) -> None:
+        h = env["hero"]
+        r.emit("hero_charmed", f"{h.name}: 이번 턴 오버로드가 조종 (조종 중 이동·공격 행동은 엔진 미구현 TODO)", hero=h.id,
+               todo="오버로드가 이 영웅을 이번 턴 몬스터처럼 이동 또는 공격시키는 행동 — 미구현")
+
+    def _fx_recover_all_health(self, r: _Run, p: dict, env: dict) -> None:
+        t = env["target_hero"]
+        if t.damage:
+            r.emit("damage_changed", f"{t.name}: [체력] 모두 회복 ({t.damage})", target=t.id, delta=-t.damage)
+
+    def _fx_recover_all_fatigue(self, r: _Run, p: dict, env: dict) -> None:
+        t = env["target_hero"]
+        if t.fatigue:
+            r.emit("fatigue_changed", f"{t.name}: [피로] 모두 회복 ({t.fatigue})", target=t.id, delta=-t.fatigue)
+
+    def _fx_remove_condition(self, r: _Run, p: dict, env: dict) -> None:
+        t, cond = env["target_hero"], env["a"].get("condition")
+        if cond not in t.conditions:
+            raise RuleError(f"{t.name} 에게 제거할 상태 카드가 없습니다 (condition 으로 고른 상태: {cond!r}).")
+        r.emit("condition_removed", f"{t.name}: {COND_KO[cond]} 상태 카드 제거", target=t.id, condition=cond)
+
+    def _fx_discard(self, r: _Run, p: dict, env: dict) -> None:
+        env["flags"]["discard"] = True
+
+    def _fx_draw_shop_card(self, r: _Run, p: dict, env: dict) -> None:
+        r.emit("shop_card_unsupported", "상점 카드 1장 무작위 뽑기: 상점(1막) 덱 데이터가 없어 미지원 — 뽑은 카드는 비워 둠", card=env["card"]["id"], supported=False)
+
+    def _fx_noop(self, r: _Run, p: dict, env: dict) -> None:
+        return None
+
+    _fx_reroll = _fx_add_surge = _fx_grant_surge = _fx_item_attack = _fx_defense_bonus = _fx_noop
+
+    # --- 오버로드 카드: 단독 플레이(턴 시작·몬스터 활성화 시점)
+    def _play_overlord_card(self, r: _Run, a: dict) -> None:
+        s = r.s
+        self._need_phase(s, "overlord_turn")
+        c = self._overlord_card(r, a.get("card"), ("overlord_start_of_turn", "overlord_activate_monster"))
+        env: dict = {"a": a, "card": c, "flags": {}, "hero": None, "monster": None}
+        target = a.get("target")
+        if c["timing"] == "overlord_start_of_turn":
+            if s.active or s.activated:
+                raise RuleError("'당신의 턴이 시작할 때' 카드는 첫 몬스터를 활성화하기 전에만 플레이할 수 있습니다 (u1.txt L1103-1105).")
+            if any(e["type"] == "attribute_test" for e in c["effects"]["apply"]):
+                h = s.heroes.get(target)
+                if h is None or h.knocked_out:
+                    raise RuleError("지도 위의 영웅 하나를 target 으로 골라 주세요.")
+                env["hero"] = h
+            else:
+                target = None
+        else:
+            if not s.active or s.active not in s.monsters or target != s.active:
+                raise RuleError("지금 활성화 중인 몬스터를 target 으로 골라 주세요 (몬스터를 활성화할 때 플레이).")
+            env["monster"] = s.monsters[target]
+        self._play_overlord(r, a["card"], c, target, True, [])
+        self._run_effects(r, c["effects"]["apply"], env)
+
+    # --- 수색 카드: 행동/자기 턴 중 사용 (공격 중 시점의 카드는 attack 입력으로)
+    def _use_search_card(self, r: _Run, a: dict) -> None:
+        s = r.s
+        self._need_phase(s, "hero_turn")
+        h = r.hero(a["hero"])
+        self._need_active(s, h.id)
+        entry, c = self._hero_card(h, a.get("card"), ("action", "own_turn"))
+        if any(e["type"] == "item_attack" for e in c["effects"]["apply"]):
+            raise RuleError(f"'{c['name_ko']}' 은(는) attack 행동의 item_card 로 공격할 때 씁니다.")
+        tid = a.get("target") or h.id
+        t = r.hero(tid)
+        if t.knocked_out or t.position is None or (t.id != h.id and chebyshev(h.position, t.position) > 1):
+            raise RuleError("자기 자신이나 인접한 영웅을 골라 주세요.")
+        if c["timing"] == "action":
+            self._need_action(r, h, "use_card")
+            self._spend_action(r, h, c["name_ko"])
+        elif h.knocked_out:
+            raise RuleError("쓰러진 영웅은 쓸 수 없습니다.")
+        self._flip(r, h, entry["id"], c)
+        env = {"a": a, "card": c, "flags": {}, "hero": h, "target_hero": t}
+        self._run_effects(r, c["effects"]["apply"], env)
 
     # ------------------------------------------------------------ 승패
     def _check_victory(self, r: _Run) -> None:

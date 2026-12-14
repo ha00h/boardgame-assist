@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "source": "사용자 사진 확인 2026-12-14 (장수는 사용자 메시지)",
+    "set": "수색 카드 12장 (8종)",
+    "null_policy": "원문에 없는 값은 null. name_en 은 영문 카드명 자료가 없어 null. 상점 덱 데이터 없음",
+    "icon_tokens": {
+      "arrow": "[행동]",
+      "shield": "[방어]",
+      "bolt": "[서지]",
+      "heart": "[체력]",
+      "drop": "[피로]"
+    },
+    "rules": "u1.txt L735-736 (수색 행동), L1003-1012 (인접·토큰·카드 뒤집어 보관), L627-628 (수색 덱 준비), L880-889, L1208-1212, L1652-1675 (능력치 시험) / ko_rules L532-541 (수색), L904-915 (능력치 시험) (줄 번호만)",
+    "use_note": "[행동]/자기 턴 중 사용 뒤 카드를 뒤집어 두고(flip) 다시 쓰지 않음 (u1.txt L1010-1012). 눕힘(exhaust)과 다름"
+  },
+  "cards": [
+    {
+      "id": "potion_life",
+      "name_ko": "생명력 포션",
+      "name_en": null,
+      "type": "포션",
+      "count": 3,
+      "gold": 25,
+      "text_ko": "[행동]: 이 카드를 뒤집고 당신의 영웅이나 인접한 한 영웅을 선택한다. 그 영웅은 모든 [체력]를 회복한다.",
+      "timing": "action",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "action",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "recover_all_health",
+            "params": {
+              "target": "self_or_adjacent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "potion_vigor",
+      "name_ko": "체력 포션",
+      "name_en": null,
+      "type": "포션",
+      "count": 3,
+      "gold": 25,
+      "text_ko": "당신의 턴 중에 이 카드를 뒤집고 당신의 영웅이나 인접한 한 영웅을 선택한다. 그 영웅은 모든 [피로]를 회복한다.",
+      "timing": "own_turn",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "own_turn",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "recover_all_fatigue",
+            "params": {
+              "target": "self_or_adjacent"
+            }
+          }
+        ]
+      },
+      "action_note": "[행동] 아이콘 없음: 행동을 쓰지 않고 자기 턴 중에 사용",
+      "check_note": "확인표 비고(사용자 확인 완료): [행동] 아이콘 없음(행동 아님)"
+    },
+    {
+      "id": "potion_power",
+      "name_ko": "파워 포션",
+      "name_en": null,
+      "type": "포션",
+      "count": 1,
+      "gold": 50,
+      "text_ko": "공격을 실행하고 난 뒤에 이 카드를 뒤집고 당신의 주사위 전부 또는 일부를 다시 굴린다.",
+      "timing": "after_attack",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "after_attack",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "reroll",
+            "params": {
+              "count": "any",
+              "pool": "hero_attack_roll"
+            }
+          }
+        ]
+      },
+      "window_note": "공격을 실행하고 난 뒤. 방어 주사위도 되는지는 원문 없음 — 애매(공격 주사위만 지원)"
+    },
+    {
+      "id": "molotov",
+      "name_ko": "화염병",
+      "name_en": null,
+      "type": "아이템",
+      "count": 1,
+      "gold": 50,
+      "text_ko": "[행동]: 이 카드를 뒤집고 이 아이템으로 원거리 공격을 한다. [서지]: 폭파 / 공격 유형 원거리(활 아이콘), 주사위 [파랑][노랑]",
+      "timing": "action",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "action",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "item_attack",
+            "params": {
+              "attack_type": "ranged",
+              "dice": [
+                "blue",
+                "yellow"
+              ],
+              "surge_effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "blast",
+                    "params": {}
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "terms": {
+        "폭파": "룰북의 폭발(Blast) 능력"
+      },
+      "check_note": "확인표 비고(사용자 확인 완료): 폭파=폭발(blast)"
+    },
+    {
+      "id": "nothing",
+      "name_ko": "아무것도 없다",
+      "name_en": null,
+      "type": "특수",
+      "count": 1,
+      "gold": 0,
+      "text_ko": "이 카드를 버린다.",
+      "timing": "on_draw",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "on_draw",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "discard",
+            "params": {}
+          }
+        ]
+      },
+      "window_note": "뽑으면 바로 버림으로 처리 — 카드 글에 '즉시'는 없으나 다른 해석 없음 (애매)"
+    },
+    {
+      "id": "ward_charm",
+      "name_ko": "액막이 부적",
+      "name_en": null,
+      "type": "아이템",
+      "count": 1,
+      "gold": 50,
+      "text_ko": "방어 주사위를 굴리고 난 뒤에 이 카드를 뒤집고 당신의 결과에 2[방어]를 더한다.",
+      "timing": "after_defense_roll",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "after_defense_roll",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "defense_bonus",
+            "params": {
+              "amount": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "treasure_chest",
+      "name_ko": "보물 상자",
+      "name_en": null,
+      "type": "특수",
+      "count": 1,
+      "gold": 0,
+      "text_ko": "즉시 이 카드를 버리고 현재 진행중인 막의 상점 아이템 카드 1 장을 무작위로 뽑는다.",
+      "timing": "on_draw",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "on_draw",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "discard",
+            "params": {}
+          },
+          {
+            "type": "draw_shop_card",
+            "params": {
+              "act": "current",
+              "supported": false
+            }
+          }
+        ]
+      },
+      "unsupported_note": "상점(1막) 덱 데이터가 없어 뽑은 상점 카드는 비워 두고 미지원으로 표시",
+      "check_note": "확인표 비고(사용자 확인 완료): 상점(1막) 덱 데이터 없음"
+    },
+    {
+      "id": "curse_doll",
+      "name_ko": "저주 인형",
+      "name_en": null,
+      "type": "아이템",
+      "count": 1,
+      "gold": 50,
+      "text_ko": "[행동]: 이 카드를 뒤집고 당신 자신이나 인접한 한 영웅의 아무 상태이상 카드 1 장을 제거한다.",
+      "timing": "action",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "action",
+        "cost": {
+          "flip": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "remove_condition",
+            "params": {
+              "count": 1,
+              "target": "self_or_adjacent"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

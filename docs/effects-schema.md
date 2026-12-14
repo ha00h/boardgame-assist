@@ -35,6 +35,8 @@
 | on_defeat_monster | 이 무기로 몬스터를 쓰러뜨린 뒤 자동 |
 | passive | 항상 적용되는 플래그 (예: 뻗기) |
 | action | [행동]. cost.fatigue 가 기술의 [피로] 비용과 같아야 함(검증기 확인) |
+| overlord_start_of_turn, overlord_activate_monster, overlord_after_roll, overlord_after_attack_roll, hero_enters_empty_space, hero_opens_door_or_searches | 오버로드 카드 플레이 창 (overlord_cards.json). 시점 = 카드 글 |
+| own_turn, after_attack, after_defense_roll, on_draw | 수색 카드 사용 창 (search_cards.json). on_draw = 뽑자마자 |
 | start_of_turn, end_of_turn | 예약됨(현재 상태 카드는 conditions.json 의 전용 처리로 구현) |
 
 능력 id: 무기 `<장비id>#<번호>`, 기술 `<기술id>`, 몬스터 `<무리>.<등급>#<번호>`, 기본 제공 `recover_fatigue`
@@ -60,6 +62,15 @@
 | reach | - | 뻗기: 근접이 2칸까지 |
 | blast | - | 폭발: 대상 칸에 인접한 모든 말(아군 포함)이 같은 공격 결과를 받고 방어는 따로 굴림, 한 말은 한 번만 (u1.txt L1431-1437). 입력 blast_defense. 공격자 자신은 제외(애매) |
 | attack | weapon_attack_type, [bonus_damage] | [행동]으로 해당 무기 공격 (분노) |
+| extra_action | kind(move/attack) | 이번 활성화에 추가 행동 1회 (질주·광분) |
+| reroll | count, pool, [chosen_by] | 주사위 다시 굴림 (입력으로 새 결과) |
+| add_surge / grant_surge | amount / effects, cost | 굴림 결과에 [서지] 더함 / 카드가 [서지] 능력을 부여 |
+| attribute_test | attributes, chosen_by, on_pass[], on_fail[] | 능력치 시험 (회색+검정, 방패 ≤ 능력치 통과) 뒤 분기 |
+| draw_overlord_card | count | 오버로드 카드 뽑기 |
+| suffer_damage / lose_movement / end_move_action / fatigue_on_damage / control_hero | 각 카드 전용 | 구덩이·올가미 함정, 고통의 말, 어두운 매력 |
+| recover_all_health / recover_all_fatigue / remove_condition | target, count | 생명력 포션·체력 포션·저주 인형 |
+| item_attack | attack_type, dice, surge_effects | 화염병: 아이템으로 하는 공격 |
+| discard / draw_shop_card | supported | 카드 버림 / 상점 카드 뽑기 |
 | custom | todo, text_ko | 아직 자동 처리 안 함. 원문 보존, 공격 기록의 `manual` 로 남음 |
 
 ## 새 효과 종류 추가
@@ -76,6 +87,8 @@ def _(ctx, params):          # ctx: AttackCtx
 
 ## 아직 없는 것 (TODO)
 
-`attribute_test`(시험 결과 입력형 효과), `relocate`(에틴 던지기·스프릭 밀치기 같은 강제 이동), `reroll`, 사역마 소환, 반응형 트리거(on_attacked 등).
+`relocate`(에틴 던지기·스프릭 밀치기 같은 강제 이동), 사역마 소환, 반응형 트리거(on_attacked 등).
 현재는 `custom` 으로 원문을 보존하고 `null` 인 곳엔 `effects_note` 가 있습니다.
 퀘스트 규칙(지원군, 탈출 카운터, 마울러 체력, 승리 조건)은 `quests/first_blood.json` 의 전용 필드이며 `QuestRules` 가 읽습니다.
+
+비용 키 `flip` (bool): 수색 카드를 사용하며 뒤집어 보관 (u1.txt L1010-1012).

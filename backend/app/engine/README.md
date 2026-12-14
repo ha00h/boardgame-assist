@@ -32,6 +32,9 @@ assert replay(all_events).to_dict() == state.to_dict()     # 상태 = 이벤트�
 | --- | --- | --- |
 | start_turn | hero, tests? | 턴 시작(행동 2회). 질병·중독이면 `tests: {"poisoned": true/false}` 시험 결과 필요. 쓰러진 영웅은 일어서기만 |
 | move | actor, path, new_action?, exit_map?, from_cell?, place?, rotate? | 이동 행동(속도만큼 이동 점수, 물 2). 이동 점수가 남아 있으면 다른 행동 뒤 이어서 이동. **거대 몬스터**는 from_cell(점유 칸 중 세기 시작할 칸)과 place(이동 후 몸통 좌상단 칸)가 필요 |
+| play_overlord_card | card, target?, test?, attribute?, reshuffle? | 오버로드 카드(손에서) 단독 플레이. 창: 오버로드 턴 시작(첫 몬스터 활성화 전: 고통의 말·어두운 매력), 몬스터 활성화 중(질주·광분, target = 활성 몬스터). 같은 이름 카드는 같은 대상·같은 계기에 한 번만 (u1.txt L1706-1708) |
+| use_search_card | hero, card, target?, condition? | 영웅이 가진 수색 카드 사용(생명력 포션·체력 포션·저주 인형). [행동] 카드는 행동 1회 소모, 체력 포션은 자기 턴 중 행동 없이. 쓴 카드는 뒤집어 보관 (u1.txt L1010-1012) |
+| attribute_test | actor, attribute, dice | 능력치 시험: 회색+검정 주사위 1개씩, 방패 합 ≤ 능력치면 통과 (u1.txt L1652-1661; ko L904-915). 부하·두목 몬스터는 자동 실패 (L1671-1675) |
 | gain_movement | actor, fatigue | [피로] N을 받고 이동 점수 +N (기력 한도, 행동 소모 없음) |
 | attack | actor, target, weapon?, dice, defense, surges?, defense_use?, skill_id?, line_of_sight?, target_cell?, blast_defense? | 공격. target_cell = 거대 몬스터의 공격 대상 칸 선언, blast_defense = 폭발 피해자별 방어 주사위. 주사위는 `{damage, range, surge}` 또는 `{miss: true}` |
 | rest / search / use_skill | hero, ... | 휴식(턴 끝 [피로] 회복), 수색 토큰 공개, [행동] 기술([피로]만 처리, 효과는 수동) |
@@ -48,13 +51,22 @@ assert replay(all_events).to_dict() == state.to_dict()     # 상태 = 이벤트�
 - 상태: `Monster.position` = 좌상단 칸, `Monster.cells` = 점유 칸 전부. 시작 배치(`new_game` 의 monsters[].position)와 지원군 position 도 좌상단 칸이며 모든 칸이 지도 안·빈 칸·지정 구역 안이어야 함.
 - 이동·물·공격·폭발의 규칙 근거와 구현은 박스 `firstblood_map_check.md` 의 "거대 몬스터" 표 (u1.txt L1743-1754, L1694-1703, L2023-2026, L1263-1270, L1431-1437 / ko_rules L984-990, L926-942, L1103-1105, L672-678).
 
+## 카드 (오버로드 기본 15장 · 수색 12장)
+
+- 데이터: `overlord_cards.json`(10종·15장), `search_cards.json`(8종·12장). 사용자 사진 확인 2026-12-14. 카드 인스턴스 id = `<card_id>#<번호>`.
+- 덱 순서는 **입력**: `new_game(..., overlord_deck=[...], search_deck=[...])` (맨 위가 첫 장, 전체 순열이어야 함. None 이면 그 기능 꺼짐). 섞기는 `app/decks.py`(seed)에서 하고 엔진은 난수 없음. 덱이 비면 `reshuffle`(버림 더미 전체의 순서) 입력 필요 (u1.txt L1763-1765).
+- 준비: 기본 15장을 섞고 영웅 수만큼 뽑음 (u1 L526-529, ko L226-237). 오버로드 턴 시작에 1장 (u1 L815-822, ko L937-941), 영웅이 쓰러지면 1장 더 (ko L872 필수, u1 L1565-1566 'may' → 기본 뽑음, `skip_ko_draw` 로 건너뜀). 손 제한 없음 (u1 L1763, ko L959).
+- 카드 창은 새 trigger: overlord_start_of_turn, overlord_activate_monster, overlord_after_roll, overlord_after_attack_roll, hero_enters_empty_space, hero_opens_door_or_searches / 수색: own_turn, after_attack, after_defense_roll, on_draw. 공격 중 창은 attack 입력의 `overlord_cards`·`search_cards`·`item_card`, 이동은 `move.traps`, 수색은 `search.trap` 으로 받음.
+- 수색: 토큰 인접 또는 같은 칸에서 `search` → 수색 덱 맨 위 카드를 영웅이 가짐 (u1 L1003-1012, ko L532-541). 고유(unique) 토큰은 카드 없음. 아무것도 없다·보물 상자는 뽑으면 바로 버림.
+- 카드 TODO(애매): 어두운 매력의 영웅 조종(상태만 `charmed_hero` 로 표시), 문 열기(독 화살은 수색에서만), 파워 포션의 방어 주사위 다시 굴림, 광분의 추가 공격이 '1회 공격' 제한을 넘는지, 수색 카드 교환, 수색 아이템의 장비 칸, 수색 덱 소진, 오버로드 덱·버림 더미 모두 빔(`overlord_draw_failed`), 고통의 말 환산 피해 재발동, 함정이 영웅을 쓰러뜨렸을 때 수색 중단.
+
 ## 구현 범위와 TODO
 
 구현: 턴 순서, 이동(대각선, 아군 통과, 물), 추가 이동, 공격(사거리·시야선·[서지] 선택·관통·방어·방패·상태 부여), 쓰러짐·일어서기·일으키기,
 질병·중독·이동불가·기절, 몬스터 활성화, 탈출 카운터·지원군·마울러·승패(첫 피).
 
-TODO(마크): 문 열기/닫기, 영웅 필살기·영웅 능력, 사역마(되살아난 자), 오버로드 카드(턴 시작·쓰러질 때 뽑기),
-수색 카드, 구덩이·용암 지형, 부관 능력, 던지기·밀치기·난 아냐!, 영웅 전원 쓰러짐 판정(원문 없음), 가득 찬 구역의 지원군 '가까운 빈 칸' 자동 선택,
+TODO(마크): 문 열기/닫기, 영웅 필살기·영웅 능력, 사역마(되살아난 자), 카드 쪽 TODO(위 "카드" 절),
+구덩이·용암 지형, 부관 능력, 던지기·밀치기·난 아냐!, 영웅 전원 쓰러짐 판정(원문 없음), 가득 찬 구역의 지원군 '가까운 빈 칸' 자동 선택,
 거대 몬스터의 출구 탈출·구덩이/용암 지형(지도에 없음), 폭발 피해자의 방어 장비.
 
 ## 주사위 입력

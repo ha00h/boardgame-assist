@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +22,24 @@ class StaticData:
     conditions: dict[str, dict]
     quests: dict[str, dict]
     dice: dict[str, dict]
+    overlord_cards: dict[str, dict] = field(default_factory=dict)
+    search_cards: dict[str, dict] = field(default_factory=dict)
+
+    # --- 카드 덱 (인스턴스 id = '<카드 id>#<번호>', 번호는 1..count)
+    @staticmethod
+    def _instances(cards: dict[str, dict]) -> list[str]:
+        return [f"{cid}#{i}" for cid, c in cards.items() for i in range(1, c["count"] + 1)]
+
+    def overlord_deck_ids(self) -> list[str]:
+        """기본 오버로드 카드 15장의 인스턴스 id (정렬된 순서 — 섞는 것은 호출자 몫)."""
+        return self._instances(self.overlord_cards)
+
+    def search_deck_ids(self) -> list[str]:
+        return self._instances(self.search_cards)
+
+    @staticmethod
+    def card_id(instance: str) -> str:
+        return instance.split("#", 1)[0]
 
     def hero(self, hero_id: str) -> dict:
         if hero_id not in self.heroes:
@@ -106,4 +124,6 @@ def load_static(directory: Path | str | None = None) -> StaticData:
         conditions={c["id"]: c for c in _load(d, "conditions.json")["conditions"]},
         quests=quests,
         dice=_load(d, "dice.json")["dice"],
+        overlord_cards={c["id"]: c for c in _load(d, "overlord_cards.json")["cards"]},
+        search_cards={c["id"]: c for c in _load(d, "search_cards.json")["cards"]},
     )

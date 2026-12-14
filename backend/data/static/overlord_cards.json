@@ -1,0 +1,408 @@
+{
+  "meta": {
+    "source": "사용자 사진 확인 2026-12-14",
+    "set": "기본 오버로드 카드 15장 (10종)",
+    "null_policy": "원문에 없는 값은 null. name_en 은 영문 카드명 자료가 없어 null",
+    "icon_tokens": {
+      "eye": "[감지력]",
+      "fist": "[힘]",
+      "sunburst": "[정신력]",
+      "heart": "[체력]",
+      "drop": "[피로]",
+      "bolt": "[서지]"
+    },
+    "rules": "u1.txt L526-529 · L617-618 (준비), L815-822 · L1099-1103 · L1689-1692 (턴 시작 1장), L1565-1566 (쓰러질 때), L1706-1709 (플레이 시점·같은 이름), L1719-1722 (질주/광분 예), L1763-1765 (손 제한 없음·덱 소진) / ko_rules L226-227 · L235-237 (준비), L872 (쓰러질 때 보너스), L937-941 (턴 시작), L943-946 (시점), L947-956 (광분 예), L959-960 (손 제한 없음), L904-915 (능력치 시험) (줄 번호만, 원문 txt 는 저장소에 없음)",
+    "timing_note": "timing = effects.trigger = 카드가 플레이되는 시점(창). 창 목록은 backend/app/engine/effects.py TRIGGERS"
+  },
+  "cards": [
+    {
+      "id": "dash",
+      "name_ko": "질주",
+      "name_en": null,
+      "type": "사건",
+      "count": 2,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신의 턴 중에 몬스터를 활성화 할 때 이 카드를 플레이 한다. 그 몬스터는 이번 턴에 일반적인 행동 2 개에 추가로 이동 행동 한번을 더 할 수 있다.",
+      "timing": "overlord_activate_monster",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_activate_monster",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "extra_action",
+            "params": {
+              "kind": "move",
+              "count": 1
+            }
+          }
+        ]
+      },
+      "window_note": "몬스터를 활성화할 때(그 몬스터에게). 활성화 중인 몬스터에게 플레이"
+    },
+    {
+      "id": "frenzy",
+      "name_ko": "광분",
+      "name_en": null,
+      "type": "사건",
+      "count": 2,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신의 턴 중에 몬스터를 활성화 할때 이 카드를 플레이 한다. 그 몬스터는 이번 턴에 일반 적인 행동 2 개에 추가로 공격 행동 한번을 더 할 수 있다.",
+      "timing": "overlord_activate_monster",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_activate_monster",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "extra_action",
+            "params": {
+              "kind": "attack",
+              "count": 1
+            }
+          }
+        ]
+      },
+      "window_note": "몬스터를 활성화할 때(그 몬스터에게). 몬스터는 활성화당 공격 1회 제한(u1.txt L1112-1113)이 있으나 카드 글이 공격 행동 1회를 더 준다 — 애매"
+    },
+    {
+      "id": "dark_fortune",
+      "name_ko": "어두운 행운",
+      "name_en": null,
+      "type": "사건",
+      "count": 2,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신이 주사위를 굴리고 난 뒤에 이 카드를 플레이 한다. 당신은 주사위 1 개를 다시 굴릴 수 있다.",
+      "timing": "overlord_after_roll",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_after_roll",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "reroll",
+            "params": {
+              "count": 1,
+              "pool": "overlord_roll"
+            }
+          }
+        ]
+      },
+      "window_note": "오버로드가 굴린 주사위(몬스터 공격 주사위, 몬스터가 방어할 때의 방어 주사위)"
+    },
+    {
+      "id": "dark_power",
+      "name_ko": "어두운 힘",
+      "name_en": null,
+      "type": "마법",
+      "count": 2,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신이 공격 주사위를 굴리고 난 뒤에 이 카드를 플레이 한다. 결과에 1[서지]를 더한다.",
+      "timing": "overlord_after_attack_roll",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_after_attack_roll",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "add_surge",
+            "params": {
+              "amount": 1
+            }
+          }
+        ]
+      },
+      "window_note": "오버로드(몬스터)가 공격 주사위를 굴린 뒤"
+    },
+    {
+      "id": "snare_trap",
+      "name_ko": "올가미 함정",
+      "name_en": null,
+      "type": "함정",
+      "count": 2,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "영웅이 이동 행동 중에 빈 칸으로 들어올 때 이 카드를 플레이한다. 그영웅은 [감지력]를 시험한다. 만약 그가 실패하면, 그는 반드시 그의 이동 행동을 끝낸다.(이 영웅은 [피로]를 받고 계속 더 이동 할 수 있고, 이번 이동 행동이 그의 첫번째 행동이었다면 두번째 이동 행동을 할 수 있다).",
+      "timing": "hero_enters_empty_space",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "hero_enters_empty_space",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "attribute_test",
+            "params": {
+              "attributes": [
+                "awareness"
+              ],
+              "chosen_by": "fixed",
+              "on_pass": [],
+              "on_fail": [
+                {
+                  "type": "end_move_action",
+                  "params": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "window_note": "영웅이 이동 행동 중 빈 칸에 들어올 때",
+      "icon_note": "아이콘 판독 애매했으나 사용자 확인 완료 (확인표: 시험 아이콘)"
+    },
+    {
+      "id": "pit_trap",
+      "name_ko": "구덩이 함정",
+      "name_en": null,
+      "type": "함정",
+      "count": 1,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "영웅이 빈 칸으로 들어올 때 이 카드를 플레이한다. 그 영웅은 [감지력]을 시험한다. 만약 그가 실패하면 그는 1[체력]를 받고 이동 점수 1 을 잃는다. 만약 그가 더이상 잃을 이동 점수가 없다면(예를 들어 피로도를 받고도 이동할수 없는), 그는 스턴 상태가 된다.",
+      "timing": "hero_enters_empty_space",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "hero_enters_empty_space",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "attribute_test",
+            "params": {
+              "attributes": [
+                "awareness"
+              ],
+              "chosen_by": "fixed",
+              "on_pass": [],
+              "on_fail": [
+                {
+                  "type": "suffer_damage",
+                  "params": {
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "lose_movement",
+                  "params": {
+                    "amount": 1,
+                    "if_none_condition": "stunned"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "window_note": "영웅이 빈 칸에 들어올 때",
+      "terms": {
+        "스턴": "기절 (용어집, 상태 id stunned)"
+      },
+      "icon_note": "아이콘 판독 애매했으나 사용자 확인 완료 (확인표: 시험 아이콘)"
+    },
+    {
+      "id": "poison_arrow",
+      "name_ko": "독 화살",
+      "name_en": null,
+      "type": "함정",
+      "count": 1,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "영웅이 문을 열거나 수색을 할 때, 이 카드를 플레이 한다. 그 영웅은 [감지력] 또는 [힘]를 시험한다 (당신이 고른다). 만약 그가 통과하면, 오버로드 카드 1 장을 뽑는다. 만약 그가 실패하면, 그는 1[체력], 1[피로]를 받고 중독된다.",
+      "timing": "hero_opens_door_or_searches",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "hero_opens_door_or_searches",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "attribute_test",
+            "params": {
+              "attributes": [
+                "awareness",
+                "might"
+              ],
+              "chosen_by": "overlord",
+              "on_pass": [
+                {
+                  "type": "draw_overlord_card",
+                  "params": {
+                    "count": 1
+                  }
+                }
+              ],
+              "on_fail": [
+                {
+                  "type": "suffer_damage",
+                  "params": {
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "suffer_fatigue",
+                  "params": {
+                    "amount": 1,
+                    "target": "hero"
+                  }
+                },
+                {
+                  "type": "apply_condition",
+                  "params": {
+                    "condition": "poisoned",
+                    "target": "hero"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "window_note": "영웅이 문을 열거나 수색을 할 때 (문 열기 행동은 엔진 미구현 — 수색에서만 사용 가능)",
+      "icon_note": "아이콘 판독 애매했으나 사용자 확인 완료 (확인표: 시험 아이콘 2개)"
+    },
+    {
+      "id": "word_of_pain",
+      "name_ko": "고통의 말",
+      "name_en": null,
+      "type": "마법",
+      "count": 1,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신의 턴이 시작할 때 이 카드를 플레이 한다. 이번 턴 중에, 영웅이 아무 [체력]를 받을 때 마다, 그 영웅은 [체력]를 받는것에 추가로 1[피로]를 받는다.",
+      "timing": "overlord_start_of_turn",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_start_of_turn",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "fatigue_on_damage",
+            "params": {
+              "amount": 1,
+              "duration": "this_turn"
+            }
+          }
+        ]
+      },
+      "window_note": "오버로드 턴 시작(첫 몬스터 활성화 전)"
+    },
+    {
+      "id": "deadly_strike",
+      "name_ko": "치명적인 타격",
+      "name_en": null,
+      "type": "사건",
+      "count": 1,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "몬스터가 영웅을 공격하고, 주사위를 굴리고 난 뒤에 이 카드를 플레이 한다, 그 공격은 다음을 얻는다: [서지]: +3[체력]",
+      "timing": "overlord_after_attack_roll",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_after_attack_roll",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "grant_surge",
+            "params": {
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 3
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "window_note": "몬스터가 영웅을 공격하고 주사위를 굴린 뒤"
+    },
+    {
+      "id": "dark_charm",
+      "name_ko": "어두운 매력",
+      "name_en": null,
+      "type": "마법",
+      "count": 1,
+      "xp": 0,
+      "set": "기본",
+      "text_ko": "당신의 턴이 시작할 때 영웅 하나에게 이 카드를 플레이 한다. 그 영웅은 [정신력]을 시험한다. 만약 그가 통과하면, 오버로드 카드 1 장을 뽑는다. 만약 그가 실패하면, 당신은 그 영웅을 이번 턴에 당신의 몬스터인 것처럼 이동 또는 공격 행동을 할 수 있다. 당신은 그 영웅에게 강제로 [피로]를 받거나 포션 을 사용할 수 없다. 하지만 당신은 그 영웅이 자기자신을 강제로 공격하게 할 수 있다.",
+      "timing": "overlord_start_of_turn",
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "effects": {
+        "trigger": "overlord_start_of_turn",
+        "cost": null,
+        "condition": null,
+        "apply": [
+          {
+            "type": "attribute_test",
+            "params": {
+              "attributes": [
+                "willpower"
+              ],
+              "chosen_by": "fixed",
+              "on_pass": [
+                {
+                  "type": "draw_overlord_card",
+                  "params": {
+                    "count": 1
+                  }
+                }
+              ],
+              "on_fail": [
+                {
+                  "type": "control_hero",
+                  "params": {
+                    "duration": "this_turn",
+                    "actions": [
+                      "move",
+                      "attack"
+                    ],
+                    "forbid": [
+                      "force_fatigue",
+                      "use_potion"
+                    ],
+                    "allow": [
+                      "attack_self"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "window_note": "오버로드 턴 시작, 영웅 하나에게 (영웅 조종 행동은 엔진 미구현 TODO)",
+      "terms": {},
+      "icon_note": "아이콘 판독 애매했으나 사용자 확인 완료 (확인표: 햇살 아이콘)"
+    }
+  ]
+}

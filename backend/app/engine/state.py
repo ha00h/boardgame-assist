@@ -37,6 +37,7 @@ class Hero:
     knocked_out: bool = False
     exhausted: list[str] = field(default_factory=list)   # 눕힌 카드 id
     heroic_feat_used: bool = False
+    search_cards: list[dict] = field(default_factory=list)   # {"id": 인스턴스 id, "card": 카드 id, "flipped": bool}
 
 
 @dataclass
@@ -87,6 +88,18 @@ class GameState:
     overlord_fatigue_tokens: int = 0
     mauler_id: str | None = None
     winner: str | None = None              # heroes / overlord
+    # --- 카드 (덱 순서는 호출자가 입력: 엔진은 난수를 쓰지 않는다). *_on 이 False 면 해당 덱 기능 꺼짐
+    overlord_on: bool = False
+    overlord_deck: list[str] = field(default_factory=list)      # 맨 앞이 맨 위
+    overlord_hand: list[str] = field(default_factory=list)
+    overlord_discard: list[str] = field(default_factory=list)
+    search_on: bool = False
+    search_deck: list[str] = field(default_factory=list)
+    search_discard: list[str] = field(default_factory=list)
+    card_plays: list[list] = field(default_factory=list)        # [카드 이름, 대상 id|null, 시점] 같은 시점·같은 대상 중복 금지용
+    bonus_actions: dict[str, int] = field(default_factory=lambda: {"move": 0, "attack": 0})
+    pain_word: bool = False                                     # 고통의 말: 이번 오버로드 턴 동안
+    charmed_hero: str | None = None                             # 어두운 매력 실패: 이번 턴 오버로드가 조종 (조종 행동은 TODO)
     log: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -150,6 +163,8 @@ def _(s, d):
 def _(s, d):
     s.round, s.phase = d["round"], "hero_turn"
     s.done_heroes, s.active = [], None
+    s.card_plays, s.pain_word, s.charmed_hero = [], False, None
+    s.bonus_actions = {"move": 0, "attack": 0}
 
 
 @reducer("turn_started")
@@ -247,6 +262,7 @@ def _(s, d):
     s.active, s.actions_left, s.movement_points, s.attacked = d["monster"], 2, 0, False
     s.current_group = d["group"]
     s.activated.append(d["monster"])
+    s.card_plays = [p for p in s.card_plays if p[2] != "overlord_start_of_turn"]   # 턴 시작 창은 첫 활성화로 닫힘
 
 
 @reducer("monster_attack_declared")
@@ -257,6 +273,8 @@ def _(s, d):
 @reducer("monster_activation_ended")
 def _(s, d):
     s.active, s.actions_left, s.movement_points, s.attacked = None, 0, 0, False
+    s.bonus_actions = {"move": 0, "attack": 0}
+    s.card_plays = [p for p in s.card_plays if p[2] != "overlord_activate_monster"]
 
 
 @reducer("monster_removed")
@@ -264,6 +282,7 @@ def _(s, d):
     s.monsters.pop(d["monster"], None)
     if s.active == d["monster"]:
         s.active, s.actions_left, s.movement_points, s.attacked = None, 0, 0, False
+        s.bonus_actions = {"move": 0, "attack": 0}
 
 
 @reducer("overlord_tokens_changed")
@@ -274,6 +293,73 @@ def _(s, d):
 @reducer("game_over")
 def _(s, d):
     s.phase, s.winner, s.active = "ended", d["winner"], None
+
+
+# ---------------------------------------------------------------- 카드 이벤트
+@reducer("overlord_deck_created")
+def _(s, d):
+    s.overlord_on, s.overlord_deck, s.overlord_hand, s.overlord_discard = True, list(d["deck"]), [], []
+
+
+@reducer("overlord_card_drawn")
+def _(s, d):
+    if d.get("reshuffle") is not None:           # 덱이 비어 버린 카드 더미를 섞어 새 덱으로 (u1.txt L1763-1765)
+        s.overlord_deck, s.overlord_discard = list(d["reshuffle"]), []
+    s.overlord_deck.remove(d["card"])
+    s.overlord_hand.append(d["card"])
+
+
+@reducer("overlord_card_played")
+def _(s, d):
+    s.overlord_hand.remove(d["card"])
+    s.overlord_discard.append(d["card"])         # 쓴 카드는 앞면으로 버림 더미 (u1.txt L1708-1709)
+    if d.get("track"):
+        s.card_plays.append([d["name"], d.get("target"), d["window"]])
+
+
+@reducer("search_deck_created")
+def _(s, d):
+    s.search_on, s.search_deck, s.search_discard = True, list(d["deck"]), []
+
+
+@reducer("search_card_drawn")
+def _(s, d):
+    s.search_deck.remove(d["card"])
+    s.heroes[d["hero"]].search_cards.append({"id": d["card"], "card": d["card"].split("#", 1)[0], "flipped": False})
+
+
+@reducer("search_card_flipped")
+def _(s, d):
+    for c in s.heroes[d["hero"]].search_cards:
+        if c["id"] == d["card"]:
+            c["flipped"] = True
+
+
+@reducer("search_card_discarded")
+def _(s, d):
+    h = s.heroes[d["hero"]]
+    h.search_cards = [c for c in h.search_cards if c["id"] != d["card"]]
+    s.search_discard.append(d["card"])
+
+
+@reducer("bonus_action_granted")
+def _(s, d):
+    s.bonus_actions[d["kind"]] = s.bonus_actions.get(d["kind"], 0) + d.get("count", 1)
+
+
+@reducer("bonus_action_spent")
+def _(s, d):
+    s.bonus_actions[d["kind"]] -= 1
+
+
+@reducer("pain_word_set")
+def _(s, d):
+    s.pain_word = True
+
+
+@reducer("hero_charmed")
+def _(s, d):
+    s.charmed_hero = d["hero"]
 
 
 def replay(events: list[dict]) -> GameState:
