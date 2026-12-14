@@ -41,4 +41,17 @@
 - 장비 칸 이름 변경(사용자 결정 2026-12-14): 이전 '장신구'(trinket) → '기타'(other, label_ko 기타). 제한은 최대 2개 그대로. 카드 종류 표기 '장신구'(행운의 부적)는 그대로 둠
 - 조종당하는 영웅(어두운 매력 실패)은 이동과 장착한 무기로 하는 기본 공격만(사용자 결정 2026-12-14). 나머지 행동은 한국어 RuleError. 무기 자신의 [서지] 능력은 공격의 일부로 허용. RandomController 도 같은 제한
 - 데이터로만 있던 장비 효과 4개 구현: 행운의 부적(입력 lucky_charm, 눕히고 자질시험 다시 굴림, 새 결과 필수), 느릅나무 대궁(공격자에게 인접한 말은 시야를 막지 않음), 석궁 [서지](push_to 로 대상을 인접한 빈 칸으로 1칸), 마법 지팡이 [서지](splash_target: 대상의 3칸 이내 다른 몬스터에게 1[체력], 시야 불필요 u1 L1379-1380·ko L749-750, 방어 주사위 없음 u1 L1427-1429·ko L798-800)
+- 결정(2026-12-14): 엔진은 동결하고 First Blood 완주를 막는 버그만 고친다. 화면 통합보다 PoC 완성을 먼저 하며, 순서는 PoC-4 Overlord 의사결정 → PoC-3 RAG → PoC-6 Fine-tuning이다. LLM은 좌표를 만들지 않고 엔진이 만든 합법 행동 후보 중 하나를 고른다. 계획은 `docs/poc-completion-plan.md`. 완주 시나리오 테스트 `backend/tests/test_first_blood_playthrough.py` 추가: 실제 87칸 지도에서 합법 행동만으로 영웅 승리(2라운드)와 오버로드 승리(4라운드, 피로 토큰 5개)를 각각 진행하고 replay 일치를 확인하는 동결 게이트. 주사위 고정·한쪽 무공격 조건이라 밸런스 검증은 아님
 
+
+## 2026-12-14 (2) — 합법 행동 후보 모듈
+- `backend/app/overlord/candidates.py`: 몬스터 활성화 시작 시점의 합법 행동 후보 생성
+  (escape / attack / move_attack / move_exit / move_hero / discard_stun / wait).
+  모든 후보는 엔진에 시험 적용(dry-run)해 합법성을 검증한 것만 남긴다.
+- LLM 입력용 `decision_view`(상태 요약 + 후보 목록, 실행 경로·`score_hint` 제외)와
+  휴리스틱 기준선 `heuristic_choice`, 후보 실행 `execute_candidate`
+  (공격 주사위는 실행 시점 입력, 서지는 사거리 부족 시 사거리·아니면 피해로 자동 선택).
+- 이동 탐색은 실제 경로 비용 기준(벽·물 반영). 거대 몬스터는 이동 행동 1회짜리 배치만 후보로 낸다.
+- 오버로드 카드 플레이 후보는 아직 포함하지 않음 (다음 단계에서 결정).
+- 보강(2026-12-14): 출구 칸 위에서 시작할 때도 제자리 탈출(`path=[]`, `exit_map=True`) 후보가 나오도록 `escape_actions` 수정, `public_dict`에서 `score_hint` 제외, `move_exit`/`move_hero`가 최단 1개 실패 시 다음 후보까지 `_dry_run` 확인하도록 보강.
+- 테스트 `backend/tests/test_overlord_candidates.py` 8개 포함 맥 `pytest` 전체 177개 통과 확인.
