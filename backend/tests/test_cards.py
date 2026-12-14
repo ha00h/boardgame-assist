@@ -61,7 +61,7 @@ def test_card_data_counts_and_effects_valid(static):
     assert [c["gold"] for c in se.values()] == [25, 25, 50, 50, 0, 50, 0, 50]
     assert "스턴" in ov["pit_trap"]["text_ko"] and ov["pit_trap"]["terms"]["스턴"].startswith("기절")
     assert ov["pit_trap"]["effects"]["apply"][0]["params"]["on_fail"][1]["params"]["if_none_condition"] == "stunned"
-    assert "unsupported_note" in se["treasure_chest"]
+    assert "shop_note" in se["treasure_chest"]
 
 
 def test_deck_ids_and_seeded_shuffle(static):

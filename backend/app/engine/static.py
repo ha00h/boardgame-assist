@@ -24,6 +24,7 @@ class StaticData:
     dice: dict[str, dict]
     overlord_cards: dict[str, dict] = field(default_factory=dict)
     search_cards: dict[str, dict] = field(default_factory=dict)
+    shop_cards: dict[str, dict] = field(default_factory=dict)       # 1막 상점 카드
 
     # --- 카드 덱 (인스턴스 id = '<카드 id>#<번호>', 번호는 1..count)
     @staticmethod
@@ -36,6 +37,10 @@ class StaticData:
 
     def search_deck_ids(self) -> list[str]:
         return self._instances(self.search_cards)
+
+    def shop_deck_ids(self) -> list[str]:
+        """1막 상점 카드 20장의 인스턴스 id."""
+        return self._instances(self.shop_cards)
 
     @staticmethod
     def card_id(instance: str) -> str:
@@ -126,4 +131,5 @@ def load_static(directory: Path | str | None = None) -> StaticData:
         dice=_load(d, "dice.json")["dice"],
         overlord_cards={c["id"]: c for c in _load(d, "overlord_cards.json")["cards"]},
         search_cards={c["id"]: c for c in _load(d, "search_cards.json")["cards"]},
+        shop_cards={c["id"]: c for c in _load(d, "shop_cards_act1.json")["cards"]},
     )

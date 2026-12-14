@@ -27,5 +27,10 @@ def search_deck(static: StaticData, seed: int | str) -> list[str]:
     return shuffled(static.search_deck_ids(), seed)
 
 
+def shop_deck(static: StaticData, seed: int | str) -> list[str]:
+    """1막 상점 카드 20장 전부를 섞은 덱 (이미 산 카드를 빼려면 결과에서 지우면 됨)."""
+    return shuffled(static.shop_deck_ids(), seed)
+
+
 def reshuffle_order(discard: Sequence[str], seed: int | str) -> list[str]:
     return shuffled(discard, seed)

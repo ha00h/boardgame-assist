@@ -1,0 +1,1206 @@
+{
+  "meta": {
+    "title": "1막 상점 아이템 카드 (Descent 2nd: First Blood Edition)",
+    "source": "사용자 사진 확인 2026-12-14 (확인표 shop_act1_check.md, 저장소 밖)",
+    "act": 1,
+    "set": "상점 1막",
+    "null_policy": "사진·원문에 없는 값은 null 로 두고 note 를 남김 (영문 카드명 등)",
+    "icon_tokens": {
+      "[파랑]": "파랑 공격 주사위",
+      "[빨강]": "빨강 공격 주사위",
+      "[노랑]": "노랑 공격 주사위",
+      "[갈색]": "갈색 방어 주사위",
+      "[회색]": "회색 방어 주사위",
+      "[서지]": "서지",
+      "[체력]": "체력(하트)",
+      "[방어]": "방어"
+    },
+    "slots": {
+      "one_hand": "한 손",
+      "two_hands": "양손",
+      "armor": "갑옷",
+      "trinket": "장신구"
+    },
+    "slot_note": "카드의 '기타' 장비 칸 = 장신구 (사용자 확인 2026-12-14). 무기 칸은 손 수(한 손 1, 양손 2).",
+    "slot_limits": {
+      "hands_total_max": 2,
+      "armor_max": 1,
+      "trinket_max": 2
+    },
+    "rules": "u1.txt L1208-1212 (구매·직업·수색 카드는 개수 제한 없이 보유, 장착만 제한), L1220-1249 (손 합계 2 이하, 방어구 1개, 기타 2개; 방어구의 방어 주사위는 방어 풀에 더함) / ko_rules L636-658 (줄 번호만, 원문 txt 는 저장소에 없음)",
+    "conventions": "가격=골드. defense=방어 주사위 색 목록(갑옷). 영웅 능력치 보너스는 stat_bonus(max_health=최대 [체력], stamina=최대 [피로])",
+    "engine_note": "상점 카드 장착·사용은 아직 엔진에 없음(TODO). 보물 상자가 뽑은 카드는 영웅의 shop_cards 에 보관만 함"
+  },
+  "cards": [
+    {
+      "id": "ring_of_might",
+      "name_ko": "힘의 반지",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "ring",
+      "type_ko": "반지",
+      "kind_ko": "반지",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "trinket",
+      "slot_ko": "장신구",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [],
+      "count": 1,
+      "price": 150,
+      "act": 1,
+      "text_ko": "당신은 +1 체력 을 얻는다.",
+      "abilities": [
+        {
+          "text_ko": "당신은 +1 체력 을 얻는다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "stat_bonus",
+                "params": {
+                  "stat": "stamina",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "check_note": "'체력' = 기력(stamina)?",
+      "text_ko_note": "한글 카드 글은 '체력' 이지만 영문 카드는 Stamina (사용자 확인 2026-12-14) → 최대 [피로](stamina) +1 로 처리. 원문 글자는 text_ko 에 그대로 보존"
+    },
+    {
+      "id": "iron_shield",
+      "name_ko": "철제 방패",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "shield",
+      "type_ko": "방패",
+      "kind_ko": "방패",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": null,
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [],
+      "defense": [],
+      "count": 2,
+      "price": 50,
+      "act": 1,
+      "text_ko": "방어 주사위를 굴리고 난 뒤에 이 카드를 눕히고 주사위 1 개를 다시 굴리거나, 결과에 1[방어]를 더한다.",
+      "abilities": [
+        {
+          "text_ko": "방어 주사위를 굴리고 난 뒤에 이 카드를 눕히고 주사위 1 개를 다시 굴리거나, 결과에 1[방어]를 더한다.",
+          "effects": {
+            "trigger": "on_defend",
+            "cost": {
+              "exhaust": true
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "one_of",
+                "params": {
+                  "options": [
+                    [
+                      {
+                        "type": "reroll",
+                        "params": {
+                          "count": 1,
+                          "pool": "hero_defense_roll"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "type": "defense_bonus",
+                        "params": {
+                          "amount": 1
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "iron_battleaxe",
+      "name_ko": "철제 전투도끼",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "axe",
+      "type_ko": "도끼",
+      "kind_ko": "도끼",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "two_hands",
+      "slot_ko": "양손",
+      "attack_type": "melee",
+      "hands": "two_handed",
+      "hands_ko": "양손",
+      "attack": [
+        "blue",
+        "red"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 100,
+      "act": 1,
+      "text_ko": "관통 1 / [서지]: +2[체력] / [서지]: 관통 1",
+      "abilities": [
+        {
+          "text_ko": "관통 1",
+          "effects": {
+            "trigger": "on_attack",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "pierce",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +2[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: 관통 1",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "pierce",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "scorpion_helm",
+      "name_ko": "전갈 투구",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "helmet",
+      "type_ko": "투구",
+      "kind_ko": "투구",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "trinket",
+      "slot_ko": "장신구",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [],
+      "count": 1,
+      "price": 75,
+      "act": 1,
+      "text_ko": "당신의 원거리 공격은 +1 사거리 를 얻는다. 한번에 장착할 수 있는 투구는 1 개로 제한된다.",
+      "abilities": [
+        {
+          "text_ko": "당신의 원거리 공격은 +1 사거리 를 얻는다.",
+          "effects": {
+            "trigger": "on_attack",
+            "cost": null,
+            "condition": {
+              "weapon_attack_type": "ranged"
+            },
+            "apply": [
+              {
+                "type": "range",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "한번에 장착할 수 있는 투구는 1 개로 제한된다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "equip_limit",
+                "params": {
+                  "trait": "helmet",
+                  "max": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "mana_channeling",
+      "name_ko": "마나 운용",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "rune",
+      "type_ko": "룬",
+      "kind_ko": "룬",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "trinket",
+      "slot_ko": "장신구",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [],
+      "count": 1,
+      "price": 125,
+      "act": 1,
+      "text_ko": "공격 주사위를 굴리고 난 뒤에, 이 카드를 눕히고 결과에 1[서지]를 더한다.",
+      "abilities": [
+        {
+          "text_ko": "공격 주사위를 굴리고 난 뒤에, 이 카드를 눕히고 결과에 1[서지]를 더한다.",
+          "effects": {
+            "trigger": "after_attack_roll",
+            "cost": {
+              "exhaust": true
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "add_surge",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "elm_longbow",
+      "name_ko": "느릅나무 대궁",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "bow",
+      "type_ko": "활",
+      "kind_ko": "활",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "two_hands",
+      "slot_ko": "양손",
+      "attack_type": "ranged",
+      "hands": "two_handed",
+      "hands_ko": "양손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 100,
+      "act": 1,
+      "text_ko": "인접한 말들이 당신의 시야를 막지 않는다. / [서지]: +2[체력] / [서지]: +2 사거리",
+      "abilities": [
+        {
+          "text_ko": "인접한 말들이 당신의 시야를 막지 않는다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "인접한 말이 시야를 막지 않음 (시야선 계산에 아직 반영 안 됨)",
+                  "text_ko": "인접한 말들이 당신의 시야를 막지 않는다."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +2[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +2 사거리",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "range",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "sacrifice",
+      "name_ko": "제물",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "rune",
+      "type_ko": "룬",
+      "kind_ko": "마법, 룬",
+      "traits": [
+        "magic"
+      ],
+      "traits_ko": [
+        "마법"
+      ],
+      "slot": "two_hands",
+      "slot_ko": "양손",
+      "attack_type": "ranged",
+      "hands": "two_handed",
+      "hands_ko": "양손",
+      "attack": [
+        "blue",
+        "red"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 150,
+      "act": 1,
+      "text_ko": "관통 1 / [서지]: +1[체력] / [서지]: +1 사거리",
+      "abilities": [
+        {
+          "text_ko": "관통 1",
+          "effects": {
+            "trigger": "on_attack",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "pierce",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1 사거리",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "range",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "leather_armor",
+      "name_ko": "가죽 갑옷",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "light_armor",
+      "type_ko": "경갑옷",
+      "kind_ko": "경갑옷",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "armor",
+      "slot_ko": "갑옷",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [
+        "brown"
+      ],
+      "count": 2,
+      "price": 75,
+      "act": 1,
+      "text_ko": "당신은 +1 생명력 을 얻는다.",
+      "abilities": [
+        {
+          "text_ko": "당신은 +1 생명력 을 얻는다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "stat_bonus",
+                "params": {
+                  "stat": "max_health",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "check_note": "방어 주사위 색",
+      "text_ko_note": "카드 글 '생명력' = 최대 [체력] +1 (사용자 확인 2026-12-14). 방어 주사위 [갈색] 은 사용자 확인 2026-12-14 (사진에서 갈색으로 보임)"
+    },
+    {
+      "id": "crossbow",
+      "name_ko": "석궁",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "bow",
+      "type_ko": "활",
+      "kind_ko": "활, 이국적인 아이템",
+      "traits": [
+        "exotic"
+      ],
+      "traits_ko": [
+        "이국적인 아이템"
+      ],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": "ranged",
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 175,
+      "act": 1,
+      "text_ko": "관통 1 / [서지]: +2[체력] / [서지]: +1[체력] 그리고 대상을 1 칸 움직인다",
+      "abilities": [
+        {
+          "text_ko": "관통 1",
+          "effects": {
+            "trigger": "on_attack",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "pierce",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +2[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1[체력] 그리고 대상을 1 칸 움직인다",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              },
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "대상을 1칸 움직인다 (강제 이동 효과 종류 없음)",
+                  "text_ko": "대상을 1 칸 움직인다"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "sling",
+      "name_ko": "투석구",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "exotic",
+      "type_ko": "이국적인 아이템",
+      "kind_ko": "이국적인 아이템",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": "ranged",
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 75,
+      "act": 1,
+      "text_ko": "[서지]: +1 사거리, +1[체력] / [서지]: 스턴",
+      "abilities": [
+        {
+          "text_ko": "[서지]: +1 사거리, +1[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "range",
+                "params": {
+                  "amount": 1
+                }
+              },
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: 스턴",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "apply_condition",
+                "params": {
+                  "condition": "stunned",
+                  "target": "defender"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "terms": {
+        "스턴": "기절 상태 (프로젝트 용어집 alias, conditions.json stunned)"
+      }
+    },
+    {
+      "id": "iron_spear",
+      "name_ko": "철제 창",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "exotic",
+      "type_ko": "이국적인 아이템",
+      "kind_ko": "이국적인 아이템",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": "melee",
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 75,
+      "act": 1,
+      "text_ko": "뻗기 / [서지]: +1[체력] / [서지]: 관통 1",
+      "abilities": [
+        {
+          "text_ko": "뻗기",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "reach",
+                "params": {}
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: 관통 1",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "pierce",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "hammer_of_light",
+      "name_ko": "빛의 해머",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "hammer",
+      "type_ko": "해머",
+      "kind_ko": "해머",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": "melee",
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 75,
+      "act": 1,
+      "text_ko": "[서지]: +2[체력] / [서지]: 스턴",
+      "abilities": [
+        {
+          "text_ko": "[서지]: +2[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: 스턴",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "apply_condition",
+                "params": {
+                  "condition": "stunned",
+                  "target": "defender"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "terms": {
+        "스턴": "기절 상태 (프로젝트 용어집 alias, conditions.json stunned)"
+      }
+    },
+    {
+      "id": "lucky_charm_shop",
+      "name_ko": "행운의 부적",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "trinket",
+      "type_ko": "장신구",
+      "kind_ko": "장신구",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "trinket",
+      "slot_ko": "장신구",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [],
+      "count": 1,
+      "price": 100,
+      "act": 1,
+      "text_ko": "이 카드를 눕히고 자질시험 한 번을 다시 굴릴 수 있다. 당신은 반드시 새로운 결과에 따라야 한다.",
+      "abilities": [
+        {
+          "text_ko": "이 카드를 눕히고 자질시험 한 번을 다시 굴릴 수 있다. 당신은 반드시 새로운 결과에 따라야 한다.",
+          "effects": null,
+          "effects_note": "자질시험 재굴림 — 트리거(시험 후)가 레지스트리에 없어 null (classes.json 의 시작 장비 행운의 부적과 같은 글, TODO)"
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "heavy_cloak",
+      "name_ko": "무거운 망토",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "cloak",
+      "type_ko": "망토",
+      "kind_ko": "망토",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "armor",
+      "slot_ko": "갑옷",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [],
+      "count": 1,
+      "price": 75,
+      "act": 1,
+      "text_ko": "당신을 대상으로 하는 공격에서 주사위를 굴리고 난 뒤에, 이 카드를 눕히고 1[서지]를 취소한다.",
+      "abilities": [
+        {
+          "text_ko": "당신을 대상으로 하는 공격에서 주사위를 굴리고 난 뒤에, 이 카드를 눕히고 1[서지]를 취소한다.",
+          "effects": {
+            "trigger": "on_defend",
+            "cost": {
+              "exhaust": true
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "cancel_surge",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "check_note": "칸 아이콘이 갑옷 모양",
+      "text_ko_note": "장비 칸 = 갑옷 (사진의 칸 아이콘이 갑옷 모양, 사용자 확인 2026-12-14). 방어 주사위는 카드에 없음(빈 목록)"
+    },
+    {
+      "id": "sunbeam",
+      "name_ko": "태양 광선",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "rune",
+      "type_ko": "룬",
+      "kind_ko": "마법, 룬",
+      "traits": [
+        "magic"
+      ],
+      "traits_ko": [
+        "마법"
+      ],
+      "slot": "two_hands",
+      "slot_ko": "양손",
+      "attack_type": "ranged",
+      "hands": "two_handed",
+      "hands_ko": "양손",
+      "attack": [
+        "blue",
+        "yellow"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 125,
+      "act": 1,
+      "text_ko": "[서지]: 스턴 / [서지]: +2[체력]",
+      "abilities": [
+        {
+          "text_ko": "[서지]: 스턴",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "apply_condition",
+                "params": {
+                  "condition": "stunned",
+                  "target": "defender"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +2[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "terms": {
+        "스턴": "기절 상태 (프로젝트 용어집 alias, conditions.json stunned)"
+      }
+    },
+    {
+      "id": "magic_staff",
+      "name_ko": "마법 지팡이",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "staff",
+      "type_ko": "지팡이",
+      "kind_ko": "마법, 지팡이",
+      "traits": [
+        "magic"
+      ],
+      "traits_ko": [
+        "마법"
+      ],
+      "slot": "two_hands",
+      "slot_ko": "양손",
+      "attack_type": "ranged",
+      "hands": "two_handed",
+      "hands_ko": "양손",
+      "attack": [
+        "blue",
+        "red"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 150,
+      "act": 1,
+      "text_ko": "[서지]: 대상의 3 칸 이내에 있는 다른 몬스터에게 1[체력]를 입힌다. / [서지]: +1 사거리",
+      "abilities": [
+        {
+          "text_ko": "[서지]: 대상의 3 칸 이내에 있는 다른 몬스터에게 1[체력]를 입힌다.",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "대상의 3칸 이내에 있는 다른 몬스터에게 1[체력] 피해 (범위 피해 효과 종류 없음)",
+                  "text_ko": "대상의 3 칸 이내에 있는 다른 몬스터에게 1[체력]를 입힌다."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1 사거리",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "range",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "steel_broadsword",
+      "name_ko": "강철 브로드소드",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "sword",
+      "type_ko": "검",
+      "kind_ko": "검",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "one_hand",
+      "slot_ko": "한 손",
+      "attack_type": "melee",
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [
+        "blue",
+        "red"
+      ],
+      "defense": [],
+      "count": 1,
+      "price": 100,
+      "act": 1,
+      "text_ko": "공격 굴림 당 한번, 당신은 붉은색 파워 주사위 1 개를 다시 굴릴 수 있다. / [서지]: +1[체력]",
+      "abilities": [
+        {
+          "text_ko": "공격 굴림 당 한번, 당신은 붉은색 파워 주사위 1 개를 다시 굴릴 수 있다.",
+          "effects": {
+            "trigger": "after_attack_roll",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "reroll",
+                "params": {
+                  "count": 1,
+                  "pool": "hero_attack_roll",
+                  "die": "red",
+                  "limit": "per_attack_roll"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "[서지]: +1[체력]",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed"
+    },
+    {
+      "id": "chain_mail",
+      "name_ko": "사슬갑옷",
+      "name_en": null,
+      "name_en_note": "영문 카드명은 사진·원문에서 확인 못 해 null",
+      "type": "heavy_armor",
+      "type_ko": "중갑옷",
+      "kind_ko": "중갑옷",
+      "traits": [],
+      "traits_ko": [],
+      "slot": "armor",
+      "slot_ko": "갑옷",
+      "attack_type": null,
+      "hands": null,
+      "hands_ko": null,
+      "attack": [],
+      "defense": [
+        "gray"
+      ],
+      "count": 1,
+      "price": 150,
+      "act": 1,
+      "text_ko": "당신은 룬 을 장착 할 수 없다. 당신의 속도는 4 로 감소하고 4 보다 더 증가할 수 없다.",
+      "abilities": [
+        {
+          "text_ko": "당신은 룬 을 장착 할 수 없다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "forbid_equip",
+                "params": {
+                  "type": "rune"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text_ko": "당신의 속도는 4 로 감소하고 4 보다 더 증가할 수 없다.",
+          "effects": {
+            "trigger": "passive",
+            "cost": null,
+            "condition": null,
+            "apply": [
+              {
+                "type": "speed_cap",
+                "params": {
+                  "value": 4
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "사용자 사진 확인 2026-12-14",
+      "status": "confirmed",
+      "check_note": "방어 주사위 색",
+      "text_ko_note": "방어 주사위 [회색] 은 사용자 확인 2026-12-14 (사진에서 회색으로 보임)"
+    }
+  ]
+}

@@ -222,13 +222,13 @@
             "type": "draw_shop_card",
             "params": {
               "act": "current",
-              "supported": false
+              "supported": true
             }
           }
         ]
       },
-      "unsupported_note": "상점(1막) 덱 데이터가 없어 뽑은 상점 카드는 비워 두고 미지원으로 표시",
-      "check_note": "확인표 비고(사용자 확인 완료): 상점(1막) 덱 데이터 없음"
+      "check_note": "확인표 비고(사용자 확인 완료): 상점(1막) 덱 데이터 없음",
+      "shop_note": "현재 막 = 1막 (shop_cards_act1.json 20장만 있음). '무작위'는 입력 덱 순서의 맨 위 카드(new_game 의 shop_deck). 상점 덱을 안 주면 shop_card_unsupported 이벤트만 남김. 덱이 비면 shop_deck_empty (규칙 원문 없음, 애매)"
     },
     {
       "id": "curse_doll",

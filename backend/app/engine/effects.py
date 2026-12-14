@@ -38,6 +38,8 @@ TRIGGERS = (
     "after_attack",                  # 공격을 실행하고 난 뒤
     "after_defense_roll",            # 방어 주사위를 굴린 뒤
     "on_draw",                       # 뽑았을 때
+    # --- 상점 카드(장비)가 쓰이는 시점
+    "after_attack_roll",             # 영웅이 공격 주사위를 굴린 뒤 (장비 사용)
 )
 COST_KEYS = ("surge", "fatigue", "exhaust", "flip")
 CONDITION_LEAVES = {
@@ -151,7 +153,7 @@ def _card_only(name, required=(), optional=(), doc=""):
 
 
 _card_only("extra_action", ("kind",), ("count",), "몬스터에게 추가 행동 (kind: move/attack). 활성화당 일반 행동 2회에 더해짐")
-_card_only("reroll", ("count",), ("pool",), "주사위 다시 굴림 (count: 정수 또는 'any'/'all'). 새 결과는 입력으로 받음")
+_card_only("reroll", ("count",), ("pool", "die", "limit"), "주사위 다시 굴림 (count: 정수 또는 'any'/'all'). 새 결과는 입력으로 받음")
 _card_only("add_surge", ("amount",), (), "공격 결과에 [서지] N 더함")
 _card_only("grant_surge", ("effects",), (), "이 공격이 [서지] 능력을 얻음 (effects: on_surge 블록)")
 _card_only("attribute_test", ("attributes",), ("chosen_by", "on_pass", "on_fail"), "능력치 시험 (회색+검정 방어 주사위, 방패 수 <= 능력치면 통과)")
@@ -166,7 +168,13 @@ _card_only("recover_all_fatigue", (), ("target",), "[피로] 모두 회복")
 _card_only("remove_condition", (), ("count", "target"), "상태 카드 N장 제거")
 _card_only("item_attack", ("attack_type", "dice"), ("surge_effects",), "이 아이템으로 공격 (주사위 색과 [서지] 능력)")
 _card_only("discard", (), (), "이 카드를 버림")
-_card_only("draw_shop_card", (), ("act", "supported"), "상점 카드 뽑기 — 상점 덱 데이터 없음, 미지원 표시만")
+_card_only("stat_bonus", ("stat", "amount"), (), "장착 중 영웅 수치 +N (stat: max_health=최대 [체력], stamina=최대 [피로]) — 엔진 미구현(장착 없음)")
+_card_only("speed_cap", ("value",), (), "속도가 value 로 줄고 value 보다 커질 수 없음 (사슬갑옷) — 엔진 미구현")
+_card_only("forbid_equip", ("type",), (), "이 카드를 장착하면 해당 type 장비를 장착할 수 없음 — 엔진 미구현")
+_card_only("equip_limit", ("trait", "max"), (), "해당 종류 장비는 한 번에 max 개까지만 장착 (투구 1개) — 엔진 미구현")
+_card_only("cancel_surge", ("amount",), (), "공격 결과의 [서지] N 개를 취소 (무거운 망토) — 엔진 미구현")
+_card_only("one_of", ("options",), (), "options 중 하나를 고름 (각 option 은 효과 목록)")
+_card_only("draw_shop_card", (), ("act", "supported"), "현재 막의 상점 카드 1장을 무작위(입력 덱 순서의 맨 위)로 뽑아 영웅이 보유")
 
 
 @effect_type("custom", ("todo",), ("text_ko",), doc="아직 구조화하지 않은 효과 — 원문 보존, 자동 처리 안 함(TODO)")
@@ -250,6 +258,12 @@ def validate_block(block: Any, path: str = "effects") -> list[str]:
         for key in ("on_pass", "on_fail"):
             if key in params:
                 errs += _validate_list(params[key], f"{p}.params.{key}")
+        if "options" in params and e["type"] == "one_of":
+            if not isinstance(params["options"], list) or len(params["options"]) < 2:
+                errs.append(f"{p}.params.options: 선택지 2개 이상의 목록이어야 함")
+            else:
+                for oi, opt in enumerate(params["options"]):
+                    errs += _validate_list(opt, f"{p}.params.options[{oi}]")
         for key in ("effects", "surge_effects"):
             if key in params and e["type"] in ("grant_surge", "item_attack"):
                 errs += validate_block(params[key], f"{p}.params.{key}")

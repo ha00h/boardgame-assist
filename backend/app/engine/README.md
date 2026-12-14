@@ -58,6 +58,7 @@ assert replay(all_events).to_dict() == state.to_dict()     # 상태 = 이벤트�
 - 준비: 기본 15장을 섞고 영웅 수만큼 뽑음 (u1 L526-529, ko L226-237). 오버로드 턴 시작에 1장 (u1 L815-822, ko L937-941), 영웅이 쓰러지면 1장 더 (ko L872 필수, u1 L1565-1566 'may' → 기본 뽑음, `skip_ko_draw` 로 건너뜀). 손 제한 없음 (u1 L1763, ko L959).
 - 카드 창은 새 trigger: overlord_start_of_turn, overlord_activate_monster, overlord_after_roll, overlord_after_attack_roll, hero_enters_empty_space, hero_opens_door_or_searches / 수색: own_turn, after_attack, after_defense_roll, on_draw. 공격 중 창은 attack 입력의 `overlord_cards`·`search_cards`·`item_card`, 이동은 `move.traps`, 수색은 `search.trap` 으로 받음.
 - 수색: 토큰 인접 또는 같은 칸에서 `search` → 수색 덱 맨 위 카드를 영웅이 가짐 (u1 L1003-1012, ko L532-541). 고유(unique) 토큰은 카드 없음. 아무것도 없다·보물 상자는 뽑으면 바로 버림.
+- 상점(1막) 카드: `shop_cards_act1.json`(18종·20장, 사용자 사진 확인 2026-12-14). 장비 칸 이름은 한 손·양손·갑옷·장신구(사진의 '기타' 칸 = 장신구), 장착 제한은 손 합계 2·갑옷 1·장신구 2 (u1 L1220-1249, ko L636-658). `new_game(..., shop_deck=[...])` 은 20장 중 중복 없는 부분 집합(맨 앞이 맨 위, 이미 산 카드는 뺄 수 있음). 수색 카드 보물 상자는 뽑으면 바로 버리고 상점 덱 맨 위 카드를 영웅의 `shop_cards` 에 둠(무작위 = 입력 덱 순서; `app/decks.py` `shop_deck(static, seed)`). 상점 덱을 안 주면 `shop_card_unsupported`, 덱이 비면 `shop_deck_empty` 이벤트(규칙 원문 없음, 애매). **상점 카드의 장착·사용·능력치 보너스(힘의 반지·가죽 갑옷·사슬갑옷 속도 4·망토 서지 취소·방패 선택 등)는 엔진 TODO**
 - 카드 TODO(애매): 어두운 매력의 영웅 조종(상태만 `charmed_hero` 로 표시), 문 열기(독 화살은 수색에서만), 파워 포션의 방어 주사위 다시 굴림, 광분의 추가 공격이 '1회 공격' 제한을 넘는지, 수색 카드 교환, 수색 아이템의 장비 칸, 수색 덱 소진, 오버로드 덱·버림 더미 모두 빔(`overlord_draw_failed`), 고통의 말 환산 피해 재발동, 함정이 영웅을 쓰러뜨렸을 때 수색 중단.
 
 ## 구현 범위와 TODO

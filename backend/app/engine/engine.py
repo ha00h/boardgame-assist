@@ -99,7 +99,7 @@ class Engine:
 
     def new_game(self, heroes: list[dict], monsters: list[dict], mauler: str | None = None,
                  search_tokens: list[dict] | None = None, overlord_deck: list[str] | None = None,
-                 search_deck: list[str] | None = None) -> tuple[GameState, list[dict]]:
+                 search_deck: list[str] | None = None, shop_deck: list[str] | None = None) -> tuple[GameState, list[dict]]:
         """heroes: [{hero_id, class_id, position}], monsters: [{group, rank, position}].
         overlord_deck / search_deck: 이미 섞인 카드 인스턴스 id 목록(맨 앞이 맨 위). 엔진은 난수를 쓰지 않으므로 순서는 입력이다
         (섞기는 app/decks.py 의 seed 도우미 등). None 이면 그 덱 기능은 꺼짐(카드 없이 진행)."""
@@ -173,6 +173,11 @@ class Engine:
             if sorted(search_deck) != sorted(st.search_deck_ids()):
                 raise RuleError("수색 덱은 수색 카드 12장 전부를 섞은 순서여야 합니다 (u1.txt L627-628).")
             r.emit("search_deck_created", "수색 덱 준비 (12장)", deck=list(search_deck))
+        if shop_deck is not None:      # 상점(1막) 덱: 전부일 필요는 없음(이미 산 카드는 빠짐). 중복 없는 부분 집합, 맨 앞이 맨 위
+            allowed = st.shop_deck_ids()
+            if len(set(shop_deck)) != len(shop_deck) or any(c not in allowed for c in shop_deck):
+                raise RuleError("상점 덱은 1막 상점 카드 20장 중 중복 없이 고른 카드 인스턴스 id 여야 합니다.")
+            r.emit("shop_deck_created", f"상점(1막) 덱 준비 ({len(shop_deck)}장)", deck=list(shop_deck))
         if overlord_deck is not None:
             if sorted(overlord_deck) != sorted(st.overlord_deck_ids()):
                 raise RuleError("오버로드 덱은 기본 오버로드 카드 15장 전부를 섞은 순서여야 합니다 (u1.txt L526-527, ko_rules L233-234).")
@@ -1240,7 +1245,17 @@ class Engine:
         env["flags"]["discard"] = True
 
     def _fx_draw_shop_card(self, r: _Run, p: dict, env: dict) -> None:
-        r.emit("shop_card_unsupported", "상점 카드 1장 무작위 뽑기: 상점(1막) 덱 데이터가 없어 미지원 — 뽑은 카드는 비워 둠", card=env["card"]["id"], supported=False)
+        """보물 상자: 현재 막(1막만 데이터 있음)의 상점 카드 1장을 무작위로 — 무작위는 입력 덱 순서의 맨 위 카드."""
+        s, h = r.s, env["hero"]
+        cname = env["card"]["name_ko"]
+        if not s.shop_on:
+            r.emit("shop_card_unsupported", f"{h.name}: {cname} — 상점 덱이 입력되지 않아 상점 카드를 뽑지 않음", hero=h.id, card=env["card"]["id"], supported=False)
+        elif not s.shop_deck:
+            r.emit("shop_deck_empty", f"{h.name}: {cname} — 상점 덱이 비어 뽑을 카드가 없음 (규칙 원문 없음, 애매)", hero=h.id, card=env["card"]["id"])
+        else:
+            inst = s.shop_deck[0]
+            c = self.static.shop_cards[self.static.card_id(inst)]
+            r.emit("shop_card_drawn", f"{h.name}: 상점 카드 획득 ({c['name_ko']})", hero=h.id, card=inst)
 
     def _fx_noop(self, r: _Run, p: dict, env: dict) -> None:
         return None

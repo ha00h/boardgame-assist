@@ -38,6 +38,7 @@ class Hero:
     exhausted: list[str] = field(default_factory=list)   # 눕힌 카드 id
     heroic_feat_used: bool = False
     search_cards: list[dict] = field(default_factory=list)   # {"id": 인스턴스 id, "card": 카드 id, "flipped": bool}
+    shop_cards: list[dict] = field(default_factory=list)     # 보유한 상점 카드 {"id": 인스턴스 id, "card": 카드 id} (장착·사용은 TODO)
 
 
 @dataclass
@@ -96,6 +97,8 @@ class GameState:
     search_on: bool = False
     search_deck: list[str] = field(default_factory=list)
     search_discard: list[str] = field(default_factory=list)
+    shop_on: bool = False                                       # 상점(1막) 덱이 입력되었는가
+    shop_deck: list[str] = field(default_factory=list)
     card_plays: list[list] = field(default_factory=list)        # [카드 이름, 대상 id|null, 시점] 같은 시점·같은 대상 중복 금지용
     bonus_actions: dict[str, int] = field(default_factory=lambda: {"move": 0, "attack": 0})
     pain_word: bool = False                                     # 고통의 말: 이번 오버로드 턴 동안
@@ -320,6 +323,17 @@ def _(s, d):
 @reducer("search_deck_created")
 def _(s, d):
     s.search_on, s.search_deck, s.search_discard = True, list(d["deck"]), []
+
+
+@reducer("shop_deck_created")
+def _(s, d):
+    s.shop_on, s.shop_deck = True, list(d["deck"])
+
+
+@reducer("shop_card_drawn")
+def _(s, d):
+    s.shop_deck.remove(d["card"])
+    s.heroes[d["hero"]].shop_cards.append({"id": d["card"], "card": d["card"].split("#", 1)[0]})
 
 
 @reducer("search_card_drawn")
