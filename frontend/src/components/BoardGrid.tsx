@@ -1,19 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Crosshair,
   Crown,
+  Flame,
   Grid3X3,
+  Heart,
   Image as ImageIcon,
   RotateCcw,
   Search,
   Shield,
   Skull,
   SlidersHorizontal,
+  Swords,
   Trash2,
   Upload,
 } from "lucide-react";
 import { heroShortKo, monsterNameKo, monsterShortKo, type ReachableTarget } from "../lib/gameHelpers";
 import {
-  DEFAULT_MAP_OVERLAY,
   detectLocalMapImage,
   fileToCompressedDataUrl,
   loadMapOverlay,
@@ -21,6 +24,7 @@ import {
   type MapOverlayConfig,
 } from "../lib/mapOverlay";
 import type { GameState, HeroState, MapCell, MonsterState, StaticCatalog } from "../lib/types";
+import { FantasyBattlemap } from "./FantasyBattlemap";
 
 interface BoardGridProps {
   catalog: StaticCatalog;
@@ -36,44 +40,20 @@ interface BoardGridProps {
   compact?: boolean;
 }
 
-interface AreaLabel {
-  key: string;
-  label: string;
-  cx: number;
-  cy: number;
-  colorClass: string;
-}
-
-function computeAreaLabels(cells: MapCell[]): AreaLabel[] {
-  const specs: Array<{
-    key: string;
-    label: string;
-    pred: (c: MapCell) => boolean;
-    colorClass: string;
-  }> = [
-    { key: "fire_pit", label: "불구덩이", pred: (c) => c.fire_pit, colorClass: "text-rose-200/45" },
-    { key: "wild_garden", label: "야생 정원", pred: (c) => c.wild_garden, colorClass: "text-lime-200/45" },
-    { key: "entrance", label: "입구", pred: (c) => c.entrance, colorClass: "text-emerald-200/50" },
-    { key: "exit", label: "탈출구", pred: (c) => c.exit, colorClass: "text-amber-200/65" },
-  ];
-
-  const out: AreaLabel[] = [];
-  for (const s of specs) {
-    const matched = cells.filter(s.pred);
-    if (matched.length === 0) continue;
-    const minX = Math.min(...matched.map((c) => c.x));
-    const maxX = Math.max(...matched.map((c) => c.x));
-    const minY = Math.min(...matched.map((c) => c.y));
-    const maxY = Math.max(...matched.map((c) => c.y));
-    out.push({
-      key: s.key,
-      label: s.label,
-      cx: (minX + maxX + 1) / 2,
-      cy: (minY + maxY + 1) / 2,
-      colorClass: s.colorClass,
-    });
+function HeroEmblem({ archetype, knockedOut }: { archetype?: string; knockedOut: boolean }) {
+  if (knockedOut) return <Skull className="w-3 h-3 text-stone-400" />;
+  switch (archetype) {
+    case "warrior":
+      return <Swords className="w-3 h-3 text-amber-200 drop-shadow" />;
+    case "scout":
+      return <Crosshair className="w-3 h-3 text-emerald-200 drop-shadow" />;
+    case "healer":
+      return <Heart className="w-3 h-3 text-amber-200 drop-shadow" />;
+    case "mage":
+      return <Flame className="w-3 h-3 text-sky-200 drop-shadow" />;
+    default:
+      return <Shield className="w-3 h-3 text-amber-200 drop-shadow" />;
   }
-  return out;
 }
 
 export const BoardGrid: React.FC<BoardGridProps> = ({
@@ -94,7 +74,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // 저장된 업로드 이미지가 없으면 frontend/public/maps/first_blood.* 자동 탐지
+  // 저장된 업로드 이미지가 없으면 frontend/public/maps/first_blood.* 자동 탐지 (선택적)
   useEffect(() => {
     if (overlay.imageUrl) return;
     let cancelled = false;
@@ -127,7 +107,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
     setUploadError(null);
     try {
       const dataUrl = await fileToCompressedDataUrl(file);
-      updateOverlay({ imageUrl: dataUrl });
+      updateOverlay({ imageUrl: dataUrl, showGrid: false });
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "이미지 불러오기 실패");
     } finally {
@@ -141,7 +121,11 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
     return m;
   }, [cells]);
 
-  const areaLabels = useMemo(() => computeAreaLabels(cells), [cells]);
+  const heroArchetypeById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const h of catalog.heroes) m.set(h.id, h.archetype);
+    return m;
+  }, [catalog.heroes]);
 
   const heroByPos = new Map<string, HeroState>();
   for (const h of Object.values(state.heroes)) {
@@ -160,7 +144,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   const pathIndex = new Map<string, number>();
   movePath.forEach(([x, y], idx) => pathIndex.set(`${x},${y}`, idx + 1));
 
-  const hasImage = Boolean(overlay.imageUrl);
+  const hasCustomImage = Boolean(overlay.imageUrl);
 
   const gridItems: React.ReactNode[] = [];
   for (let y = 0; y < height; y++) {
@@ -178,63 +162,19 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
       const stepNo = pathIndex.get(key);
       const reach = reachableCells?.get(key);
 
-      // 외곽 벽 계산 (인접 칸이 맵 밖이면 두꺼운 던전/숲 외곽선)
-      const wallTop = !cellMap.has(`${x},${y - 1}`);
-      const wallRight = !cellMap.has(`${x + 1},${y}`);
-      const wallBottom = !cellMap.has(`${x},${y + 1}`);
-      const wallLeft = !cellMap.has(`${x - 1},${y}`);
-
-      const wallColor = hasImage ? "border-amber-200/45" : "border-amber-200/35";
-      const innerGrid = hasImage
-        ? overlay.showGrid
-          ? "border-white/15"
-          : "border-transparent"
-        : "border-slate-950/35";
-
-      const borderClasses = [
-        wallTop ? `border-t-2 ${wallColor}` : `border-t ${innerGrid}`,
-        wallRight ? `border-r-2 ${wallColor}` : `border-r ${innerGrid}`,
-        wallBottom ? `border-b-2 ${wallColor}` : `border-b ${innerGrid}`,
-        wallLeft ? `border-l-2 ${wallColor}` : `border-l ${innerGrid}`,
-      ].join(" ");
-
-      const isOdd = (x + y) % 2 === 1;
-      let bgClass = "";
-      if (hasImage) {
-        bgClass = "bg-transparent hover:bg-white/10";
-        if (cell.exit && !reach) {
-          bgClass = "bg-amber-400/15 hover:bg-amber-400/25";
-        }
-      } else {
-        bgClass = isOdd
-          ? "bg-stone-800/90 hover:bg-stone-700/90"
-          : "bg-stone-800/75 hover:bg-stone-700/85";
-        if (cell.water) {
-          bgClass = isOdd
-            ? "bg-sky-900/85 hover:bg-sky-800/85"
-            : "bg-sky-950/90 hover:bg-sky-900/90";
-        } else if (cell.exit) {
-          bgClass = "bg-amber-950/80 hover:bg-amber-900/80";
-        } else if (cell.entrance) {
-          bgClass = "bg-emerald-950/75 hover:bg-emerald-900/75";
-        } else if (cell.fire_pit) {
-          bgClass = isOdd
-            ? "bg-rose-950/65 hover:bg-rose-900/65"
-            : "bg-stone-900/80 hover:bg-rose-950/75";
-        } else if (cell.wild_garden) {
-          bgClass = isOdd
-            ? "bg-emerald-950/55 hover:bg-emerald-900/60"
-            : "bg-lime-950/45 hover:bg-lime-900/55";
-        }
+      let cellClass = "bg-transparent hover:bg-amber-200/10";
+      if (hasCustomImage && overlay.showGrid) {
+        cellClass += " border border-amber-100/12";
       }
 
+      // 이동 가능 칸: 판타지 맵과 어우러지는 따뜻한 황금·에메랄드 룬 글로우
       if (reach && !hero && !monster) {
-        bgClass = cell.water
-          ? "bg-cyan-500/35 hover:bg-cyan-400/45 ring-1 ring-inset ring-cyan-200/80 cursor-pointer"
-          : "bg-cyan-400/25 hover:bg-cyan-400/40 ring-1 ring-inset ring-cyan-300/75 cursor-pointer";
+        cellClass = cell.water
+          ? "bg-sky-400/25 hover:bg-sky-300/35 ring-1 ring-inset ring-sky-200/80 cursor-pointer"
+          : "bg-amber-300/20 hover:bg-amber-300/35 ring-1 ring-inset ring-amber-300/75 cursor-pointer";
       }
       if (stepNo !== undefined) {
-        bgClass = "bg-cyan-500/60 ring-2 ring-inset ring-cyan-200";
+        cellClass = "bg-amber-400/45 ring-2 ring-inset ring-amber-200";
       }
 
       gridItems.push(
@@ -253,51 +193,35 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           }${hero ? ` · ${heroShortKo(catalog, hero)}` : ""}${
             monster ? ` · ${monsterNameKo(monster)}` : ""
           }`}
-          className={`relative w-full h-full transition-colors focus:outline-none ${borderClasses} ${bgClass}`}
+          className={`relative w-full h-full transition-colors focus:outline-none ${cellClass}`}
         >
-          {/* 물결 효과 (기본 판타지 보드일 때만) */}
-          {!hasImage && cell.water && (
-            <span
-              className="pointer-events-none absolute inset-0 opacity-30"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 30% 35%, rgba(125,211,252,0.55) 0, transparent 45%), radial-gradient(circle at 75% 70%, rgba(56,189,248,0.45) 0, transparent 45%)",
-              }}
-            />
-          )}
-
-          {/* 불구덩이 은은한 불빛 (기본 판타지 보드일 때만) */}
-          {!hasImage && cell.fire_pit && (
-            <span
-              className="pointer-events-none absolute inset-0 opacity-25"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 50% 50%, rgba(251,113,133,0.45) 0, transparent 65%)",
-              }}
-            />
-          )}
-
           {/* 좌표 (토글) */}
           {!compact && overlay.showCoords && (
-            <span className="pointer-events-none absolute top-0.5 left-0.5 text-[8px] font-mono text-white/55 drop-shadow select-none">
+            <span className="pointer-events-none absolute top-0.5 left-1 text-[8px] font-mono text-amber-100/65 drop-shadow select-none">
               {x},{y}
             </span>
           )}
 
-          {/* 도달 가능 이동 비용 배지 */}
+          {/* 도달 가능 이동 비용 룬 배지 */}
           {reach && !hero && !monster && stepNo === undefined && (
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <span className="w-5 h-5 rounded-full bg-slate-950/75 border border-cyan-300 text-[10px] font-extrabold text-cyan-200 shadow flex items-center justify-center">
+              <span
+                className={`w-5 h-5 rounded-full text-[10px] font-extrabold shadow-md flex items-center justify-center border ${
+                  cell.water
+                    ? "bg-slate-950/85 border-sky-300 text-sky-200"
+                    : "bg-stone-950/85 border-amber-300 text-amber-200"
+                }`}
+              >
                 {reach.cost}
               </span>
             </span>
           )}
 
-          {/* 수색 토큰 */}
+          {/* 수색 토큰 (엔틱 골드 메달) */}
           {hasToken && !hero && !monster && (
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <span className="w-5 h-5 rounded-full bg-amber-500/90 border border-amber-200 text-slate-950 shadow flex items-center justify-center">
-                <Search className="w-3 h-3" />
+              <span className="w-6 h-6 rounded-full bg-gradient-to-b from-amber-300 to-amber-700 border border-amber-100 text-stone-950 shadow-lg flex items-center justify-center">
+                <Search className="w-3 h-3 stroke-[2.5]" />
               </span>
             </span>
           )}
@@ -307,7 +231,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
 
           {/* 수동 경로 번호 */}
           {stepNo !== undefined && (
-            <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white drop-shadow">
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-amber-50 drop-shadow">
               {stepNo}
             </span>
           )}
@@ -318,22 +242,20 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
 
   return (
     <div className="space-y-2">
-      {/* 보드 상단 툴바 (맵 이미지 오버레이 / 좌표 토글) */}
+      {/* 보드 상단 툴바 */}
       {!compact && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowControls((v) => !v)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition ${
-                showControls || hasImage
-                  ? "bg-amber-950/70 border-amber-500/60 text-amber-200 hover:bg-amber-900/70"
-                  : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800"
+              onClick={() => updateOverlay({ showGrid: !overlay.showGrid })}
+              className={`px-2.5 py-1 rounded-lg text-xs border flex items-center gap-1 transition ${
+                overlay.showGrid
+                  ? "bg-stone-800 border-amber-700/60 text-amber-100"
+                  : "bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200"
               }`}
             >
-              <ImageIcon className="w-3.5 h-3.5" />
-              맵 이미지 {hasImage ? "적용됨" : "덧대기"}
-              <SlidersHorizontal className="w-3 h-3 opacity-75" />
+              <Grid3X3 className="w-3.5 h-3.5" /> 격자 {overlay.showGrid ? "ON" : "OFF"}
             </button>
 
             <button
@@ -341,23 +263,37 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               onClick={() => updateOverlay({ showCoords: !overlay.showCoords })}
               className={`px-2.5 py-1 rounded-lg text-xs border flex items-center gap-1 transition ${
                 overlay.showCoords
-                  ? "bg-slate-800 border-slate-500 text-slate-100"
-                  : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
+                  ? "bg-stone-800 border-amber-700/60 text-amber-100"
+                  : "bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200"
               }`}
             >
-              <Grid3X3 className="w-3.5 h-3.5" /> 좌표 {overlay.showCoords ? "ON" : "OFF"}
+              좌표 {overlay.showCoords ? "ON" : "OFF"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowControls((v) => !v)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition ${
+                showControls || hasCustomImage
+                  ? "bg-amber-950/70 border-amber-600/60 text-amber-200 hover:bg-amber-900/70"
+                  : "bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200"
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              {hasCustomImage ? "커스텀 맵 적용됨" : "커스텀 배경"}
+              <SlidersHorizontal className="w-3 h-3 opacity-75" />
             </button>
           </div>
 
-          <span className="text-[11px] text-slate-500">
-            {hasImage ? "실제 맵 이미지 오버레이 모드" : "판타지 보드 기본 모드"}
+          <span className="text-[11px] text-amber-200/50">
+            {hasCustomImage ? "커스텀 이미지 오버레이" : "오리지널 판타지 배틀맵 (First Blood)"}
           </span>
         </div>
       )}
 
-      {/* 맵 이미지 업로드 & 정렬(캘리브레이션) 패널 */}
+      {/* 커스텀 배경 업로드 & 정렬 패널 (선택 기능) */}
       {!compact && showControls && (
-        <div className="rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 space-y-3 text-xs">
+        <div className="rounded-xl bg-stone-900/95 border border-amber-900/50 p-3 space-y-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
@@ -369,12 +305,12 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-semibold flex items-center gap-1.5"
             >
-              <Upload className="w-3.5 h-3.5" /> 이미지 파일 선택 (PNG/JPG/WEBP)
+              <Upload className="w-3.5 h-3.5" /> 배경 이미지 선택
             </button>
 
-            {hasImage && (
+            {hasCustomImage && (
               <>
                 <button
                   type="button"
@@ -384,19 +320,19 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       offsetY: 0,
                       scaleX: 100,
                       scaleY: 100,
-                      opacity: 0.92,
+                      opacity: 0.96,
                     })
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> 정렬 초기화
                 </button>
                 <button
                   type="button"
-                  onClick={() => updateOverlay({ imageUrl: null })}
+                  onClick={() => updateOverlay({ imageUrl: null, showGrid: true })}
                   className="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 flex items-center gap-1"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> 기본 맵으로
+                  <Trash2 className="w-3.5 h-3.5" /> 오리지널 판타지 맵으로
                 </button>
               </>
             )}
@@ -404,10 +340,10 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
 
           {uploadError && <div className="text-rose-400">{uploadError}</div>}
 
-          {hasImage ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 pt-1 border-t border-slate-800">
+          {hasCustomImage ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 pt-1 border-t border-stone-800">
               <label className="space-y-1">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-stone-300">
                   <span>가로 위치 (X)</span>
                   <span className="font-mono text-amber-300">{overlay.offsetX.toFixed(1)}%</span>
                 </div>
@@ -423,7 +359,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               </label>
 
               <label className="space-y-1">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-stone-300">
                   <span>세로 위치 (Y)</span>
                   <span className="font-mono text-amber-300">{overlay.offsetY.toFixed(1)}%</span>
                 </div>
@@ -439,7 +375,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               </label>
 
               <label className="space-y-1">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-stone-300">
                   <span>가로 확대 (W)</span>
                   <span className="font-mono text-amber-300">{overlay.scaleX.toFixed(1)}%</span>
                 </div>
@@ -455,7 +391,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               </label>
 
               <label className="space-y-1">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-stone-300">
                   <span>세로 확대 (H)</span>
                   <span className="font-mono text-amber-300">{overlay.scaleY.toFixed(1)}%</span>
                 </div>
@@ -471,15 +407,15 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               </label>
 
               <label className="space-y-1">
-                <div className="flex justify-between text-slate-300">
-                  <span>이미지 밝기</span>
+                <div className="flex justify-between text-stone-300">
+                  <span>밝기</span>
                   <span className="font-mono text-amber-300">
                     {Math.round(overlay.opacity * 100)}%
                   </span>
                 </div>
                 <input
                   type="range"
-                  min={0.2}
+                  min={0.3}
                   max={1}
                   step={0.05}
                   value={overlay.opacity}
@@ -487,221 +423,209 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   className="w-full accent-amber-400"
                 />
               </label>
-
-              <label className="flex items-center gap-2 text-slate-300 self-end pb-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={overlay.showGrid}
-                  onChange={(e) => updateOverlay({ showGrid: e.target.checked })}
-                  className="accent-amber-400"
-                />
-                <span>이미지 위 격자선 표시</span>
-              </label>
             </div>
           ) : (
-            <p className="text-[11px] text-slate-400">
-              실물 보드판 사진이나 맵 이미지를 선택하면 격자 아래에 깔리고, 위치·크기를 슬라이더로 맞출 수
-              있습니다. 또는 <code className="text-amber-300">frontend/public/maps/first_blood.png</code>
-              에 파일을 두면 자동 로드됩니다(Git 커밋 제외).
+            <p className="text-[11px] text-stone-400">
+              기본으로 저작권 안전한 오리지널 판타지 배틀맵이 적용되어 있습니다. 원할 때만 개인
+              이미지를 로컬로 덧댈 수 있습니다.
             </p>
           )}
         </div>
       )}
 
-      {/* 보드 본체 (배경 레이어 + 격자 레이어 + 구역 라벨 + 통합 원형/2x2 토큰 레이어) */}
+      {/* 보드 본체 (다크 우드 테이블 + 오리지널 판타지 배틀맵 + 인터랙션 격자 + 메달리온 토큰) */}
       <div
-        className="relative w-full overflow-hidden rounded-2xl border border-stone-700/80 shadow-2xl select-none"
+        className="relative w-full overflow-hidden rounded-2xl border border-amber-900/45 shadow-2xl select-none p-2 sm:p-3"
         style={{
-          aspectRatio: `${width} / ${height}`,
           background:
-            "radial-gradient(circle at 50% 40%, #1c1917 0%, #0c0a09 100%)",
+            "radial-gradient(circle at 50% 42%, #231c16 0%, #130f0c 72%, #0a0806 100%)",
         }}
       >
-        {/* 1) 실제 맵 배경 이미지 레이어 */}
-        {overlay.imageUrl && (
-          <img
-            src={overlay.imageUrl}
-            alt="First Blood 맵 배경"
-            draggable={false}
-            className="pointer-events-none absolute inset-0 w-full h-full object-fill"
-            style={{
-              opacity: overlay.opacity,
-              transform: `translate(${overlay.offsetX}%, ${overlay.offsetY}%) scale(${
-                overlay.scaleX / 100
-              }, ${overlay.scaleY / 100})`,
-              transformOrigin: "center center",
-            }}
-          />
-        )}
-
-        {/* 2) 인터랙티브 격자 레이어 */}
         <div
-          className="relative z-10 grid w-full h-full"
-          style={{
-            gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
-          }}
+          className="relative w-full"
+          style={{ aspectRatio: `${width} / ${height}` }}
         >
-          {gridItems}
-        </div>
+          {/* 1) 배경 맵 아트: 커스텀 이미지 또는 오리지널 판타지 배틀맵 */}
+          {overlay.imageUrl ? (
+            <img
+              src={overlay.imageUrl}
+              alt="커스텀 맵 배경"
+              draggable={false}
+              onError={() => updateOverlay({ imageUrl: null, showGrid: true })}
+              className="pointer-events-none absolute inset-0 w-full h-full object-fill drop-shadow-[0_12px_20px_rgba(0,0,0,0.85)]"
+              style={{
+                opacity: overlay.opacity,
+                filter: "contrast(1.12) saturate(1.14)",
+                transform: `translate(${overlay.offsetX}%, ${overlay.offsetY}%) scale(${
+                  overlay.scaleX / 100
+                }, ${overlay.scaleY / 100})`,
+                transformOrigin: "center center",
+              }}
+            />
+          ) : (
+            <FantasyBattlemap
+              width={width}
+              height={height}
+              cells={cells}
+              showGrid={overlay.showGrid}
+            />
+          )}
 
-        {/* 3) 구역 워터마크 라벨 (기본 판타지 보드 모드에서만 은은하게 표시) */}
-        {!hasImage && !compact && (
-          <div className="pointer-events-none absolute inset-0 z-10">
-            {areaLabels.map((a) => (
-              <div
-                key={a.key}
-                style={{
-                  left: `${(a.cx / width) * 100}%`,
-                  top: `${(a.cy / height) * 100}%`,
-                }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 font-extrabold tracking-widest text-xs sm:text-sm uppercase drop-shadow ${a.colorClass}`}
-              >
-                {a.label}
-              </div>
-            ))}
+          {/* 2) 인터랙티브 격자 레이어 */}
+          <div
+            className="relative z-10 grid w-full h-full"
+            style={{
+              gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
+            }}
+          >
+            {gridItems}
           </div>
-        )}
 
-        {/* 4) 통합 토큰 레이어 (원형 영웅/몬스터 말 + 2×2 대형 보스 통합 렌더링) */}
-        <div className="pointer-events-none absolute inset-0 z-20">
-          {/* 몬스터 토큰 */}
-          {Object.values(state.monsters).map((m) => {
-            const occupied = m.cells?.length ? m.cells : [m.position];
-            const minX = Math.min(...occupied.map((p) => p[0]));
-            const maxX = Math.max(...occupied.map((p) => p[0]));
-            const minY = Math.min(...occupied.map((p) => p[1]));
-            const maxY = Math.max(...occupied.map((p) => p[1]));
-            const spanX = maxX - minX + 1;
-            const spanY = maxY - minY + 1;
-            const isLarge = spanX > 1 || spanY > 1;
-            const isTarget = m.id === selectedTargetId;
-            const hpPct = Math.max(0, ((m.max_health - m.damage) / m.max_health) * 100);
+          {/* 3) 통합 다크-판타지 메달리온 토큰 레이어 */}
+          <div className="pointer-events-none absolute inset-0 z-20">
+            {/* 몬스터 토큰 */}
+            {Object.values(state.monsters).map((m) => {
+              const occupied = m.cells?.length ? m.cells : [m.position];
+              const minX = Math.min(...occupied.map((p) => p[0]));
+              const maxX = Math.max(...occupied.map((p) => p[0]));
+              const minY = Math.min(...occupied.map((p) => p[1]));
+              const maxY = Math.max(...occupied.map((p) => p[1]));
+              const spanX = maxX - minX + 1;
+              const spanY = maxY - minY + 1;
+              const isLarge = spanX > 1 || spanY > 1;
+              const isTarget = m.id === selectedTargetId;
+              const hpPct = Math.max(0, ((m.max_health - m.damage) / m.max_health) * 100);
 
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => onMonsterClick && onMonsterClick(m)}
-                title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health})`}
-                style={{
-                  left: `${(minX / width) * 100}%`,
-                  top: `${(minY / height) * 100}%`,
-                  width: `${(spanX / width) * 100}%`,
-                  height: `${(spanY / height) * 100}%`,
-                }}
-                className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none"
-              >
-                <div
-                  className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center shadow-lg transition-transform group-hover:scale-105 px-1 ${
-                    m.is_mauler
-                      ? "bg-gradient-to-b from-purple-600 to-purple-950 text-white border-2 border-amber-300"
-                      : m.rank === "master"
-                        ? "bg-gradient-to-b from-red-600 to-red-950 text-white border-2 border-red-300"
-                        : "bg-gradient-to-b from-amber-600 to-amber-900 text-white border-2 border-amber-200/80"
-                  } ${isTarget ? "ring-4 ring-rose-400/90 scale-105" : ""}`}
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => onMonsterClick && onMonsterClick(m)}
+                  title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health})`}
+                  style={{
+                    left: `${(minX / width) * 100}%`,
+                    top: `${(minY / height) * 100}%`,
+                    width: `${(spanX / width) * 100}%`,
+                    height: `${(spanY / height) * 100}%`,
+                  }}
+                  className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none"
                 >
-                  {m.is_mauler && (
-                    <Crown
-                      className={`${isLarge ? "w-4 h-4" : "w-3 h-3"} text-amber-300 drop-shadow`}
-                    />
-                  )}
-                  <span
-                    className={`${
-                      isLarge ? "text-[11px] sm:text-xs" : "text-[8px] sm:text-[9px]"
-                    } font-extrabold leading-tight truncate max-w-full drop-shadow`}
+                  <div
+                    className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center transition-transform group-hover:scale-105 px-1 ${
+                      m.is_mauler
+                        ? "bg-gradient-to-b from-stone-800 via-purple-950 to-stone-950 text-amber-100 border-2 border-amber-300 shadow-[0_6px_18px_rgba(0,0,0,0.85),0_0_16px_rgba(245,158,11,0.3)]"
+                        : m.rank === "master"
+                          ? "bg-gradient-to-b from-red-900 via-red-950 to-stone-950 text-amber-100 border-2 border-amber-400/90 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+                          : "bg-gradient-to-b from-amber-900 via-stone-900 to-stone-950 text-amber-100 border-2 border-amber-500/75 shadow-[0_4px_10px_rgba(0,0,0,0.8)]"
+                    } ${isTarget ? "ring-4 ring-rose-400/90 scale-105" : ""}`}
                   >
-                    {monsterShortKo(m)}
-                  </span>
-                  {isLarge && !compact && (
-                    <span className="text-[9px] text-amber-200/90 font-mono">
-                      HP {m.max_health - m.damage}/{m.max_health}
-                    </span>
-                  )}
-                  {!compact && (
-                    <div
+                    {m.is_mauler ? (
+                      <Crown
+                        className={`${isLarge ? "w-5 h-5 mb-0.5" : "w-3 h-3"} text-amber-300 drop-shadow`}
+                      />
+                    ) : (
+                      <Skull
+                        className={`${isLarge ? "w-4 h-4" : "w-2.5 h-2.5"} text-amber-300/85`}
+                      />
+                    )}
+                    <span
                       className={`${
-                        isLarge ? "w-4/5 h-1.5 mt-1" : "w-3/4 h-1 mt-0.5"
-                      } bg-black/55 rounded-full overflow-hidden`}
+                        isLarge ? "text-xs sm:text-sm" : "text-[8px] sm:text-[9px]"
+                      } font-extrabold leading-tight truncate max-w-full drop-shadow`}
                     >
-                      <div className="h-full bg-amber-300" style={{ width: `${hpPct}%` }} />
-                    </div>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+                      {monsterShortKo(m)}
+                    </span>
+                    {isLarge && !compact && (
+                      <span className="text-[10px] text-amber-200/85 font-mono mt-0.5">
+                        HP {m.max_health - m.damage}/{m.max_health}
+                      </span>
+                    )}
+                    {!compact && (
+                      <div
+                        className={`${
+                          isLarge ? "w-3/4 h-1.5 mt-1" : "w-3/4 h-1 mt-0.5"
+                        } bg-black/70 rounded-full overflow-hidden border border-white/10`}
+                      >
+                        <div
+                          className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
+                          style={{ width: `${hpPct}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
 
-          {/* 영웅 토큰 */}
-          {Object.values(state.heroes).map((h) => {
-            if (!h.position) return null;
-            const [hx, hy] = h.position;
-            const isActive = state.active === h.id;
-            const hpPct = Math.max(0, ((h.max_health - h.damage) / h.max_health) * 100);
+            {/* 영웅 토큰 */}
+            {Object.values(state.heroes).map((h) => {
+              if (!h.position) return null;
+              const [hx, hy] = h.position;
+              const isActive = state.active === h.id;
+              const hpPct = Math.max(0, ((h.max_health - h.damage) / h.max_health) * 100);
+              const archetype = heroArchetypeById.get(h.id);
 
-            return (
-              <div
-                key={h.id}
-                title={`${heroShortKo(catalog, h)} (HP ${h.max_health - h.damage}/${h.max_health})`}
-                style={{
-                  left: `${(hx / width) * 100}%`,
-                  top: `${(hy / height) * 100}%`,
-                  width: `${(1 / width) * 100}%`,
-                  height: `${(1 / height) * 100}%`,
-                }}
-                className="pointer-events-none absolute p-0.5 flex items-center justify-center"
-              >
+              return (
                 <div
-                  className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center shadow-lg px-0.5 ${
-                    h.knocked_out
-                      ? "bg-slate-800/95 text-slate-300 border-2 border-slate-500"
-                      : isActive
-                        ? "bg-gradient-to-b from-emerald-500 to-emerald-800 text-white border-2 border-emerald-200 ring-2 ring-emerald-400/70"
-                        : "bg-gradient-to-b from-indigo-500 to-indigo-900 text-white border-2 border-indigo-200/80"
-                  }`}
+                  key={h.id}
+                  title={`${heroShortKo(catalog, h)} (HP ${h.max_health - h.damage}/${h.max_health})`}
+                  style={{
+                    left: `${(hx / width) * 100}%`,
+                    top: `${(hy / height) * 100}%`,
+                    width: `${(1 / width) * 100}%`,
+                    height: `${(1 / height) * 100}%`,
+                  }}
+                  className="pointer-events-none absolute p-0.5 flex items-center justify-center"
                 >
-                  {h.knocked_out ? (
-                    <Skull className="w-3 h-3" />
-                  ) : (
-                    <Shield className="w-2.5 h-2.5 opacity-90" />
-                  )}
-                  <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
-                    {heroShortKo(catalog, h)}
-                  </span>
-                  {!compact && (
-                    <div className="w-3/4 h-1 bg-black/55 rounded-full overflow-hidden mt-0.5">
-                      <div className="h-full bg-rose-400" style={{ width: `${hpPct}%` }} />
-                    </div>
-                  )}
+                  <div
+                    className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center px-0.5 ${
+                      h.knocked_out
+                        ? "bg-gradient-to-b from-stone-800 to-stone-950 text-stone-400 border-2 border-stone-500 shadow-md"
+                        : isActive
+                          ? "bg-gradient-to-b from-emerald-700 via-emerald-950 to-stone-950 text-amber-50 border-2 border-amber-300 ring-2 ring-emerald-400/80 shadow-[0_0_14px_rgba(52,211,153,0.45)]"
+                          : "bg-gradient-to-b from-slate-700 via-indigo-950 to-stone-950 text-amber-50 border-2 border-amber-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+                    }`}
+                  >
+                    <HeroEmblem archetype={archetype} knockedOut={h.knocked_out} />
+                    <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
+                      {heroShortKo(catalog, h)}
+                    </span>
+                    {!compact && (
+                      <div className="w-3/4 h-1 bg-black/70 rounded-full overflow-hidden mt-0.5 border border-white/10">
+                        <div
+                          className="h-full bg-gradient-to-r from-emerald-400 to-lime-300"
+                          style={{ width: `${hpPct}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* 범례 */}
-      <div className="flex flex-wrap gap-3 text-[11px] text-slate-400 px-1">
+      <div className="flex flex-wrap gap-3 text-[11px] text-stone-400 px-1">
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-cyan-500/50 border border-cyan-300 inline-block" /> 이동 가능(비용)
+          <span className="w-3 h-3 rounded-full bg-amber-400/35 border border-amber-300 inline-block" /> 이동 가능(비용)
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-emerald-500 border border-emerald-200 inline-block" /> 활성 영웅
+          <span className="w-3 h-3 rounded-full bg-emerald-800 border border-amber-300 inline-block" /> 활성 영웅
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-purple-700 border border-amber-300 inline-block" /> 에틴 마울러(2×2)
+          <span className="w-3 h-3 rounded-full bg-purple-950 border border-amber-300 inline-block" /> 에틴 마울러(2×2)
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-red-700 border border-red-300 inline-block" /> 두목
+          <span className="w-3 h-3 rounded-full bg-red-950 border border-amber-400 inline-block" /> 두목
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-amber-700 border border-amber-200 inline-block" /> 부하
+          <span className="w-3 h-3 rounded-full bg-amber-900 border border-amber-500 inline-block" /> 부하
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-sky-900 border border-sky-500 inline-block" /> 물(이동 2)
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-amber-950 border border-amber-400 inline-block" /> 출구
+          <span className="w-3 h-3 rounded bg-sky-800 border border-sky-400 inline-block" /> 물(이동 2)
         </span>
       </div>
     </div>

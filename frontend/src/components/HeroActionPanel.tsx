@@ -313,7 +313,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           {/* 이동 패널 (1클릭 자동 경로) */}
           <div className="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-cyan-300 flex items-center gap-1">
+              <span className="font-bold text-amber-300 flex items-center gap-1">
                 <Footprints className="w-3.5 h-3.5" /> 이동 (갈 수 있는 칸 {reachableCount}곳)
               </span>
               <button
@@ -321,7 +321,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                 onClick={onToggleOneClickMove}
                 className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                   oneClickMove
-                    ? "bg-cyan-900/80 border-cyan-400 text-cyan-200"
+                    ? "bg-amber-900/70 border-amber-400 text-amber-200"
                     : "bg-slate-900 border-slate-700 text-slate-400"
                 }`}
               >
@@ -330,7 +330,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             </div>
             <div className="text-[11px] text-slate-300">
               {oneClickMove
-                ? "보드의 청록색 칸을 1번 클릭하면 최단 경로로 바로 이동합니다."
+                ? "보드의 황금색 칸을 1번 클릭하면 최단 경로로 바로 이동합니다."
                 : movePath.length > 0
                   ? movePath.map(([x, y]) => `(${x},${y})`).join(" → ")
                   : "보드에서 이동할 칸을 순서대로 클릭하세요."}
