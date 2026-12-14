@@ -123,10 +123,40 @@
           ],
           "abilities": [
             {
-              "text_ko": "[서지]: +1[체력]"
+              "text_ko": "[서지]: +1[체력]",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: +1[체력]"
+              "text_ko": "[서지]: +1[체력]",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "양손 표시(손 아이콘)는 사용자 확인 2026-12-14"
@@ -140,7 +170,23 @@
           "name_en_note": "'Rage'는 한글 룰북 PDF(ko_rules.pdftotext_layout.txt L1110)에만 영문으로 나오고, u1.txt·en_quest.ocr.txt에서는 찾지 못해 null",
           "fatigue_cost": 1,
           "text_ko": "[행동]: 근거리 무기를 사용해 한 번 공격한다. 이 공격은 +1[체력]를 얻는다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14",
+          "effects": {
+            "trigger": "action",
+            "cost": {
+              "fatigue": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "attack",
+                "params": {
+                  "weapon_attack_type": "melee",
+                  "bonus_damage": 1
+                }
+              }
+            ]
+          }
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -170,7 +216,23 @@
           ],
           "abilities": [
             {
-              "text_ko": "[서지]: 당신은 대상의 방어 주사위 1 개를 강제로 다시 굴리게 할 수 있다."
+              "text_ko": "[서지]: 당신은 대상의 방어 주사위 1 개를 강제로 다시 굴리게 할 수 있다.",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "custom",
+                    "params": {
+                      "todo": "방어 주사위 1개 강제 재굴림(재굴림 결과는 방어 입력에 반영)",
+                      "text_ko": "[서지]: 당신은 대상의 방어 주사위 1 개를 강제로 다시 굴리게 할 수 있다."
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14"
@@ -187,7 +249,23 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
           "fatigue_cost": 1,
           "text_ko": "[행동]: 당신의 3 칸 이내에 있고, 몬스터가 인접해 있는 다른 영웅을 선택한다. 당신의 영웅 말을 그 몬스터에 인접한 빈 칸에 놓는다. 그리고 그 몬스터를 대상으로 근거리 무기를 써서 한 번 공격한다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14",
+          "effects": {
+            "trigger": "action",
+            "cost": {
+              "fatigue": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "3칸 이내 영웅 옆으로 순간이동 후 근접 공격(이동+공격 복합)",
+                  "text_ko": "[행동]: 당신의 3 칸 이내에 있고, 몬스터가 인접해 있는 다른 영웅을 선택한다."
+                }
+              }
+            ]
+          }
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -218,10 +296,40 @@
           ],
           "abilities": [
             {
-              "text_ko": "인접한 몬스터를 공격할 때, +1[체력]를 얻는다."
+              "text_ko": "인접한 몬스터를 공격할 때, +1[체력]를 얻는다.",
+              "effects": {
+                "trigger": "on_attack",
+                "cost": null,
+                "condition": {
+                  "target_adjacent": true
+                },
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: +1 사거리"
+              "text_ko": "[서지]: +1 사거리",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "range",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14). 장비 타입 '검'은 철제 장검과 같은 카드 표기라 type 키를 sword로 통일 (이전 blade)"
@@ -240,7 +348,9 @@
           "hands_ko": null,
           "attack": [],
           "text_ko": "이 카드를 눕히고 자질시험 한 번을 다시 굴릴 수 있다. 당신은 반드시 새로운 결과에 따라야 한다.",
-          "note": "슬롯 장신구(반지 모양 아이콘). 주사위 없음은 빈 배열. 손 수 해당 없음(hands null)"
+          "note": "슬롯 장신구(반지 모양 아이콘). 주사위 없음은 빈 배열. 손 수 해당 없음(hands null)",
+          "effects": null,
+          "effects_note": "자질시험 재굴림 — 트리거(시험 후)가 아직 레지스트리에 없어 null (TODO)"
         }
       ],
       "starting_skills": [
@@ -251,7 +361,23 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
           "fatigue_cost": 1,
           "text_ko": "[행동]: 당신의 3 칸 이내에 있는 수색토큰을 수색한다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
+          "effects": {
+            "trigger": "action",
+            "cost": {
+              "fatigue": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "3칸 이내 수색 토큰 수색",
+                  "text_ko": "[행동]: 당신의 3 칸 이내에 있는 수색토큰을 수색한다."
+                }
+              }
+            ]
+          }
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -281,10 +407,40 @@
           ],
           "abilities": [
             {
-              "text_ko": "[서지]: +2 사거리"
+              "text_ko": "[서지]: +2 사거리",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "range",
+                    "params": {
+                      "amount": 2
+                    }
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: +1[체력]"
+              "text_ko": "[서지]: +1[체력]",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "양손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
@@ -298,7 +454,9 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
           "fatigue_cost": 1,
           "text_ko": "몬스터가 당신에 인접한 칸으로 이동해올 때마다, 당신은 이 카드를 사용하여 1 칸 움직일 수 있다; 그리고 그 몬스터는 하던 활동을 계속한다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
+          "effects": null,
+          "effects_note": "몬스터가 인접 칸으로 이동해 올 때 반응 이동 — 반응(reaction) 트리거가 레지스트리에 없어 null (TODO)"
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -329,7 +487,23 @@
           "abilities": [
             {
               "text_ko": "[서지]: 기절",
-              "text_ko_card": "[서지]: 스턴"
+              "text_ko_card": "[서지]: 스턴",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "apply_condition",
+                    "params": {
+                      "condition": "stunned",
+                      "target": "defender"
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
@@ -347,7 +521,9 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
           "fatigue_cost": 1,
           "text_ko": "당신의 턴 중에 이 카드를 눕히고 당신 자신이나 인접한 한 영웅을 선택한다. 붉은색 파워 주사위 1 개를 굴린다. 선택된 영웅은 굴려서 나온 [체력]만큼 [체력]를 회복한다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
+          "effects": null,
+          "effects_note": "턴 중 카드를 눕혀 빨간 파워 주사위 결과만큼 회복 — 주사위 결과 입력형 회복 효과가 아직 없어 null (TODO)"
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -377,10 +553,36 @@
           ],
           "abilities": [
             {
-              "text_ko": "뻗기"
+              "text_ko": "뻗기",
+              "effects": {
+                "trigger": "passive",
+                "cost": null,
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "reach",
+                    "params": {}
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: +1[체력]"
+              "text_ko": "[서지]: +1[체력]",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14). 손 수(양손) 확인 여부는 요청에 없어 기록하지 않음"
@@ -394,7 +596,9 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
           "fatigue_cost": 1,
           "text_ko": "당신이나 당신의 3 칸 이내에 있는 영웅이 공격 받을 때, 주사위를 굴리기 전에 이 카드를 눕히고 그 영웅의 방어 굴림에 추가 회색 주사위 1 개를 더한다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
+          "effects": null,
+          "effects_note": "공격받을 때 방어 굴림 전에 회색 방어 주사위 추가 — 방어 주사위 추가 효과가 아직 없어 null (TODO)"
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -426,10 +630,39 @@
           ],
           "abilities": [
             {
-              "text_ko": "이 무기로 몬스터에게 승리할 때마다, 1[체력]를 회복한다."
+              "text_ko": "이 무기로 몬스터에게 승리할 때마다, 1[체력]를 회복한다.",
+              "effects": {
+                "trigger": "on_defeat_monster",
+                "cost": null,
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "heal",
+                    "params": {
+                      "amount": 1,
+                      "target": "self"
+                    }
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: +1 사거리"
+              "text_ko": "[서지]: +1 사거리",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "range",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "요청 표기 magic/staff: type staff, traits [magic]. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)",
@@ -445,7 +678,23 @@
           "text_ko": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
           "text_ko_card": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
           "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
-          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명)"
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명)",
+          "effects": {
+            "trigger": "action",
+            "cost": {
+              "fatigue": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "사역마 토큰 배치(되살아난 자) — 사역마 엔진 미구현",
+                  "text_ko": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다."
+                }
+              }
+            ]
+          }
         }
       ],
       "familiars": [
@@ -464,7 +713,28 @@
           ],
           "text_ko": "이 사역마는 하나의 말로 처리한다. 하지만 어떠한 [체력]도 회복되지 않는다. 사역마의 활동 중에 공격 행동은 1 번만 가능하다. 이 사역마가 하는 매 공격마다 다음을 얻는다: [서지]: +1[체력]",
           "text_ko_card": "이 사역마는 하나의 말로 처리한다. 하지만 어떠한 [체력]도 회복되지 않는다. 사역마의 활동 중에 공격 행동은 1 번만 가능하다. 이 사역마가 하는 매 공격마다 다음을 얻는다: [서지]: +1[체력]",
-          "note": "속도 3, 체력 4, 방어 없음(defense 빈 배열)은 사용자 확인 2026-12-14"
+          "note": "속도 3, 체력 4, 방어 없음(defense 빈 배열)은 사용자 확인 2026-12-14",
+          "abilities": [
+            {
+              "text_ko": "[서지]: +1[체력]",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "damage",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              },
+              "note": "text_ko_card 마지막 문장 '이 사역마가 하는 매 공격마다 다음을 얻는다: [서지]: +1[체력]' 의 서지 부분. 사역마 공격 처리는 엔진 TODO"
+            }
+          ]
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -496,10 +766,40 @@
           ],
           "abilities": [
             {
-              "text_ko": "[서지]: +1 사거리"
+              "text_ko": "[서지]: +1 사거리",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "range",
+                    "params": {
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             },
             {
-              "text_ko": "[서지]: 관통 2"
+              "text_ko": "[서지]: 관통 2",
+              "effects": {
+                "trigger": "on_surge",
+                "cost": {
+                  "surge": 1
+                },
+                "condition": null,
+                "apply": [
+                  {
+                    "type": "pierce",
+                    "params": {
+                      "amount": 2
+                    }
+                  }
+                ]
+              }
             }
           ],
           "note": "요청 표기 magic/rune: type rune, traits [magic]. type_ko '룬'은 키 대응 표기. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)",
@@ -515,7 +815,32 @@
           "text_ko": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
           "text_ko_card": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
           "note": "피로 비용 없음(카드에 숫자 없음), 사용자 확인 2026-12-14. fatigue_cost 0 = 피로 비용 없음",
-          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명) (카드 표기 RUNIC KNOWLEDGE)"
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명) (카드 표기 RUNIC KNOWLEDGE)",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1,
+              "fatigue": 1
+            },
+            "condition": {
+              "any": [
+                {
+                  "weapon_type": "rune"
+                },
+                {
+                  "weapon_trait": "magic"
+                }
+              ]
+            },
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 2
+                }
+              }
+            ]
+          }
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
@@ -534,7 +859,22 @@
       "hands_ko": "한손",
       "attack": [],
       "text_ko": "방어 주사위를 굴리고 난 뒤에 이 카드를 눕히고 결과에 1[방어]를 더한다.",
-      "note": "한손 표시(손 아이콘)와 [방어] 토큰은 사용자 확인 2026-12-14. 주사위 없음은 빈 배열"
+      "note": "한손 표시(손 아이콘)와 [방어] 토큰은 사용자 확인 2026-12-14. 주사위 없음은 빈 배열",
+      "effects": {
+        "trigger": "on_defend",
+        "cost": {
+          "exhaust": true
+        },
+        "condition": null,
+        "apply": [
+          {
+            "type": "defense_bonus",
+            "params": {
+              "amount": 1
+            }
+          }
+        ]
+      }
     }
   ],
   "pending_classes": {

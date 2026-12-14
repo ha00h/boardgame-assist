@@ -166,12 +166,38 @@
         "abilities": [
           {
             "name_en": "Reach",
-            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다."
+            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다.",
+            "effects": {
+              "trigger": "passive",
+              "cost": null,
+              "condition": null,
+              "apply": [
+                {
+                  "type": "reach",
+                  "params": {}
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +2[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 2
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -189,19 +215,59 @@
         "abilities": [
           {
             "name_en": "Reach",
-            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다."
+            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다.",
+            "effects": {
+              "trigger": "passive",
+              "cost": null,
+              "condition": null,
+              "apply": [
+                {
+                  "type": "reach",
+                  "params": {}
+                }
+              ]
+            }
           },
           {
             "name_en": "[행동] Throw",
             "text_ko": "[행동] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [힘]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다.",
             "test_attribute": "might",
             "test_attribute_note": "시험 능력치는 힘(might), 사용자 확인 2026-12-14",
-            "text_ko_card": "[행동] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [완력]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다."
+            "text_ko_card": "[행동] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [완력]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다.",
+            "effects": {
+              "trigger": "action",
+              "cost": null,
+              "condition": null,
+              "apply": [
+                {
+                  "type": "custom",
+                  "params": {
+                    "todo": "인접 영웅 [힘] 시험 실패 시 3칸 안 빈 칸으로 이동 + 1[체력]",
+                    "text_ko": "[행동] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [힘]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다."
+                  }
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +3[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 3
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -243,23 +309,57 @@
         "abilities": [
           {
             "name_en": "Scamper",
-            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다."
+            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다.",
+            "effects": null,
+            "effects_note": "구조화 보류 (TODO)"
           },
           {
             "name_en": "Cowardly",
             "text_ko": "비겁함: 이 몬스터는 3 칸 이내에 부관이나 두목 몬스터가 없는 한 [서지]를 써서 능력을 쓸 수 없다.",
             "note": "카드 원문 '파동'=[서지]로 판단해 text_ko에서는 [서지]로 바꿈. 조사 '[서지]를', '마스터 몬스터'→'두목 몬스터'는 프로젝트 용어집에 맞춤",
-            "text_ko_card": "비겁함: 이 몬스터는 3 칸 이내에 부사관이나 마스터 몬스터가 없는 한 파동을 써서 능력을 쓸 수 없다."
+            "text_ko_card": "비겁함: 이 몬스터는 3 칸 이내에 부사관이나 마스터 몬스터가 없는 한 파동을 써서 능력을 쓸 수 없다.",
+            "effects": null,
+            "effects_note": "구조화 보류 (TODO)"
           },
           {
             "name_en": "[서지] +1 Range",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "range",
+                  "params": {
+                    "amount": 1
+                  }
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +1[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -276,17 +376,49 @@
         "abilities": [
           {
             "name_en": "Scamper",
-            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다."
+            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다.",
+            "effects": null,
+            "effects_note": "구조화 보류 (TODO)"
           },
           {
             "name_en": "[서지] +2 Range",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "range",
+                  "params": {
+                    "amount": 2
+                  }
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +2[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 2
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -328,12 +460,43 @@
         "abilities": [
           {
             "name_en": "[서지] Poison",
-            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다."
+            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다.",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "apply_condition",
+                  "params": {
+                    "condition": "poisoned",
+                    "target": "defender"
+                  }
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +1[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -350,16 +513,49 @@
         "abilities": [
           {
             "name_en": "Web",
-            "text_ko": "거미줄: 이 몬스터에 인접한 각 영웅들은 현재 있는 칸에서 이동할 때 반드시 1[피로]를 받는다; 이것은 다른 모든 [피로]를 받는 이동에 추가로 받는 것이다."
+            "text_ko": "거미줄: 이 몬스터에 인접한 각 영웅들은 현재 있는 칸에서 이동할 때 반드시 1[피로]를 받는다; 이것은 다른 모든 [피로]를 받는 이동에 추가로 받는 것이다.",
+            "effects": null,
+            "effects_note": "구조화 보류 (TODO)"
           },
           {
             "name_en": "[서지] Poison",
-            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다."
+            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다.",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "apply_condition",
+                  "params": {
+                    "condition": "poisoned",
+                    "target": "defender"
+                  }
+                }
+              ]
+            }
           },
           {
             "name_en": "[서지] +2[체력]",
             "text_ko": null,
-            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+            "effects": {
+              "trigger": "on_surge",
+              "cost": {
+                "surge": 1
+              },
+              "condition": null,
+              "apply": [
+                {
+                  "type": "damage",
+                  "params": {
+                    "amount": 2
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -433,16 +629,49 @@
           "name_en": "Not Me!",
           "text_ko": "난 아냐!: 스프릭이 공격을 당할 때 마다, 주사위를 굴리기 전에 스프릭의 [감지력]을 시험한다. 만약 통과하면, 스프릭과 인접해 있는 몬스터가 대신 공격의 대상이 된다. 사거리와 시야는 목표가 바뀌어도 스프릭이 서있는 칸으로 계산한다.",
           "test_attribute": "awareness",
-          "test_attribute_note": "시험 능력치는 감지력(awareness), 사용자 확인 2026-12-14"
+          "test_attribute_note": "시험 능력치는 감지력(awareness), 사용자 확인 2026-12-14",
+          "effects": null,
+          "effects_note": "공격 대상이 될 때 [감지력] 시험 후 대상 변경 — 대상 지정 시점 트리거가 레지스트리에 없어 null (TODO)"
         },
         {
           "name_en": "[서지] Knockback",
-          "text_ko": "[서지] 밀치기: 대상을 지도에서 제거하고 원래 있던 칸에서 3 칸 안에 있는 아무 빈 칸에나 놓는다. 그 말은 그 칸에 들어가는 것으로 간주한다."
+          "text_ko": "[서지] 밀치기: 대상을 지도에서 제거하고 원래 있던 칸에서 3 칸 안에 있는 아무 빈 칸에나 놓는다. 그 말은 그 칸에 들어가는 것으로 간주한다.",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "custom",
+                "params": {
+                  "todo": "대상을 3칸 안 빈 칸으로 이동(위치 선택 입력 필요)",
+                  "text_ko": "[서지] 밀치기: 대상을 지도에서 제거하고 원래 있던 칸에서 3 칸 안에 있는 아무 빈 칸에나 놓는다. 그 말은 그 칸에 들어가는 것으로 간주한다."
+                }
+              }
+            ]
+          }
         },
         {
           "name_en": "[서지] +1[체력]",
           "text_ko": null,
-          "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          "note": "뒷면 한글 상세 설명은 확인표에 없어 null",
+          "effects": {
+            "trigger": "on_surge",
+            "cost": {
+              "surge": 1
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "damage",
+                "params": {
+                  "amount": 1
+                }
+              }
+            ]
+          }
         }
       ],
       "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
