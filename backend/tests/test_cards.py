@@ -99,9 +99,9 @@ def test_draw_at_overlord_turn_start_and_when_hero_knocked_out(engine):
     s = do(engine, s, type="activate_monster", monster="ettin_1")
     put(s, "ettin_1", (5, 6)); put(s, G, (4, 6))
     s.heroes[G].damage = 13
-    s2, ev = engine.apply(s, dict(type="attack", actor="ettin_1", target=G, dice=[{"damage": 3}, {"damage": 3}], defense=[S0]))
+    s2, ev = engine.apply(s, dict(type="attack", actor="ettin_1", target=G, dice=[{"damage": 3}, {"damage": 3}], defense=[S0], ko_draw=True))
     assert s2.heroes[G].knocked_out and len(s2.overlord_hand) == 4           # 쓰러지면 1장 더 (u1 L1565-1566)
-    s3, _ = engine.apply(s, dict(type="attack", actor="ettin_1", target=G, dice=[{"damage": 3}, {"damage": 3}], defense=[S0], skip_ko_draw=True))
+    s3, _ = engine.apply(s, dict(type="attack", actor="ettin_1", target=G, dice=[{"damage": 3}, {"damage": 3}], defense=[S0], ko_draw=False))
     assert len(s3.overlord_hand) == 3                                        # 'may' — 건너뛸 수 있음
 
 
@@ -313,7 +313,7 @@ def test_dark_charm_pass_draws_fail_marks_hero_controlled_todo(engine):
     sp, ev = engine.apply(s, dict(type="play_overlord_card", card="dark_charm#1", target=G, test=[{"shield": 1}, {"shield": 1}]))   # 정신력 3, 방패 2 → 통과
     assert len(sp.overlord_hand) == n - 1 + 1 and sp.charmed_hero is None
     sf, ev = engine.apply(s, dict(type="play_overlord_card", card="dark_charm#1", target=G, test=[{"shield": 3}, {"shield": 4}]))
-    assert sf.charmed_hero == G and any(e["type"] == "hero_charmed" and e["data"]["todo"] for e in ev)
+    assert sf.charmed_hero == G and any(e["type"] == "hero_charmed" and e["data"]["hero"] == G for e in ev)
 
 
 # ------------------------------------------------------------------ 능력치 시험 (u1 L1652-1675)

@@ -35,12 +35,15 @@ assert replay(all_events).to_dict() == state.to_dict()     # 상태 = 이벤트�
 | play_overlord_card | card, target?, test?, attribute?, reshuffle? | 오버로드 카드(손에서) 단독 플레이. 창: 오버로드 턴 시작(첫 몬스터 활성화 전: 고통의 말·어두운 매력), 몬스터 활성화 중(질주·광분, target = 활성 몬스터). 같은 이름 카드는 같은 대상·같은 계기에 한 번만 (u1.txt L1706-1708) |
 | use_search_card | hero, card, target?, condition? | 영웅이 가진 수색 카드 사용(생명력 포션·체력 포션·저주 인형). [행동] 카드는 행동 1회 소모, 체력 포션은 자기 턴 중 행동 없이. 쓴 카드는 뒤집어 보관 (u1.txt L1010-1012) |
 | attribute_test | actor, attribute, dice | 능력치 시험: 회색+검정 주사위 1개씩, 방패 합 ≤ 능력치면 통과 (u1.txt L1652-1661; ko L904-915). 부하·두목 몬스터는 자동 실패 (L1671-1675) |
+| equip / unequip | hero, item, unequip? | 장비 장착·해제 — 턴을 시작한 직후 행동 전(아이템 장착 단계)에만 (u1 L669-673, ko L330-333). 제한: 손 합계 2(한 손 1·양손 2), 갑옷 1, 장신구 2 (u1 L1229-1237·L1249, ko L654-658) + 카드 글(투구 1개, 사슬갑옷의 룬 금지). 위반은 한국어 RuleError. 장착 장비는 `Hero.equipment`(직업 시작 장비 = id, 상점 카드 = 인스턴스 id `crossbow#1`). 수치는 기본값(`base_*`)에서 다시 계산해 이벤트에 담음 |
 | gain_movement | actor, fatigue | [피로] N을 받고 이동 점수 +N (기력 한도, 행동 소모 없음) |
 | attack | actor, target, weapon?, dice, defense, surges?, defense_use?, skill_id?, line_of_sight?, target_cell?, blast_defense? | 공격. target_cell = 거대 몬스터의 공격 대상 칸 선언, blast_defense = 폭발 피해자별 방어 주사위. 주사위는 `{damage, range, surge}` 또는 `{miss: true}` |
 | rest / search / use_skill | hero, ... | 휴식(턴 끝 [피로] 회복), 수색 토큰 공개, [행동] 기술([피로]만 처리, 효과는 수동) |
 | stand_up / revive | hero, dice, position? | 일어서기(턴 종료), 영웅 일으키기. 빨간 파워 주사위 2개 결과 `{damage, surge}` |
 | discard_condition | actor | 기절을 [행동]으로 버림 |
 | end_turn | hero | 턴 종료(휴식 회복, 이동불가 해제). 모든 영웅이 끝나면 오버로드 턴 |
+
+오버로드 턴 (`overlord_turn`) — 어두운 매력 조종: `control_hero`(hero) → 그 영웅으로 `move`/`attack`(actor) → `end_control`(hero). 조종당하는 영웅은 몬스터처럼 행동 2회·공격 1회, 적 = 다른 영웅(자기 자신도 공격 가능), [피로]·기술·수색 카드(포션)·방어/보조 장비 능력은 쓸 수 없음. 무작위 선택 도우미 `app/controller.py RandomController(engine, seed)`(`play(state, hero)` → 최종 상태·이벤트·쓴 입력 목록)
 
 오버로드 턴 (`overlord_turn`): `activate_monster`(monster, tests?; 무리 단위로 모두 활성화), `move`/`attack`/`discard_condition`(actor=몬스터, 몬스터는 공격 1회·행동 2회), `end_activation`, `end_overlord_turn`(reinforcement? → 다음 라운드).
 부하/두목 몬스터의 질병·중독 시험은 자동 실패, 부관은 시험 결과를 입력합니다.
@@ -55,11 +58,14 @@ assert replay(all_events).to_dict() == state.to_dict()     # 상태 = 이벤트�
 
 - 데이터: `overlord_cards.json`(10종·15장), `search_cards.json`(8종·12장). 사용자 사진 확인 2026-12-14. 카드 인스턴스 id = `<card_id>#<번호>`.
 - 덱 순서는 **입력**: `new_game(..., overlord_deck=[...], search_deck=[...])` (맨 위가 첫 장, 전체 순열이어야 함. None 이면 그 기능 꺼짐). 섞기는 `app/decks.py`(seed)에서 하고 엔진은 난수 없음. 덱이 비면 `reshuffle`(버림 더미 전체의 순서) 입력 필요 (u1.txt L1763-1765).
-- 준비: 기본 15장을 섞고 영웅 수만큼 뽑음 (u1 L526-529, ko L226-237). 오버로드 턴 시작에 1장 (u1 L815-822, ko L937-941), 영웅이 쓰러지면 1장 더 (ko L872 필수, u1 L1565-1566 'may' → 기본 뽑음, `skip_ko_draw` 로 건너뜀). 손 제한 없음 (u1 L1763, ko L959).
+- 준비: 기본 15장을 섞고 영웅 수만큼 뽑음 (u1 L526-529, ko L226-237). 오버로드 턴 시작에 1장 (u1 L815-822, ko L937-941). **영웅이 쓰러질 때 뽑기는 선택**(영어 룰북 'may' u1 L1565-1566를 따름; 한글 ko L872 는 필수처럼 읽히나 쓰지 않음): 행동 입력 `ko_draw`(true/false) > `Engine(ko_draw_policy=훅)` > 둘 다 없으면 안 뽑음. 결정은 `overlord_ko_draw_decided` 이벤트로 남아 재생이 같음. 훅 모양과 자리표시 휴리스틱(손 5장 미만이고 덱에 카드가 있으면 뽑음 — 임시, 규칙 근거 없음)은 `app/policy.py`. 손 제한 없음 (u1 L1763, ko L959).
 - 카드 창은 새 trigger: overlord_start_of_turn, overlord_activate_monster, overlord_after_roll, overlord_after_attack_roll, hero_enters_empty_space, hero_opens_door_or_searches / 수색: own_turn, after_attack, after_defense_roll, on_draw. 공격 중 창은 attack 입력의 `overlord_cards`·`search_cards`·`item_card`, 이동은 `move.traps`, 수색은 `search.trap` 으로 받음.
 - 수색: 토큰 인접 또는 같은 칸에서 `search` → 수색 덱 맨 위 카드를 영웅이 가짐 (u1 L1003-1012, ko L532-541). 고유(unique) 토큰은 카드 없음. 아무것도 없다·보물 상자는 뽑으면 바로 버림.
-- 상점(1막) 카드: `shop_cards_act1.json`(18종·20장, 사용자 사진 확인 2026-12-14). 장비 칸 이름은 한 손·양손·갑옷·장신구(사진의 '기타' 칸 = 장신구), 장착 제한은 손 합계 2·갑옷 1·장신구 2 (u1 L1220-1249, ko L636-658). `new_game(..., shop_deck=[...])` 은 20장 중 중복 없는 부분 집합(맨 앞이 맨 위, 이미 산 카드는 뺄 수 있음). 수색 카드 보물 상자는 뽑으면 바로 버리고 상점 덱 맨 위 카드를 영웅의 `shop_cards` 에 둠(무작위 = 입력 덱 순서; `app/decks.py` `shop_deck(static, seed)`). 상점 덱을 안 주면 `shop_card_unsupported`, 덱이 비면 `shop_deck_empty` 이벤트(규칙 원문 없음, 애매). **상점 카드의 장착·사용·능력치 보너스(힘의 반지·가죽 갑옷·사슬갑옷 속도 4·망토 서지 취소·방패 선택 등)는 엔진 TODO**
-- 카드 TODO(애매): 어두운 매력의 영웅 조종(상태만 `charmed_hero` 로 표시), 문 열기(독 화살은 수색에서만), 파워 포션의 방어 주사위 다시 굴림, 광분의 추가 공격이 '1회 공격' 제한을 넘는지, 수색 카드 교환, 수색 아이템의 장비 칸, 수색 덱 소진, 오버로드 덱·버림 더미 모두 빔(`overlord_draw_failed`), 고통의 말 환산 피해 재발동, 함정이 영웅을 쓰러뜨렸을 때 수색 중단.
+- 상점(1막) 카드: `shop_cards_act1.json`(18종·20장, 사용자 사진 확인 2026-12-14). 장비 칸 이름은 한 손·양손·갑옷·장신구(사진의 '기타' 칸 = 장신구). `new_game(..., shop_deck=[...])` 은 20장 중 중복 없는 부분 집합(맨 앞이 맨 위). 수색 카드 보물 상자는 뽑으면 바로 버리고 상점 덱 맨 위 카드를 영웅의 `shop_cards` 에 둠(무작위 = 입력 덱 순서; `app/decks.py` `shop_deck(static, seed)`). 상점 덱을 안 주면 `shop_card_unsupported`, 덱이 비면 `shop_deck_empty` 이벤트(규칙 원문 없음, 애매).
+- **장비 적용 범위**: 구현 = 장착 제한·장착 단계, 최대 [체력]/[피로] 보너스(가죽 갑옷·힘의 반지), 갑옷 방어 주사위([갈색]/[회색]), 사슬갑옷 속도 4 제한·룬 금지, 투구 1개 제한, 무기 주사위·사거리·뻗기·관통·[서지] 능력(공격 시 `weapon` = 장비 id), 전갈 투구 원거리 +1 사거리, 마나 운용(`attack.item_uses`)·강철 브로드소드 재굴림(`item_uses`), 철제 방패(`defense_use` `{item, choice, indices, results}`)·무거운 망토 [서지] 취소(`defense_use`). **데이터만(미구현)**: 행운의 부적(자질시험 재굴림, effects null), 느릅나무 대궁의 시야 규칙(custom), 석궁의 대상 1칸 이동(custom), 마법 지팡이의 범위 피해(custom), 어두운 매력의 영웅 조종 중 방어 장비 사용(막아 둠), 장비 구입·교환·골드
+- 광분: 몬스터의 공격 행동 1회 제한(u1 L1112-1113)과 별개로 공격 행동을 정확히 1회 더 줌(일반 공격 1 + 추가 1, 사용자 결정). 일반 행동이 남아 있지 않아도 추가 공격은 가능, 세 번째 공격은 불가.
+- 파워 포션(재굴림 범위): 공격 주사위(파워 주사위 포함)만. 근거 u1 L1324-1329(모든 공격·방어 주사위를 굴린 뒤 재굴림 능력을 쓰며, 방어 주사위를 가리키는 카드만 방어 주사위에 적용), ko L712-717. 철제 방패의 방어 주사위 재굴림은 공격을 방어할 때만(능력치 시험에는 못 씀).
+- 카드 TODO(애매): 문 열기(독 화살은 수색에서만), 수색 카드 교환, 수색 아이템의 장비 칸, 수색 덱 소진, 오버로드 덱·버림 더미 모두 빔(`overlord_draw_failed`), 고통의 말 환산 피해 재발동, 함정이 영웅을 쓰러뜨렸을 때 수색 중단.
 
 ## 구현 범위와 TODO
 

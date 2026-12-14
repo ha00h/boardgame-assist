@@ -38,7 +38,11 @@ class Hero:
     exhausted: list[str] = field(default_factory=list)   # 눕힌 카드 id
     heroic_feat_used: bool = False
     search_cards: list[dict] = field(default_factory=list)   # {"id": 인스턴스 id, "card": 카드 id, "flipped": bool}
-    shop_cards: list[dict] = field(default_factory=list)     # 보유한 상점 카드 {"id": 인스턴스 id, "card": 카드 id} (장착·사용은 TODO)
+    shop_cards: list[dict] = field(default_factory=list)     # 보유한 상점 카드 {"id": 인스턴스 id, "card": 카드 id}. 장착하면 equipment 에 들어감
+    base_speed: int | None = None                            # 장비 효과를 빼고 계산하는 기본 수치 (장착·해제 때 다시 계산)
+    base_max_health: int | None = None
+    base_stamina: int | None = None
+    base_defense: list[str] | None = None
 
 
 @dataclass
@@ -102,6 +106,8 @@ class GameState:
     card_plays: list[list] = field(default_factory=list)        # [카드 이름, 대상 id|null, 시점] 같은 시점·같은 대상 중복 금지용
     bonus_actions: dict[str, int] = field(default_factory=lambda: {"move": 0, "attack": 0})
     pain_word: bool = False                                     # 고통의 말: 이번 오버로드 턴 동안
+    control_active: bool = False                                # 어두운 매력: 지금 오버로드가 영웅을 조종하는 중
+    control_done: bool = False                                  # 이번 오버로드 턴에 조종을 이미 시작했는가
     charmed_hero: str | None = None                             # 어두운 매력 실패: 이번 턴 오버로드가 조종 (조종 행동은 TODO)
     log: list[dict] = field(default_factory=list)
 
@@ -144,7 +150,37 @@ def _(s, d):
 @reducer("hero_added")
 def _(s, d):
     h = Hero(**{**d["hero"], "position": tpos(d["hero"]["position"])})
+    if h.base_speed is None:      # 기본 수치가 없던 옛 이벤트도 재생 가능
+        h.base_speed, h.base_max_health, h.base_stamina, h.base_defense = h.speed, h.max_health, h.stamina, list(h.defense)
     s.heroes[h.id] = h
+
+
+@reducer("item_equipped")
+def _(s, d):
+    h = s.heroes[d["hero"]]
+    h.equipment.append(d["item"])
+    h.speed, h.max_health, h.stamina, h.defense = d["stats"]["speed"], d["stats"]["max_health"], d["stats"]["stamina"], list(d["stats"]["defense"])
+
+
+@reducer("item_unequipped")
+def _(s, d):
+    h = s.heroes[d["hero"]]
+    h.equipment.remove(d["item"])
+    h.speed, h.max_health, h.stamina, h.defense = d["stats"]["speed"], d["stats"]["max_health"], d["stats"]["stamina"], list(d["stats"]["defense"])
+
+
+@reducer("hero_control_started")
+def _(s, d):
+    s.active, s.actions_left, s.movement_points, s.attacked = d["hero"], 2, 0, False
+    s.control_active = s.control_done = True
+    s.card_plays = [p for p in s.card_plays if p[2] != "overlord_start_of_turn"]   # 턴 시작 창은 첫 활성화로 닫힘
+
+
+@reducer("hero_control_ended")
+def _(s, d):
+    s.active, s.actions_left, s.movement_points, s.attacked = None, 0, 0, False
+    s.control_active = False
+    s.bonus_actions = {"move": 0, "attack": 0}
 
 
 @reducer("monster_added")
@@ -167,6 +203,7 @@ def _(s, d):
     s.round, s.phase = d["round"], "hero_turn"
     s.done_heroes, s.active = [], None
     s.card_plays, s.pain_word, s.charmed_hero = [], False, None
+    s.control_active = s.control_done = False
     s.bonus_actions = {"move": 0, "attack": 0}
 
 

@@ -72,9 +72,9 @@
 | recover_all_health / recover_all_fatigue / remove_condition | target, count | 생명력 포션·체력 포션·저주 인형 |
 | item_attack | attack_type, dice, surge_effects | 화염병: 아이템으로 하는 공격 |
 | discard / draw_shop_card | supported | 카드 버림 / 상점 카드 뽑기 |
-| stat_bonus | stat(max_health/stamina), amount | 장착 중 최대 [체력]/[피로] +N (가죽 갑옷, 힘의 반지) — 엔진 미구현 |
-| speed_cap / forbid_equip / equip_limit / cancel_surge | value / type / trait,max / amount | 사슬갑옷 속도 4·룬 금지, 투구 1개 제한, 무거운 망토 서지 취소 — 엔진 미구현 |
-| one_of | options: [[효과...], [효과...]] | 선택지 중 하나 (철제 방패: 다시 굴림 또는 +1[방어]) |
+| stat_bonus | stat(max_health/stamina), amount | 장착 중 최대 [체력]/[피로] +N (가죽 갑옷, 힘의 반지) — 엔진 구현(장착 시 수치 재계산) |
+| speed_cap / forbid_equip / equip_limit / cancel_surge | value / type / trait,max / amount | 사슬갑옷 속도 4·룬 금지, 투구 1개 제한, 무거운 망토 서지 취소 — 엔진 구현(장착 제한·방어 시) |
+| one_of | options: [[효과...], [효과...]] | 선택지 중 하나 (철제 방패: 다시 굴림 또는 +1[방어]) — defense_use 의 choice 로 고름 |
 | custom | todo, text_ko | 아직 자동 처리 안 함. 원문 보존, 공격 기록의 `manual` 로 남음 |
 
 ## 새 효과 종류 추가
