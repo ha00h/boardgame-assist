@@ -481,7 +481,7 @@ export const BoardPage: React.FC = () => {
       )}
 
       <main className="flex-1 grid lg:grid-cols-[1fr_420px] gap-4 p-4 max-w-[1600px] w-full mx-auto">
-        <section>
+        <section className="min-w-0">
           <BoardGrid
             catalog={catalog}
             width={catalog.map.width}
