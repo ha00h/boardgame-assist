@@ -51,8 +51,10 @@ docker/mysql/data/
 docker/mysql/mysql-data/
 mysql-data/
 
-# Copyrighted originals (rulebook / quest book / card scans)
+# Copyrighted originals (rulebook / quest book / card scans / local map overlays)
 data/raw/
 rag_data/raw/
 rag_data/originals/
 *.pdf
+frontend/public/maps/*
+!frontend/public/maps/README.md
