@@ -24,11 +24,16 @@ export const FantasyBattlemap: React.FC<FantasyBattlemapProps> = ({
   const vbW = width * CELL;
   const vbH = height * CELL;
 
-  const { cellSet, outerSegments } = useMemo(() => {
+  const { cellSet, outerSegments, waterSegments } = useMemo(() => {
     const set = new Set<string>();
-    for (const c of cells) set.add(`${c.x},${c.y}`);
+    const wSet = new Set<string>();
+    for (const c of cells) {
+      set.add(`${c.x},${c.y}`);
+      if (c.water) wSet.add(`${c.x},${c.y}`);
+    }
 
     const segs: Array<[number, number, number, number]> = [];
+    const wSegs: Array<[number, number, number, number]> = [];
     for (const c of cells) {
       const x0 = c.x * CELL;
       const y0 = c.y * CELL;
@@ -38,8 +43,15 @@ export const FantasyBattlemap: React.FC<FantasyBattlemapProps> = ({
       if (!set.has(`${c.x + 1},${c.y}`)) segs.push([x1, y0, x1, y1]);
       if (!set.has(`${c.x},${c.y + 1}`)) segs.push([x0, y1, x1, y1]);
       if (!set.has(`${c.x - 1},${c.y}`)) segs.push([x0, y0, x0, y1]);
+
+      if (c.water) {
+        if (!wSet.has(`${c.x},${c.y - 1}`)) wSegs.push([x0, y0, x1, y0]);
+        if (!wSet.has(`${c.x + 1},${c.y}`)) wSegs.push([x1, y0, x1, y1]);
+        if (!wSet.has(`${c.x},${c.y + 1}`)) wSegs.push([x0, y1, x1, y1]);
+        if (!wSet.has(`${c.x - 1},${c.y}`)) wSegs.push([x0, y0, x0, y1]);
+      }
     }
-    return { cellSet: set, outerSegments: segs };
+    return { cellSet: set, outerSegments: segs, waterSegments: wSegs };
   }, [cells]);
 
   return (
@@ -124,6 +136,13 @@ export const FantasyBattlemap: React.FC<FantasyBattlemapProps> = ({
         {/* 출구 & 입구 시각 안내 오라 */}
         <rect x={100} y={100} width={200} height={120} fill="url(#fb-exit-aura)" />
         <rect x={900} y={900} width={200} height={200} fill="url(#fb-entrance-aura)" />
+
+        {/* 실제 물(이동 2) 8칸 경계선 — 실물 Descent 보드와 동일한 푸른 수면 테두리 */}
+        <g stroke="#38bdf8" strokeOpacity="0.72" strokeWidth={4} strokeLinecap="square">
+          {waterSegments.map(([x1, y1, x2, y2], idx) => (
+            <line key={`water-rim-${idx}`} x1={x1} y1={y1} x2={x2} y2={y2} />
+          ))}
+        </g>
 
         {/* 은은한 양피지 격자선 */}
         {showGrid && (
