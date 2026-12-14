@@ -56,7 +56,7 @@ def test_controlled_hero_moves_like_a_monster_without_fatigue(engine):
     assert s2.heroes[G].position == (0, 4) and s2.actions_left == 1 and s2.movement_points == 1
     assert s2.heroes[G].fatigue == 0
     assert "영웅 턴이 아닙니다" in err(engine, s2, type="move", actor=J, path=[[2, 6]])              # 조종 중이 아닌 영웅은 오버로드 턴에 못 움직임
-    assert "영웅 턴이 아닙니다" in err(engine, s2, type="gain_movement", actor=G, fatigue=1)          # [피로]로 추가 이동 불가
+    assert "조종당하는 영웅은 이동과" in err(engine, s2, type="gain_movement", actor=G, fatigue=1)   # [피로]로 추가 이동 불가
     assert "적" in err(engine, s, type="move", actor=G, path=[[1, 6]])                                 # 다른 영웅은 적: 지나갈 수 없음
     assert "차례가 아닙니다" in err(engine, s, type="move", actor="ettin_1", path=[[8, 4]])
 

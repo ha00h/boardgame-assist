@@ -40,6 +40,7 @@ TRIGGERS = (
     "on_draw",                       # 뽑았을 때
     # --- 상점 카드(장비)가 쓰이는 시점
     "after_attack_roll",             # 영웅이 공격 주사위를 굴린 뒤 (장비 사용)
+    "after_attribute_test",          # 자질시험을 굴린 뒤 (행운의 부적)
 )
 COST_KEYS = ("surge", "fatigue", "exhaust", "flip")
 CONDITION_LEAVES = {
@@ -175,6 +176,10 @@ _card_only("equip_limit", ("trait", "max"), (), "해당 종류 장비는 한 번
 _card_only("cancel_surge", ("amount",), (), "공격 결과의 [서지] N 개를 취소 (무거운 망토) — 엔진 미구현")
 _card_only("one_of", ("options",), (), "options 중 하나를 고름 (각 option 은 효과 목록)")
 _card_only("draw_shop_card", (), ("act", "supported"), "현재 막의 상점 카드 1장을 무작위(입력 덱 순서의 맨 위)로 뽑아 영웅이 보유")
+_card_only("reroll_attribute_test", (), (), "자질시험 한 번을 다시 굴림 — 새 결과는 입력으로 받고 반드시 따름 (행운의 부적)")
+_card_only("ignore_adjacent_los_block", (), (), "공격자에게 인접한 말은 이 무기의 공격 시야를 막지 않음 (느릅나무 대궁)")
+_card_only("move_target", ("spaces",), (), "공격 대상을 N 칸 옮김 — 옮길 칸은 입력(push_to), 공격자가 고름 (석궁 [서지])")
+_card_only("damage_near_target", ("amount", "within"), ("who",), "대상의 within 칸 이내에 있는 다른 몬스터 하나에게 [체력] amount 피해 — 대상은 입력(splash_target) (마법 지팡이 [서지])")
 
 
 @effect_type("custom", ("todo",), ("text_ko",), doc="아직 구조화하지 않은 효과 — 원문 보존, 자동 처리 안 함(TODO)")

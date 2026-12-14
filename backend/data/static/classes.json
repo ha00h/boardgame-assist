@@ -341,16 +341,27 @@
           "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
           "type": "trinket",
           "type_ko": "장신구",
-          "slot": "trinket",
-          "slot_ko": "장신구",
+          "slot": "other",
+          "slot_ko": "기타",
           "attack_type": null,
           "hands": null,
           "hands_ko": null,
           "attack": [],
           "text_ko": "이 카드를 눕히고 자질시험 한 번을 다시 굴릴 수 있다. 당신은 반드시 새로운 결과에 따라야 한다.",
-          "note": "슬롯 장신구(반지 모양 아이콘). 주사위 없음은 빈 배열. 손 수 해당 없음(hands null)",
-          "effects": null,
-          "effects_note": "자질시험 재굴림 — 트리거(시험 후)가 아직 레지스트리에 없어 null (TODO)"
+          "note": "장비 칸 기타(반지 모양 아이콘). 주사위 없음은 빈 배열. 손 수 해당 없음(hands null)",
+          "effects": {
+            "trigger": "after_attribute_test",
+            "cost": {
+              "exhaust": true
+            },
+            "condition": null,
+            "apply": [
+              {
+                "type": "reroll_attribute_test",
+                "params": {}
+              }
+            ]
+          }
         }
       ],
       "starting_skills": [

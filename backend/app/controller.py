@@ -4,6 +4,7 @@
 영웅이 자기 자신을 공격하게 할 수는 있다.
 이 도우미는 그 선택을 입력(행동 dict)으로 만들어 준다: 가능한 이동·공격 중 하나를 무작위로 골라 엔진에 시험해 보고(dry-run, 상태는 그대로)
 통과한 것만 돌려준다. [피로]를 쓰는 추가 이동(gain_movement)·[서지] 능력·기술·수색 카드(포션)는 절대 고르지 않는다.
+조종당하는 영웅은 이동과 장착한 무기로 하는 기본 공격만 한다(사용자 결정 2026-12-14). 무기 자신의 [서지] 능력은 엔진이 허용하지만 이 도우미는 고르지 않는다.
 주사위는 눈 선택 입력({die, face})을 같은 seed 의 난수로 만든다 — 실물 주사위를 쓰려면 dice_roller 를 바꿔 끼우면 된다.
 """
 from __future__ import annotations
@@ -34,7 +35,7 @@ class RandomController:
             it = self.engine._item(h, iid)
             if it and it.get("attack_type") in ("melee", "ranged"):
                 ws.append(iid)
-        return ws
+        return ws[1:] if len(ws) > 1 else ws          # 장착한 무기가 있으면 그 무기로만 (맨손은 무기가 없을 때만)
 
     def _attack_candidates(self, state: GameState, hid: str) -> list[dict]:
         h = state.heroes[hid]

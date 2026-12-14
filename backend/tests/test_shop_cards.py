@@ -27,13 +27,13 @@ def test_shop_data_counts_slots_and_corrections(static):
     c = static.shop_cards
     assert len(c) == 18 and sum(x["count"] for x in c.values()) == 20
     assert validate_tree(c) == []
-    assert {x["slot"] for x in c.values()} == {"one_hand", "two_hands", "armor", "trinket"}
-    assert {x["slot_ko"] for x in c.values()} == {"한 손", "양손", "갑옷", "장신구"}
+    assert {x["slot"] for x in c.values()} == {"one_hand", "two_hands", "armor", "other"}
+    assert {x["slot_ko"] for x in c.values()} == {"한 손", "양손", "갑옷", "기타"}
     assert c["heavy_cloak"]["slot"] == "armor" and c["heavy_cloak"]["defense"] == []
     assert c["leather_armor"]["count"] == 2 and c["leather_armor"]["price"] == 75 and c["leather_armor"]["defense"] == ["brown"]
     assert c["chain_mail"]["defense"] == ["gray"] and c["chain_mail"]["price"] == 150
     ring = c["ring_of_might"]
-    assert ring["slot"] == "trinket" and "체력" in ring["text_ko"] and "Stamina" in ring["text_ko_note"]
+    assert ring["slot"] == "other" and "체력" in ring["text_ko"] and "Stamina" in ring["text_ko_note"]
     assert ring["abilities"][0]["effects"]["apply"][0]["params"] == {"stat": "stamina", "amount": 1}
     assert c["leather_armor"]["abilities"][0]["effects"]["apply"][0]["params"] == {"stat": "max_health", "amount": 1}
     mail = [e["params"] for a in c["chain_mail"]["abilities"] for e in a["effects"]["apply"]]
@@ -49,7 +49,7 @@ def test_weapon_dice_and_surge_effects(static):
     assert surges[1]["apply"][0]["params"] == {"condition": "stunned", "target": "defender"}      # 스턴 = 기절
     assert "스턴" in c["sling"]["text_ko"] and "terms" in c["sling"]
     assert c["iron_shield"]["abilities"][0]["effects"]["apply"][0]["type"] == "one_of"
-    assert c["lucky_charm_shop"]["abilities"][0]["effects"] is None and c["lucky_charm_shop"]["abilities"][0]["effects_note"]
+    assert c["lucky_charm_shop"]["abilities"][0]["effects"]["apply"][0]["type"] == "reroll_attribute_test"      # 구현됨 (이전: 데이터만)
     assert c["magic_staff"]["attack"] == ["blue", "red"] and c["elm_longbow"]["attack"] == ["blue", "yellow"]
     assert {x["id"] for x in c.values()}.isdisjoint({i["id"] for cl in static.classes.values() for i in cl["starting_equipment"] if "id" in i})
 

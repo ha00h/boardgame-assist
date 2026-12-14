@@ -223,6 +223,15 @@ def _(s, d):
     s.movement_points += d["points"]
 
 
+@reducer("figure_pushed")
+def _(s, d):
+    """석궁 [서지]: 대상을 1칸 옮김 (이동 점수 변화 없음)."""
+    a = s.heroes.get(d["target"]) or s.monsters.get(d["target"])
+    a.position = tpos(d["to"])
+    if isinstance(a, Monster):
+        a.cells = [tpos(d["to"])]
+
+
 @reducer("moved")
 def _(s, d):
     a = _actor(s, d["actor"])

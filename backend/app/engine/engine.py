@@ -95,6 +95,10 @@ class Engine:
             raise RuleError(f"알 수 없는 행동입니다: {action.get('type')!r}")
         r = _Run(state)
         r.action = action
+        if state.control_active and action.get("type") not in ("move", "attack", "end_control"):
+            who = action.get("actor") or action.get("hero")
+            if who == state.active or (who is None and action.get("type") in ("activate_monster",) and False):
+                raise RuleError(f"조종당하는 영웅은 이동과 장착한 무기로 하는 기본 공격만 할 수 있습니다 ({action.get('type')} 불가) — 기술·영웅 위업·장비 능력·포션·[피로]·수색·기타 특수 행동 불가.")
         h(r, action)
         self._check_victory(r)
         return r.s, r.events
@@ -349,8 +353,12 @@ class Engine:
         if cond not in target.conditions:
             r.emit("condition_added", f"{self._name(r.s, target.id)}: {COND_KO[cond]} 상태", target=target.id, condition=cond)
 
-    def _run_tests(self, r: _Run, actor, tests: dict) -> None:
-        """턴/활성화 시작의 상태 시험(질병·중독). 영웅·부관은 시험 결과를 입력받고, 부하/두목 몬스터는 자동 실패."""
+    def _run_tests(self, r: _Run, actor, tests: dict, lucky: Any = None) -> None:
+        """턴/활성화 시작의 상태 시험(질병·중독). 영웅·부관은 시험 결과를 입력받고, 부하/두목 몬스터는 자동 실패.
+        lucky = {"condition": 상태 id, "item": 행운의 부적 id, "dice": 새 결과} — 그 상태 시험 하나를 다시 굴림."""
+        if lucky is not None:
+            if not isinstance(lucky, dict) or lucky.get("condition") not in list(actor.conditions) or not isinstance(actor, Hero):
+                raise RuleError("lucky_charm.condition 에 다시 굴릴 상태 시험(지금 걸려 있는 상태 id)을 넣어 주세요.")
         for cid in list(actor.conditions):
             if isinstance(actor, Hero) and actor.knocked_out:
                 return
@@ -362,8 +370,13 @@ class Engine:
             if auto_fail:
                 passed = False
             elif isinstance(tv, list):       # 실제 주사위 결과 입력 (회색+검정, u1.txt L1652-1659)
-                passed = self._roll_attribute(actor, cd["test_attribute"], tv, f"{COND_KO[cid]} 시험")[0]
+                use = lucky if (lucky is not None and lucky.get("condition") == cid) else None
+                passed = self._roll_attribute(actor, cd["test_attribute"], tv, f"{COND_KO[cid]} 시험", use)[0]
+                if use is not None:
+                    r.emit("item_exhausted", f"{actor.name}: {use['item']} 눕힘 (자질시험 다시 굴림, 새 결과를 따름)", hero=actor.id, item=use["item"])
             else:
+                if lucky is not None and lucky.get("condition") == cid:
+                    raise RuleError("행운의 부적으로 다시 굴리려면 처음 시험 결과도 주사위(회색+검정)로 넣어야 합니다.")
                 passed = bool(tv)
             r.emit("condition_test", f"{self._name(r.s, actor.id)}: {COND_KO[cid]} 시험 {'통과' if passed else '실패'}"
                    + (" (몬스터는 자동 실패)" if auto_fail else ""), target=actor.id, condition=cid, passed=passed)
@@ -401,7 +414,7 @@ class Engine:
         r.emit("turn_started", f"{h.name} 턴 시작 (행동 2회)", hero=h.id)
         if h.knocked_out:
             return
-        self._run_tests(r, h, tests)
+        self._run_tests(r, h, tests, a.get("lucky_charm"))
 
     def _end_turn(self, r: _Run, h: Hero, forced: bool = False) -> None:
         s = r.s
@@ -515,7 +528,12 @@ class Engine:
                 attr = blk["params"]["attributes"][0] if len(blk["params"]["attributes"]) == 1 else tr.get("attribute")
                 if attr not in blk["params"]["attributes"]:
                     raise RuleError(f"시험할 능력치를 골라 주세요 ({' 또는 '.join(blk['params']['attributes'])}).")
-                rolled = self._roll_attribute(actor, attr, tr.get("test"), f"{actor.name} {attr} 시험")
+                rolled = self._roll_attribute(actor, attr, tr.get("test"), f"{actor.name} {attr} 시험", tr.get("lucky_charm"))
+                if tr.get("lucky_charm") is not None:
+                    if getattr(r, "trap_lucky_done", False):
+                        raise RuleError("행운의 부적은 한 번 눕히면 다시 쓸 수 없습니다 (한 이동에 한 번).")
+                    r.trap_lucky_done = True
+                    r.emit("item_exhausted", f"{actor.name}: {tr['lucky_charm']['item']} 눕힘 (자질시험 다시 굴림, 새 결과를 따름)", hero=actor.id, item=tr["lucky_charm"]["item"])
                 env["rolled"] = rolled
                 if not rolled[0]:
                     kinds = [x["type"] for x in blk["params"].get("on_fail", [])]
@@ -593,7 +611,7 @@ class Engine:
 
     @staticmethod
     def _slot(item: dict) -> str | None:
-        """장비 칸: one_hand / two_hands / armor / trinket. 칸 표시가 없는 카드는 None(장착 제한 없음, u1.txt L1250-1251)."""
+        """장비 칸: one_hand / two_hands / armor / other(기타). 칸 표시가 없는 카드는 None(장착 제한 없음, u1.txt L1250-1251)."""
         return item.get("slot") or {"one_handed": "one_hand", "two_handed": "two_hands"}.get(item.get("hands"))
 
     @staticmethod
@@ -628,15 +646,15 @@ class Engine:
         return {"speed": speed, "max_health": mh, "stamina": st, "defense": df}
 
     def _check_equipment(self, h: Hero, equipment: list[str]) -> None:
-        """장착 제한: 손 합계 2(한 손 1·양손 2), 갑옷 1, 장신구 2 (u1.txt L1229-1237, L1249 / ko_rules L654-658). 카드 자체 제한(투구 1개, 사슬갑옷의 룬 금지)도 검사."""
+        """장착 제한: 손 합계 2(한 손 1·양손 2), 갑옷 1, 기타 2 (u1.txt L1229-1237, L1249 / ko_rules L654-658). 카드 자체 제한(투구 1개, 사슬갑옷의 룬 금지)도 검사."""
         items = [(iid, self._item(h, iid)) for iid in equipment]
         hands = sum({"one_hand": 1, "two_hands": 2}.get(self._slot(it), 0) for _i, it in items)
         if hands > 2:
             raise RuleError(f"손은 두 개뿐이라 장착한 아이템의 손 수 합계가 2를 넘을 수 없습니다 (한 손 = 1, 양손 = 2; 지금 {hands}). 먼저 다른 장비를 해제해 주세요.")
         if sum(1 for _i, it in items if self._slot(it) == "armor") > 1:
             raise RuleError("갑옷은 하나만 장착할 수 있습니다. 먼저 장착한 갑옷을 해제해 주세요.")
-        if sum(1 for _i, it in items if self._slot(it) == "trinket") > 2:
-            raise RuleError("장신구는 최대 2개까지만 장착할 수 있습니다. 먼저 장착한 장신구를 해제해 주세요.")
+        if sum(1 for _i, it in items if self._slot(it) == "other") > 2:
+            raise RuleError("기타 장비는 최대 2개까지만 장착할 수 있습니다. 먼저 장착한 기타 장비를 해제해 주세요.")
         for _i, it in items:
             for b in self._item_blocks(it):
                 for e in b["apply"]:
@@ -719,6 +737,27 @@ class Engine:
         if "immobilized" in h.conditions:
             r.emit("condition_removed", "이동불가: 조종이 끝나 해제", target=h.id, condition="immobilized")
         r.emit("hero_control_ended", f"{h.name} 조종 종료", hero=h.id)
+
+    def _weapon_surge_ids(self, h: Hero, item: dict | None) -> set[str]:
+        """고른 무기의 능력 id 집합 (조종당하는 영웅이 쓸 수 있는 [서지] = 무기 자신의 것)."""
+        if item is None:
+            return set()
+        iid = next((i for i in h.equipment if self._item(h, i) is item), None)
+        return set() if iid is None else {f"{iid}#{i}" for i, _ab in enumerate(item.get("abilities", []))}
+
+    def _check_push(self, s: GameState, tgt, to: Pos) -> Pos:
+        """석궁 [서지] '대상을 1 칸 움직인다': 대상에 인접한 빈 칸(지도 안, 장애물 아님, 다른 말 없음)으로 옮김. 이동 점수는 쓰지 않음.
+        거대 몬스터(여러 칸)는 옮기는 규칙이 원문에 없어 지원하지 않음(애매)."""
+        if len(occupied(tgt)) > 1:
+            raise RuleError("거대 몬스터를 1칸 옮기는 규칙은 원문에 없어 지원하지 않습니다 (애매).")
+        frm = tgt.position
+        if chebyshev(frm, to) != 1:
+            raise RuleError(f"{list(to)} 은(는) 대상이 있는 칸 {list(frm)} 에 인접한 칸이 아닙니다.")
+        if not self.grid.passable(to):
+            raise RuleError(f"{list(to)} 은(는) 지도 밖이거나 막힌 칸입니다.")
+        if self._figures(s).get(to) not in (None, tgt.id):
+            raise RuleError(f"{list(to)} 에 다른 말이 있어 옮길 수 없습니다.")
+        return to
 
     def _hero_abilities(self, h: Hero, item: dict | None) -> list[Ab]:
         out: list[Ab] = []
@@ -806,6 +845,12 @@ class Engine:
             for k in ("skill_id", "item_card", "search_cards", "overlord_cards", "defense_use", "item_uses"):
                 if a.get(k):
                     raise RuleError(f"조종당하는 영웅은 기술·수색 카드(포션 포함)·방어/보조 장비 능력을 쓰지 않고 장착한 무기로만 공격합니다 ({k}) — 카드 글: 강제로 [피로]를 받거나 포션을 쓰게 할 수 없음.")
+            wid_ = a.get("weapon")
+            armed = [i for i in att.equipment if (self._item(att, i) or {}).get("attack_type") in ("melee", "ranged")]
+            if armed and not wid_:
+                raise RuleError("조종당하는 영웅은 장착한 무기로 공격합니다. weapon 에 장착한 무기를 넣어 주세요 (맨손 공격은 무기가 없을 때만).")
+            if wid_ and wid_ not in armed:
+                raise RuleError("조종당하는 영웅은 장착한 무기로만 공격합니다.")
         bonus_atk = False
         if side_monster:
             has_bonus = s.bonus_actions.get("attack", 0) >= 1
@@ -852,6 +897,9 @@ class Engine:
             attack_type = ifx["attack_type"] if ifx else (item["attack_type"] if item else "melee")
             atk_dice_colors = ifx["dice"] if ifx else (item["attack"] if item else ["blue"])
             abilities = self._hero_abilities(att, item)
+            if ctrl:      # 조종당하는 영웅: 직업 기술은 쓰지 않음 (무기와 무기 아닌 장착 장비의 공격 시 효과만)
+                skills = self.static.class_skills(att.class_id)
+                abilities = [ab for ab in abilities if ab.id not in skills]
             if ifx and ifx.get("surge_effects"):
                 abilities.append(Ab(f"{icard}#surge", icdef["text_ko"], ifx["surge_effects"]))
             facts = {"target_adjacent": False, "weapon_type": item["type"] if item else None,
@@ -902,6 +950,10 @@ class Engine:
             if los is None:
                 # 막힌 칸 = 피겨가 있는 칸 (u1 L1292-1296). 공격자 자신의 칸은 제외 (거대 몬스터 자기 칸 — 애매)
                 blockers = [p for p in figs_now if p not in own and p != tc]
+                if item is not None and any(e["type"] == "ignore_adjacent_los_block" for ab in item.get("abilities", []) if ab.get("effects")
+                                            for e in ab["effects"]["apply"]):
+                    # 느릅나무 대궁: 인접한 말은 시야를 막지 않음. '인접'의 기준은 공격자로 봄(공격자 칸에 인접한 말의 칸은 막지 않음) — 기준이 원문에 없어 애매
+                    blockers = [p for p in blockers if not any(chebyshev(p, o) <= 1 for o in own)]
                 los = self.grid.line_of_sight(ac, tc, blockers)
             if los:
                 chosen_pair = (d_, ac, tc)
@@ -1034,8 +1086,10 @@ class Engine:
         extra_fatigue = skill_cost
         if not miss:
             avail = {ab.id: ab for ab in abilities if ab.block["trigger"] == "on_surge" and check_condition(ab.block["condition"], facts)}
-            if is_hero:
+            if is_hero and not ctrl:
                 avail[RECOVER_FATIGUE_ID] = Ab(RECOVER_FATIGUE_ID, "[서지]: [피로] 1 회복", RECOVER_FATIGUE)
+            if ctrl:      # 조종당하는 영웅: 기술(직업 기술)의 [서지] 능력은 못 씀. 무기 자신의 [서지] 능력은 공격의 일부로 보고 허용
+                avail = {k: v for k, v in avail.items() if k in self._weapon_surge_ids(att, item)}
             if len(set(chosen)) != len(chosen):
                 raise RuleError("같은 [서지] 능력은 한 공격에 한 번만 쓸 수 있습니다.")
             for sid in chosen:
@@ -1050,6 +1104,33 @@ class Engine:
                 raise RuleError("기력이 부족해 선택한 [서지] 능력의 [피로]를 낼 수 없습니다.")
             for sid in chosen:
                 resolve_block(avail[sid].block, ctx)
+        surge_after: list[tuple[str, dict]] = []      # (종류, params) — 석궁 대상 이동, 마법 지팡이 범위 피해
+        if not miss:
+            for sid in chosen:
+                for e in avail[sid].block["apply"]:
+                    if e["type"] in ("move_target", "damage_near_target"):
+                        surge_after.append((e["type"], e["params"]))
+        push_to = None
+        splash = None
+        if any(k == "move_target" for k, _ in surge_after):
+            if a.get("push_to") is None:
+                raise RuleError("대상을 1칸 옮길 칸(push_to: [x, y])을 넣어 주세요 (공격자가 고름 — 누가 고르는지는 카드 글에 없음, 애매).")
+            push_to = self._check_push(s, tgt, _pos(a["push_to"]))
+        elif a.get("push_to") is not None:
+            raise RuleError("push_to 는 대상을 옮기는 [서지] 능력(석궁)을 골랐을 때만 씁니다.")
+        if any(k == "damage_near_target" for k, _ in surge_after):
+            pr = next(p for k, p in surge_after if k == "damage_near_target")
+            sid_ = a.get("splash_target")
+            if sid_ is None:
+                raise RuleError("대상의 3칸 이내에 있는 다른 몬스터(splash_target)를 골라 주세요.")
+            if sid_ == tgt.id or sid_ not in s.monsters:
+                raise RuleError("splash_target 은 공격 대상이 아닌 다른 몬스터여야 합니다.")
+            splash = s.monsters[sid_]
+            dd = min(self.grid.distance(x, y) for x in occupied(tgt) for y in occupied(splash))
+            if dd > int(pr["within"]):
+                raise RuleError(f"{self._name(s, splash.id)} 은(는) 대상의 {pr['within']}칸 이내에 있지 않습니다 (거리 {dd}).")
+        elif a.get("splash_target") is not None:
+            raise RuleError("splash_target 은 다른 몬스터에게 피해를 주는 [서지] 능력(마법 지팡이)을 골랐을 때만 씁니다.")
         if ctrl and (extra_fatigue or ctx.suffer_fatigue_self):
             raise RuleError("조종당하는 영웅에게는 강제로 [피로]를 받게 할 수 없습니다 ([피로]가 드는 [서지]·기술은 못 씁니다).")
         total_dmg, total_rng = d_dmg + ctx.damage, d_rng + ctx.range
@@ -1119,6 +1200,15 @@ class Engine:
             if vnet >= 1 and v_alive:
                 for c in ctx.conditions:
                     self._add_condition(r, v, c)
+        if push_to is not None and ((tgt.id in s.monsters) if was_monster else not tgt.knocked_out):
+            frm = tgt.position
+            r.emit("figure_pushed", f"{self._name(s, tgt.id)}: {list(frm)} 에서 {list(push_to)} 로 1칸 옮겨짐 (석궁 [서지])",
+                   target=tgt.id, **({"monster": tgt.id} if was_monster else {"hero": tgt.id}), **{"from": list(frm), "to": list(push_to)})
+        if splash is not None:
+            amt = int(next(p for k, p in surge_after if k == "damage_near_target")["amount"])
+            # 능력으로 주는 피해라 방어 주사위를 굴리지 않음 (u1.txt L1427-1429, ko L798-800). 시야는 필요 없음 (u1.txt L1379-1380, ko L749-750)
+            r.emit("splash_damage", f"마법 지팡이 [서지]: {self._name(s, splash.id)} 에게 [체력] {amt} 피해 (방어 주사위 없음)", attacker=att.id, target=splash.id, amount=amt)
+            self._hurt(r, splash, amt, " (마법 지팡이 [서지])")
         if is_hero and was_monster and tgt.id not in s.monsters and not att.knocked_out:
             dc = AttackCtx()
             for ab in abilities:
@@ -1394,10 +1484,36 @@ class Engine:
     def _flip(self, r: _Run, h: Hero, inst: str, c: dict) -> None:
         r.emit("search_card_flipped", f"{h.name}: {c['name_ko']} 사용(뒤집음)", hero=h.id, card=inst)
 
-    def _roll_attribute(self, subject, attribute: str, raw: Any, label: str) -> tuple[bool, int | None, int | None]:
-        """능력치 시험 결과(통과 여부, 방패 수, 능력치). 부하·두목 몬스터는 자동 실패 (u1.txt L1671-1675)."""
+    def _lucky_charm(self, subject, spec: Any, raw: Any, label: str) -> tuple[Any, str]:
+        """행운의 부적: 카드를 눕히고 자질시험 한 번을 다시 굴림. 새 결과는 반드시 따름 (카드 글). spec = {"item": 장비 id, "dice": 새 결과 [회색, 검정]}."""
+        if not isinstance(spec, dict):
+            raise RuleError("lucky_charm 은 {item, dice} 형식이어야 합니다.")
+        if not isinstance(subject, Hero):
+            raise RuleError("행운의 부적은 영웅만 쓸 수 있습니다.")
+        iid = spec.get("item")
+        it = self._item(subject, iid) if iid in subject.equipment else None
+        ok = it is not None and ((isinstance(it.get("effects"), dict) and any(e["type"] == "reroll_attribute_test" for e in it["effects"]["apply"]))
+                                 or any(ab.get("effects") and any(e["type"] == "reroll_attribute_test" for e in ab["effects"]["apply"]) for ab in it.get("abilities", [])))
+        if not ok:
+            raise RuleError(f"장착한 행운의 부적이 아닙니다: {iid}")
+        if iid in subject.exhausted:
+            raise RuleError(f"{it['name_ko']} 은(는) 이미 눕혀져 있습니다.")
+        if not isinstance(raw, list):
+            raise RuleError("행운의 부적으로 다시 굴리려면 처음 시험 결과도 주사위(회색+검정)로 넣어야 합니다 (통과/실패만 넣은 입력은 다시 굴릴 수 없음).")
+        new = spec.get("dice")
+        if not isinstance(new, list) or len(new) != 2:
+            raise RuleError("행운의 부적: 다시 굴린 결과 dice 에 회색+검정 방어 주사위 2개의 결과를 넣어 주세요.")
+        return new, iid
+
+    def _roll_attribute(self, subject, attribute: str, raw: Any, label: str, lucky: Any = None) -> tuple[bool, int | None, int | None]:
+        """능력치 시험 결과(통과 여부, 방패 수, 능력치). 부하·두목 몬스터는 자동 실패 (u1.txt L1671-1675).
+        lucky 가 있으면 행운의 부적으로 다시 굴린 결과를 쓴다 (부적은 호출자가 눕힘)."""
         if attribute not in ("might", "knowledge", "willpower", "awareness"):
             raise RuleError(f"알 수 없는 능력치입니다: {attribute!r}")
+        if lucky is not None:
+            if isinstance(subject, Monster) and subject.rank != "lieutenant":
+                raise RuleError("부하·두목 몬스터는 능력치 시험을 자동으로 실패하므로 다시 굴릴 수 없습니다.")
+            raw, _iid = self._lucky_charm(subject, lucky, raw, label)
         if isinstance(subject, Monster):
             if subject.rank != "lieutenant":
                 return False, None, None
@@ -1411,7 +1527,9 @@ class Engine:
     def _attribute_test_action(self, r: _Run, a: dict) -> None:
         s = r.s
         subj = self._actor(r, a["actor"])
-        passed, sh, val = self._roll_attribute(subj, a["attribute"], a.get("dice"), "능력치 시험")
+        passed, sh, val = self._roll_attribute(subj, a["attribute"], a.get("dice"), "능력치 시험", a.get("lucky_charm"))
+        if a.get("lucky_charm") is not None:
+            r.emit("item_exhausted", f"{subj.name}: {a['lucky_charm']['item']} 눕힘 (자질시험 다시 굴림, 새 결과를 따름)", hero=subj.id, item=a["lucky_charm"]["item"])
         r.emit("attribute_test", f"{self._name(s, subj.id)}: {a['attribute']} 시험 " + ("자동 실패" if sh is None else f"방패 {sh} / 능력치 {val} → {'통과' if passed else '실패'}"),
                target=subj.id, attribute=a["attribute"], shields=sh, value=val, passed=passed)
 
@@ -1431,7 +1549,10 @@ class Engine:
             attr = a.get("attribute")
             if attr not in attrs:
                 raise RuleError(f"시험할 능력치를 골라 주세요 (attribute: {' 또는 '.join(attrs)}).")
-        passed, sh, val = env["rolled"] if env.get("rolled") else self._roll_attribute(hero, attr, a.get("test"), f"{hero.name} {attr} 시험")
+        lucky = None if env.get("rolled") else a.get("lucky_charm")
+        passed, sh, val = env["rolled"] if env.get("rolled") else self._roll_attribute(hero, attr, a.get("test"), f"{hero.name} {attr} 시험", lucky)
+        if lucky is not None:
+            r.emit("item_exhausted", f"{hero.name}: {lucky['item']} 눕힘 (자질시험 다시 굴림, 새 결과를 따름)", hero=hero.id, item=lucky["item"])
         env["rolled"] = None
         r.emit("attribute_test", f"{hero.name}: {attr} 시험 방패 {sh} / 능력치 {val} → {'통과' if passed else '실패'} ({env['card']['name_ko']})",
                target=hero.id, attribute=attr, shields=sh, value=val, passed=passed, card=env["card"]["id"])
