@@ -5,17 +5,32 @@ export interface ReachableTarget {
   path: [number, number][];
 }
 
+const HERO_KO_MAP: Record<string, { full: string; short: string }> = {
+  grisban_the_thirsty: { full: "굶주린 그리스반", short: "그리스반" },
+  syndrael: { full: "신드라엘", short: "신드라엘" },
+  tomble_burrowell: { full: "톰블 버로웰", short: "톰블" },
+  jain_fairwood: { full: "제인 페어우드", short: "제인" },
+  avric_albright: { full: "아브릭 올브라이트", short: "아브릭" },
+  ashrian: { full: "애쉬리안", short: "애쉬리안" },
+  widow_tarha: { full: "과부 타르하", short: "타르하" },
+  leoric_of_the_book: { full: "책의 레오릭", short: "레오릭" },
+};
+
 /** 영웅 한글 전체 이름 */
 export function heroNameKo(catalog: StaticCatalog, hero: HeroState): string {
+  const mapped = HERO_KO_MAP[hero.id];
+  if (mapped) return mapped.full;
   const found = catalog.heroes.find((h) => h.id === hero.id);
   return found?.name_ko || hero.name;
 }
 
 /** 보드 말 위에 짧게 표시할 영웅 한글 이름 (예: "굶주린 그리스반" -> "그리스반") */
 export function heroShortKo(catalog: StaticCatalog, hero: HeroState): string {
+  const mapped = HERO_KO_MAP[hero.id];
+  if (mapped) return mapped.short;
   const full = heroNameKo(catalog, hero);
   const parts = full.trim().split(/\s+/);
-  return parts[parts.length - 1] || full;
+  return parts[0] || full;
 }
 
 /** 몬스터 한글 표시 이름 */
