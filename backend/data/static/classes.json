@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "title": "직업 클래스·시작 장비·시작 기술 고정 데이터 (Descent 2nd: First Blood Edition)",
+    "source": "실물 직업 카드 사진 2026-12-14",
+    "key_convention": "키는 영문 snake_case, id는 영문 snake_case",
+    "hands_field": "hands/hands_ko: 장비를 장착하는 데 필요한 손 수 (손 아이콘으로 양손 two_handed / 한손 one_handed 구분)",
+    "terms_source": {
+      "primary": "프로젝트 용어집 2026-12-14(사용자 확정)",
+      "note": "heroes.json meta.terms와 같은 규칙"
+    },
+    "archetype_labels_ko": {
+      "warrior": "전사",
+      "scout": "궁수",
+      "healer": "치유사",
+      "mage": "마법사"
+    },
+    "icon_tokens": {
+      "[서지]": "서지(surge) 아이콘",
+      "[체력]": "하트(데미지/체력) 아이콘",
+      "[피로]": "피로 아이콘",
+      "[행동]": "화살표 아이콘 = 행동(액션)이 필요한 기술/영웅 필살기 (이전 토큰 [기술 사용])",
+      "[힘]": "주먹(힘, Might) 능력치 아이콘",
+      "[지력]": "책(지력, Knowledge) 능력치 아이콘",
+      "[정신력]": "별(정신력, Willpower) 능력치 아이콘",
+      "[감지력]": "눈(감지력, Awareness) 능력치 아이콘",
+      "[방어]": "방어(defense) 아이콘/방어 수치 표기",
+      "[파랑]": "파랑 공격 주사위 (JSON 값은 영문 키 'blue')",
+      "[빨강]": "빨강 파워 주사위 (JSON 값은 영문 키 'red')"
+    },
+    "pending_policy": "사진이 아직 없는 클래스는 pending_classes에 'pending(사진 대기)'로 표시하고 데이터는 비워 둠",
+    "null_policy": "사진·원문에 없는 값(확인되지 않은 영문명)은 null로 두고 note에 이유를 적음",
+    "terms": {
+      "attribute_test": {
+        "en": "attribute test",
+        "primary": "자질시험",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L723, L1146"
+      },
+      "search_token": {
+        "en": "search token",
+        "primary": "수색토큰",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L518, L607, L736"
+      },
+      "exhaust": {
+        "en": "exhaust",
+        "primary": "눕히다",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L824, L884"
+      },
+      "trinket": {
+        "en": null,
+        "primary": "장신구",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [],
+        "en_ref": null,
+        "note": "영문 룰북 u1.txt에서 'trinket' 표기 미발견. 장비 칸 표기로는 'Other'(u1.layout.txt L650)가 있으나 장신구와의 대응은 확인하지 않음"
+      },
+      "power_die": {
+        "en": "power dice",
+        "primary": "파워 주사위",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L1025, L1148"
+      },
+      "familiar": {
+        "en": "Familiar",
+        "primary": "사역마",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [
+          {
+            "term": "동반자",
+            "ref": "ko_rules.pdftotext_layout.txt L58, L194"
+          }
+        ],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L449, L1894"
+      },
+      "pierce": {
+        "en": "Pierce",
+        "primary": "관통",
+        "source": "실물 직업 카드 표기 2026-12-14",
+        "aliases": [
+          {
+            "term": "관통",
+            "ref": "ko_rules.pdftotext_layout.txt L757"
+          }
+        ],
+        "en_ref": "/workspace/descent-pdfs/user/u1.txt L1439"
+      }
+    },
+    "attack_type_icon": "무기 아이콘 색: 빨강 = 근접(melee), 초록 = 원거리(ranged) (사용자 확인 2026-12-14)",
+    "shared_equipment": "여러 클래스가 같은 시작 장비를 쓰면 shared_equipment에 한 번 정의하고, 클래스의 starting_equipment에는 {\"ref\": id}로 참조",
+    "familiars": "클래스의 familiars 배열: 그 클래스가 조종하는 사역마. defense가 빈 배열이면 방어 주사위 없음(사용자 확인), null이면 미확인",
+    "fatigue_cost": "기술 카드 오른쪽 아래 숫자 = 피로 비용. 0은 피로 비용 없음(사용자 확인), null은 미확인",
+    "weapon_traits": "traits: 무기 카드에 함께 적힌 특성 (예: magic). type은 무기 종류 키"
+  },
+  "classes": [
+    {
+      "id": "berserker",
+      "name_ko": "광전사",
+      "name_en": null,
+      "name_en_note": "클래스 영문명 'Berserker'는 영문 룰북 u1.txt와 en_quest.ocr.txt에서 찾지 못해 null",
+      "archetype": "warrior",
+      "archetype_ko": "전사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "chipped_greataxe",
+          "name_ko": "금간 거대도끼",
+          "name_en": "Chipped Greataxe",
+          "name_en_ref": "/workspace/descent-pdfs/user/u1.txt L1405, L1407",
+          "type": "axe",
+          "type_ko": "도끼",
+          "attack_type": "melee",
+          "hands": "two_handed",
+          "hands_ko": "양손",
+          "attack": [
+            "blue",
+            "red"
+          ],
+          "abilities": [
+            {
+              "text_ko": "[서지]: +1[체력]"
+            },
+            {
+              "text_ko": "[서지]: +1[체력]"
+            }
+          ],
+          "note": "양손 표시(손 아이콘)는 사용자 확인 2026-12-14"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "rage",
+          "name_ko": "분노",
+          "name_en": null,
+          "name_en_note": "'Rage'는 한글 룰북 PDF(ko_rules.pdftotext_layout.txt L1110)에만 영문으로 나오고, u1.txt·en_quest.ocr.txt에서는 찾지 못해 null",
+          "fatigue_cost": 1,
+          "text_ko": "[행동]: 근거리 무기를 사용해 한 번 공격한다. 이 공격은 +1[체력]를 얻는다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "knight",
+      "name_ko": "기사",
+      "name_en": null,
+      "name_en_note": "클래스 영문명 'Knight'는 u1.txt(L2722 'Eric Knight' 인명)와 en_quest.ocr.txt(이야기 속 'knight')에 클래스명으로 나오지 않아 null",
+      "archetype": "warrior",
+      "archetype_ko": "전사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "iron_longsword",
+          "name_ko": "철제 장검",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
+          "type": "sword",
+          "type_ko": "검",
+          "attack_type": "melee",
+          "hands": "one_handed",
+          "hands_ko": "한손",
+          "attack": [
+            "blue",
+            "red"
+          ],
+          "abilities": [
+            {
+              "text_ko": "[서지]: 당신은 대상의 방어 주사위 1 개를 강제로 다시 굴리게 할 수 있다."
+            }
+          ],
+          "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14"
+        },
+        {
+          "ref": "wooden_shield"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "oath_of_honor",
+          "name_ko": "명예의 서약",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "[행동]: 당신의 3 칸 이내에 있고, 몬스터가 인접해 있는 다른 영웅을 선택한다. 당신의 영웅 말을 그 몬스터에 인접한 빈 칸에 놓는다. 그리고 그 몬스터를 대상으로 근거리 무기를 써서 한 번 공격한다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "thief",
+      "name_ko": "도적",
+      "card_class_label_ko": "도적",
+      "name_en": null,
+      "name_en_note": "클래스 영문명은 u1.txt·en_quest.ocr.txt에서 찾지 못해 null. id 'thief'는 임시",
+      "archetype": "scout",
+      "archetype_ko": "궁수",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "throwing_dagger",
+          "name_ko": "투척용 단검",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
+          "type": "sword",
+          "type_ko": "검",
+          "attack_type": "ranged",
+          "hands": "one_handed",
+          "hands_ko": "한손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "인접한 몬스터를 공격할 때, +1[체력]를 얻는다."
+            },
+            {
+              "text_ko": "[서지]: +1 사거리"
+            }
+          ],
+          "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14). 장비 타입 '검'은 철제 장검과 같은 카드 표기라 type 키를 sword로 통일 (이전 blade)"
+        },
+        {
+          "id": "lucky_charm",
+          "name_ko": "행운의 부적",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
+          "type": "trinket",
+          "type_ko": "장신구",
+          "slot": "trinket",
+          "slot_ko": "장신구",
+          "attack_type": null,
+          "hands": null,
+          "hands_ko": null,
+          "attack": [],
+          "text_ko": "이 카드를 눕히고 자질시험 한 번을 다시 굴릴 수 있다. 당신은 반드시 새로운 결과에 따라야 한다.",
+          "note": "슬롯 장신구(반지 모양 아이콘). 주사위 없음은 빈 배열. 손 수 해당 없음(hands null)"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "avarice",
+          "name_ko": "탐욕",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "[행동]: 당신의 3 칸 이내에 있는 수색토큰을 수색한다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "wildlander",
+      "name_ko": "와일드랜더",
+      "name_en": null,
+      "name_en_note": "클래스 영문명은 u1.txt·en_quest.ocr.txt에서 찾지 못해 null",
+      "archetype": "scout",
+      "archetype_ko": "궁수",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "yew_shortbow",
+          "name_ko": "주목나무 단궁",
+          "name_en": "Yew Shortbow",
+          "name_en_ref": "/workspace/descent-pdfs/user/u1.txt L1282, L1330",
+          "type": "bow",
+          "type_ko": "활",
+          "attack_type": "ranged",
+          "hands": "two_handed",
+          "hands_ko": "양손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "[서지]: +2 사거리"
+            },
+            {
+              "text_ko": "[서지]: +1[체력]"
+            }
+          ],
+          "note": "양손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "agility",
+          "name_ko": "민첩함",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "몬스터가 당신에 인접한 칸으로 이동해올 때마다, 당신은 이 카드를 사용하여 1 칸 움직일 수 있다; 그리고 그 몬스터는 하던 활동을 계속한다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "disciple",
+      "name_ko": "디사이플",
+      "name_en": null,
+      "name_en_note": "클래스 영문명은 u1.txt·en_quest.ocr.txt에서 찾지 못해 null",
+      "archetype": "healer",
+      "archetype_ko": "치유사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "iron_mace",
+          "name_ko": "철제 메이스",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
+          "type": "hammer",
+          "type_ko": "해머",
+          "attack_type": "melee",
+          "hands": "one_handed",
+          "hands_ko": "한손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "[서지]: 기절",
+              "text_ko_card": "[서지]: 스턴"
+            }
+          ],
+          "note": "한손 표시(손 아이콘)는 사용자 확인 2026-12-14. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+        },
+        {
+          "ref": "wooden_shield",
+          "note": "기사와 동일 카드"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "prayer_of_recovery",
+          "name_ko": "회복의 기도",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "당신의 턴 중에 이 카드를 눕히고 당신 자신이나 인접한 한 영웅을 선택한다. 붉은색 파워 주사위 1 개를 굴린다. 선택된 영웅은 굴려서 나온 [체력]만큼 [체력]를 회복한다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "spiritspeaker",
+      "name_ko": "스피릿스피커",
+      "name_en": null,
+      "name_en_note": "클래스 영문명은 u1.txt·en_quest.ocr.txt에서 찾지 못해 null. 한글 이름은 카드 표기 그대로",
+      "archetype": "healer",
+      "archetype_ko": "치유사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "oak_staff",
+          "name_ko": "오크나무 지팡이",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null",
+          "type": "staff",
+          "type_ko": "지팡이",
+          "attack_type": "melee",
+          "hands": "two_handed",
+          "hands_ko": "양손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "뻗기"
+            },
+            {
+              "text_ko": "[서지]: +1[체력]"
+            }
+          ],
+          "note": "공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14). 손 수(양손) 확인 여부는 요청에 없어 기록하지 않음"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "stoneskin",
+          "name_ko": "스톤스킨",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "당신이나 당신의 3 칸 이내에 있는 영웅이 공격 받을 때, 주사위를 굴리기 전에 이 카드를 눕히고 그 영웅의 방어 굴림에 추가 회색 주사위 1 개를 더한다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "necromancer",
+      "name_ko": "강령술사",
+      "name_en": "Necromancer",
+      "name_en_ref": "/workspace/descent-pdfs/user/u1.txt L452 \"Necromancer's Reanimate\"",
+      "archetype": "mage",
+      "archetype_ko": "마법사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "reapers_scythe",
+          "name_ko": "사신의 낫",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "type": "staff",
+          "type_ko": "지팡이",
+          "traits": [
+            "magic"
+          ],
+          "attack_type": "ranged",
+          "hands": "two_handed",
+          "hands_ko": "양손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "이 무기로 몬스터에게 승리할 때마다, 1[체력]를 회복한다."
+            },
+            {
+              "text_ko": "[서지]: +1 사거리"
+            }
+          ],
+          "note": "요청 표기 magic/staff: type staff, traits [magic]. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "necromancy",
+          "name_ko": "강령술",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 1,
+          "text_ko": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
+          "text_ko_card": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+        }
+      ],
+      "familiars": [
+        {
+          "id": "reanimate",
+          "name_ko": "되살아난 자",
+          "name_en": "Reanimate",
+          "name_en_ref": "/workspace/descent-pdfs/user/u1.txt L452",
+          "speed": 3,
+          "health": 4,
+          "defense": [],
+          "attack_type": "melee",
+          "attack": [
+            "blue",
+            "red"
+          ],
+          "text_ko": "이 사역마는 하나의 말로 처리한다. 하지만 어떠한 [체력]도 회복되지 않는다. 사역마의 활동 중에 공격 행동은 1 번만 가능하다. 이 사역마가 하는 매 공격마다 다음을 얻는다: [서지]: +1[체력]",
+          "text_ko_card": "이 사역마는 하나의 말로 처리한다. 하지만 어떠한 [체력]도 회복되지 않는다. 사역마의 활동 중에 공격 행동은 1 번만 가능하다. 이 사역마가 하는 매 공격마다 다음을 얻는다: [서지]: +1[체력]",
+          "note": "속도 3, 체력 4, 방어 없음(defense 빈 배열)은 사용자 확인 2026-12-14"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    },
+    {
+      "id": "runemaster",
+      "name_ko": "룬마스터",
+      "name_en": null,
+      "name_en_note": "클래스 영문명 'Runemaster'는 u1.txt·en_quest.ocr.txt에서 찾지 못해 null",
+      "archetype": "mage",
+      "archetype_ko": "마법사",
+      "status": "ready",
+      "starting_equipment": [
+        {
+          "id": "arcane_arrow",
+          "name_ko": "신비한 화살",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "type": "rune",
+          "type_ko": "룬",
+          "traits": [
+            "magic"
+          ],
+          "attack_type": "ranged",
+          "hands": "two_handed",
+          "hands_ko": "양손",
+          "attack": [
+            "blue",
+            "yellow"
+          ],
+          "abilities": [
+            {
+              "text_ko": "[서지]: +1 사거리"
+            },
+            {
+              "text_ko": "[서지]: 관통 2"
+            }
+          ],
+          "note": "요청 표기 magic/rune: type rune, traits [magic]. type_ko '룬'은 키 대응 표기. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+        }
+      ],
+      "starting_skills": [
+        {
+          "id": "rune_lore",
+          "name_ko": "룬 지식",
+          "name_en": null,
+          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "fatigue_cost": 0,
+          "text_ko": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
+          "text_ko_card": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
+          "note": "피로 비용 없음(카드에 숫자 없음), 사용자 확인 2026-12-14. fatigue_cost 0 = 피로 비용 없음"
+        }
+      ],
+      "source": "실물 직업 카드 사진 2026-12-14"
+    }
+  ],
+  "shared_equipment": [
+    {
+      "id": "wooden_shield",
+      "name_ko": "나무 방패",
+      "name_en": null,
+      "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null (u1.txt에는 'Iron Shield'만 나옴)",
+      "type": "shield",
+      "type_ko": "방패",
+      "attack_type": null,
+      "hands": "one_handed",
+      "hands_ko": "한손",
+      "attack": [],
+      "text_ko": "방어 주사위를 굴리고 난 뒤에 이 카드를 눕히고 결과에 1[방어]를 더한다.",
+      "note": "한손 표시(손 아이콘)와 [방어] 토큰은 사용자 확인 2026-12-14. 주사위 없음은 빈 배열"
+    }
+  ],
+  "pending_classes": {
+    "status": "none",
+    "count": 0,
+    "archetypes": [],
+    "note": "8개 클래스(전사·궁수·치유사·마법사, 각 2개) 모두 입력"
+  }
+}

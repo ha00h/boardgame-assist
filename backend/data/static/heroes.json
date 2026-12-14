@@ -203,15 +203,20 @@
         ]
       },
       "skill_use_icon": {
-        "en": "Use a Skill",
-        "primary": "[기술 사용]",
-        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "en": "Arrow icon (action required)",
+        "primary": "[행동]",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정), 화살표 토큰 [행동]은 사용자 결정 2026-12-14",
         "aliases": [
+          {
+            "term": "[기술 사용]",
+            "ref": "이전 프로젝트 토큰(2026-12-14, [행동]으로 변경 전)"
+          },
           {
             "term": "스킬 사용",
             "ref": "ko_rules.pdftotext_layout.txt L350-351, L501"
           }
-        ]
+        ],
+        "note": "카드의 화살표 아이콘 토큰. 행동 이름 'Use a Skill'(기술 사용)과는 별개"
       },
       "surge_icon": {
         "en": "Surge",
@@ -236,6 +241,10 @@
           {
             "term": "기절",
             "ref": "ko_rules.pdftotext_layout.txt L896"
+          },
+          {
+            "term": "스턴",
+            "ref": "실물 상태 카드 표기(사용자: 스턴·기절 둘 다 사용, 2026-12-14)"
           }
         ]
       },
@@ -253,15 +262,34 @@
             "ref": "ko_quest.columns.txt L41"
           }
         ]
+      },
+      "skill_use": {
+        "en": "Use a Skill",
+        "primary": "기술 사용",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "스킬 사용",
+            "ref": "ko_rules.pdftotext_layout.txt L350-351, L501"
+          }
+        ],
+        "note": "행동 이름. 화살표 아이콘 토큰 [행동]과 별개"
+      },
+      "immobilized": {
+        "en": "Immobilized",
+        "primary": "이동불가",
+        "source": "실물 상태 카드 표기 2026-12-14",
+        "aliases": [],
+        "name_en_ref": "영문 룰북 u1.txt L1590 키워드 형태 'Immobilize'"
       }
     },
     "icon_tokens": {
       "[서지]": "번개(surge) 아이콘",
       "[체력]": "하트(데미지/체력) 아이콘",
       "[피로]": "피로 아이콘",
-      "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술/영웅 필살기",
       "[빨강]": "빨강 파워 주사위 (영문 원문은 'red power dice'로 적혀 있어 토큰으로 바꾸지 않음)",
-      "[회색]": "회색 방어 주사위 (defense 값은 영문 키 'gray')"
+      "[회색]": "회색 방어 주사위 (defense 값은 영문 키 'gray')",
+      "[행동]": "화살표 아이콘 = 행동(액션)이 필요한 기술/영웅 필살기 (이전 토큰 [기술 사용])"
     },
     "null_policy": "사진·룰북 원문에 없는 값(한글 이름, 한글 번역)은 null로 두고 note에 이유를 적음"
   },
@@ -348,7 +376,7 @@
       },
       "hero_ability_en": "If you are attacked while adjacent to at least one other hero, you may choose an adjacent hero and add the defense pool of that hero to your own.",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: Remove your figure from the map and place a hero token in your space. At the start of your next turn, place your figure in any empty space within 4 spaces of your hero token.",
+      "heroic_feat_en": "[행동]: Remove your figure from the map and place a hero token in your space. At the start of your next turn, place your figure in any empty space within 4 spaces of your hero token.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
@@ -379,7 +407,7 @@
       },
       "hero_ability_en": "When you suffer any amount of [체력] from an attack, you may choose to suffer some or all of that amount as [피로] instead; you cannot suffer [피로] in excess of your Stamina.",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: You may move double your Speed and perform an attack. This attack may be performed before, after, or during this movement.",
+      "heroic_feat_en": "[행동]: You may move double your Speed and perform an attack. This attack may be performed before, after, or during this movement.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
@@ -410,7 +438,7 @@
       },
       "hero_ability_en": "Each hero within 3 spaces of you (including yourself) gains \"[서지]: Recover 1 [체력]\" on all attack rolls.",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: Roll 2 red power dice. Each hero within 3 spaces of you (including yourself) may recover [체력] equal to the [체력] rolled.",
+      "heroic_feat_en": "[행동]: Roll 2 red power dice. Each hero within 3 spaces of you (including yourself) may recover [체력] equal to the [체력] rolled.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
@@ -441,7 +469,7 @@
       },
       "hero_ability_en": "When a minion monster begins its activation adjacent to you, it is Stunned.",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: Choose a monster within 3 spaces of you. Each monster in that monster group is Stunned.",
+      "heroic_feat_en": "[행동]: Choose a monster within 3 spaces of you. Each monster in that monster group is Stunned.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
@@ -472,7 +500,7 @@
       },
       "hero_ability_en": "Once per round, after you roll dice for an attack, you may reroll 1 attack or power die. You must keep the new result.",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: Perform an attack. This attack affects 2 different monsters in your line of sight. 1 attack roll is made but each monster rolls defense dice separately. Both monsters are considered targets of your attack.",
+      "heroic_feat_en": "[행동]: Perform an attack. This attack affects 2 different monsters in your line of sight. 1 attack roll is made but each monster rolls defense dice separately. Both monsters are considered targets of your attack.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
@@ -503,7 +531,7 @@
       },
       "hero_ability_en": "Each monster within 3 spaces of you receives −1 [체력] on all attack rolls (to a minimum of 1).",
       "hero_ability_ko": null,
-      "heroic_feat_en": "[기술 사용]: Perform an attack with a Magic weapon. This attack ignores range and targets each figure adjacent to you. 1 attack roll is made but each figure rolls defense dice separately.",
+      "heroic_feat_en": "[행동]: Perform an attack with a Magic weapon. This attack ignores range and targets each figure adjacent to you. 1 attack roll is made but each figure rolls defense dice separately.",
       "heroic_feat_ko": null,
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",

@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "상태 카드 고정 데이터 (Descent 2nd: First Blood Edition)",
+    "source": "실물 상태 카드 사진 2026-12-14",
+    "key_convention": "키는 영문 snake_case, id는 영문 snake_case",
+    "terms_source": {
+      "primary": "프로젝트 용어집 2026-12-14(사용자 확정)",
+      "note": "heroes.json meta.terms와 같은 규칙"
+    },
+    "terms": {
+      "stunned": {
+        "en": "Stun",
+        "primary": "기절",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "스턴",
+            "ref": "실물 상태 카드 표기(사용자: 스턴·기절 둘 다 사용, 2026-12-14)"
+          },
+          {
+            "term": "기절",
+            "ref": "ko_rules.pdftotext_layout.txt L896"
+          }
+        ]
+      },
+      "immobilized": {
+        "en": "Immobilized",
+        "primary": "이동불가",
+        "source": "실물 상태 카드 표기 2026-12-14",
+        "aliases": []
+      },
+      "diseased": {
+        "en": "Diseased",
+        "primary": "질병",
+        "source": "실물 상태 카드 표기 2026-12-14",
+        "aliases": []
+      },
+      "poisoned": {
+        "en": "Poisoned",
+        "primary": "중독",
+        "source": "실물 상태 카드 표기 2026-12-14",
+        "aliases": []
+      }
+    },
+    "icon_tokens": {
+      "[서지]": "서지(surge) 아이콘",
+      "[체력]": "하트(데미지/체력) 아이콘",
+      "[피로]": "피로 아이콘",
+      "[행동]": "화살표 아이콘 = 행동(액션)이 필요한 기술/영웅 필살기 (이전 토큰 [기술 사용])",
+      "[힘]": "주먹(힘, Might) 능력치 아이콘",
+      "[지력]": "책(지력, Knowledge) 능력치 아이콘",
+      "[정신력]": "별(정신력, Willpower) 능력치 아이콘",
+      "[감지력]": "눈(감지력, Awareness) 능력치 아이콘"
+    },
+    "name_en_policy": "name_en은 영문 룰북(u1.txt)에 해당 표기가 그대로 있을 때만 기록, 없으면 null",
+    "null_policy": "사진·원문에 없는 값은 null로 두고 note에 이유를 적음"
+  },
+  "conditions": [
+    {
+      "id": "diseased",
+      "name_en": null,
+      "name_ko": "질병",
+      "aliases": [],
+      "text_ko": "당신의 턴이 시작할 때, [정신력]을 시험한다. 만약 당신이 통과하면, 이 카드나 토큰을 버린다. 만약 당신이 실패하면, 1[피로]를 받는다. 그리고 이 카드나 토큰을 유지한다.",
+      "trigger": "start_of_your_turn",
+      "test_attribute": "willpower",
+      "on_pass": {
+        "discard": true
+      },
+      "on_fail": {
+        "suffer": {
+          "fatigue": 1
+        },
+        "discard": false
+      },
+      "discard": "시험 통과 시 버림, 실패 시 유지",
+      "name_en_ref": null,
+      "source": "실물 상태 카드 사진 2026-12-14",
+      "note": "시험 능력치 정신력(willpower), 사용자 확인 2026-12-14. name_en: 영문 룰북 u1.txt에는 'Diseased' 표기가 없고 키워드 형태 'Disease'(L1590)만 있어 null"
+    },
+    {
+      "id": "poisoned",
+      "name_en": "Poisoned",
+      "name_ko": "중독",
+      "aliases": [],
+      "text_ko": "당신의 턴이 시작할 때, [힘]을 시험한다. 만약 당신이 통과하면, 이 카드나 토큰을 버린다. 만약 당신이 실패하면, 1[체력]를 받는다. 그리고 이 카드나 토큰을 유지한다.",
+      "trigger": "start_of_your_turn",
+      "test_attribute": "might",
+      "on_pass": {
+        "discard": true
+      },
+      "on_fail": {
+        "suffer": {
+          "damage": 1
+        },
+        "discard": false
+      },
+      "discard": "시험 통과 시 버림, 실패 시 유지",
+      "name_en_ref": "/workspace/descent-pdfs/user/u1.txt L1589 'Poisoned'",
+      "source": "실물 상태 카드 사진 2026-12-14",
+      "note": "시험 능력치 힘(might), 사용자 확인 2026-12-14"
+    },
+    {
+      "id": "immobilized",
+      "name_en": null,
+      "name_ko": "이동불가",
+      "aliases": [],
+      "text_ko": "당신은 이동 행동을 하거나, [피로]를 받고 이동 점수를 얻을 수 없다. 당신의 턴이 끝날 때 이 카드나 토큰을 버린다.",
+      "trigger": null,
+      "test_attribute": null,
+      "on_fail": null,
+      "effect": "이동 행동 불가, 피로를 받고 이동 점수 얻기 불가",
+      "discard": "당신의 턴이 끝날 때 버림",
+      "name_en_ref": null,
+      "source": "실물 상태 카드 사진 2026-12-14",
+      "note": "name_en: 영문 룰북 u1.txt에는 'Immobilized' 표기가 없고 키워드 형태 'Immobilize'(L1590)만 있어 null"
+    },
+    {
+      "id": "stunned",
+      "name_en": null,
+      "name_ko": "기절",
+      "card_title_ko": "스턴",
+      "aliases": [
+        "스턴"
+      ],
+      "text_ko": "[행동]: 이 카드나 토큰을 버린다. 당신의 턴 중 이 카드나 토큰을 가지고 있는 동안에는 이것이 당신이 할 수 있는 유일한 행동이다 (이 카드나 토큰을 버리고 남은 행동이 가능하다).",
+      "trigger": null,
+      "test_attribute": null,
+      "on_fail": null,
+      "effect": "행동으로 이 카드나 토큰을 버리는 것이 유일한 행동",
+      "discard": "[행동]으로 버림",
+      "name_en_ref": null,
+      "source": "실물 상태 카드 사진 2026-12-14",
+      "note": "카드 제목은 '스턴', 용어집 primary는 '기절'. 사용자 결정(2026-12-14)으로 둘 다 사용. name_en: 영문 룰북 u1.txt에는 'Stunned' 표기가 없고 'Stun'(L1523, L1590)만 있어 null"
+    }
+  ]
+}
