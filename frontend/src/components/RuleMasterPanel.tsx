@@ -41,7 +41,7 @@ export const RuleMasterPanel: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => submit(q)}
-            className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-left"
+            className="text-[11px] px-2.5 py-1 rounded-lg rpg-card hover:border-amber-500/60 text-amber-100/85 text-left transition"
           >
             {q}
           </button>
@@ -59,21 +59,21 @@ export const RuleMasterPanel: React.FC = () => {
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="룰이나 카드 효과를 물어보세요..."
-          className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-400"
+          placeholder="고대의 룰 서적에 물어보세요..."
+          className="flex-1 bg-stone-950/90 border border-amber-900/50 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-amber-500"
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold flex items-center gap-1"
+          className="px-3 py-2 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/50 disabled:opacity-40 text-xs font-bold text-amber-50 flex items-center gap-1"
         >
           <Send className="w-3.5 h-3.5" />
-          {loading ? "검색중" : "질문"}
+          {loading ? "탐색중" : "질문"}
         </button>
       </form>
 
       {error && (
-        <div className="rounded-lg bg-rose-950/70 border border-rose-700 p-2.5 text-xs text-rose-200">
+        <div className="rounded-lg bg-rose-950/80 border border-rose-700/80 p-2.5 text-xs text-rose-200">
           {error}
         </div>
       )}
@@ -84,30 +84,30 @@ export const RuleMasterPanel: React.FC = () => {
             key={idx}
             className={`rounded-xl border p-3 text-xs space-y-2 ${
               item.abstained
-                ? "bg-amber-950/40 border-amber-700/70"
-                : "bg-slate-900/90 border-slate-700"
+                ? "bg-amber-950/45 border-amber-600/70"
+                : "rpg-card"
             }`}
           >
-            <div className="font-semibold text-slate-200">Q. {item.question}</div>
+            <div className="font-semibold text-amber-200 font-fantasy">Q. {item.question}</div>
             {item.abstained && (
               <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 text-[10px] font-bold">
                 <AlertTriangle className="w-3 h-3" /> 근거 부족 보류
               </div>
             )}
-            <p className="text-slate-100 leading-relaxed whitespace-pre-wrap">{item.answer}</p>
+            <p className="text-amber-50/90 leading-relaxed whitespace-pre-wrap">{item.answer}</p>
             {item.citations.length > 0 && (
-              <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-800">
+              <div className="flex flex-wrap gap-1 pt-1.5 border-t border-amber-900/40">
                 {item.citations.map((c) => (
                   <span
                     key={c.chunk_id}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-700/60 text-indigo-200 text-[10px]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-950/90 border border-amber-700/50 text-amber-200 text-[10px]"
                   >
-                    <BookOpen className="w-3 h-3" /> {c.label}
+                    <BookOpen className="w-3 h-3 text-amber-400" /> {c.label}
                   </span>
                 ))}
               </div>
             )}
-            <div className="text-[10px] text-slate-500">
+            <div className="text-[10px] text-stone-500">
               유사도 {item.top_dense_score.toFixed(3)} · {item.latency_ms}ms
             </div>
           </div>

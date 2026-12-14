@@ -204,8 +204,8 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                 onClick={() => onSelectHero(h.id)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                   selectedHeroId === h.id
-                    ? "bg-indigo-600 border-indigo-400 text-white"
-                    : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
+                    ? "bg-gradient-to-b from-amber-700 to-amber-900 border-amber-400/70 text-amber-50 shadow"
+                    : "bg-stone-900/90 border-amber-900/40 text-stone-300 hover:border-amber-600/60 hover:text-amber-100"
                 }`}
               >
                 {heroShortKo(catalog, h)}
@@ -218,11 +218,11 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
       )}
 
       {/* 영웅 상태 카드 (완전 한글 + 시각 바) */}
-      <div className="rounded-xl bg-slate-800/80 border border-slate-700 p-3 space-y-2.5">
+      <div className="rounded-xl rpg-card p-3 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="font-bold text-sm text-white">{heroNameKo(catalog, hero)}</div>
-            <div className="text-[11px] text-slate-400">
+            <div className="font-bold text-sm text-amber-100 font-fantasy">{heroNameKo(catalog, hero)}</div>
+            <div className="text-[11px] text-stone-400">
               속도 {hero.speed} · 위치{" "}
               {hero.position ? `(${hero.position[0]}, ${hero.position[1]})` : "쓰러짐"}
             </div>
@@ -291,7 +291,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           type="button"
           disabled={busy || state.active !== null}
           onClick={() => onAction({ type: "start_turn", hero: hero.id })}
-          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm flex items-center justify-center gap-2 shadow"
+          className="w-full py-2.5 rounded-xl bg-gradient-to-b from-emerald-700 to-emerald-900 hover:from-emerald-600 hover:to-emerald-800 border border-emerald-400/50 disabled:opacity-40 font-bold text-sm text-amber-50 flex items-center justify-center gap-2 shadow font-fantasy tracking-wide"
         >
           <Play className="w-4 h-4" /> {heroShortKo(catalog, hero)} 턴 시작
         </button>
@@ -311,7 +311,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
       {isActive && !hero.knocked_out && (
         <div className="space-y-3">
           {/* 이동 패널 (1클릭 자동 경로) */}
-          <div className="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2">
+          <div className="rounded-xl rpg-card p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-amber-300 flex items-center gap-1">
                 <Footprints className="w-3.5 h-3.5" /> 이동 (갈 수 있는 칸 {reachableCount}곳)
@@ -365,7 +365,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                 type="button"
                 disabled={busy || hero.fatigue >= hero.stamina}
                 onClick={() => onAction({ type: "gain_movement", actor: hero.id, fatigue: 1 })}
-                className={`${oneClickMove ? "w-full" : ""} px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-xs font-semibold`}
+                className={`${oneClickMove ? "w-full" : ""} px-3 py-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-900/50 disabled:opacity-40 text-xs font-semibold text-amber-100`}
               >
                 피로 +1 받고 이동력 +1 추가
               </button>
@@ -373,15 +373,15 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           </div>
 
           {/* 공격 & 실물 주사위 눈 + 서지 */}
-          <div className="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2.5">
+          <div className="rounded-xl rpg-card p-3 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-xs text-rose-300 flex items-center gap-1">
+              <span className="font-bold text-xs text-rose-300 font-fantasy flex items-center gap-1">
                 <Crosshair className="w-3.5 h-3.5" /> 공격 &amp; 주사위 눈 입력
               </span>
               <button
                 type="button"
                 onClick={rollRandomDice}
-                className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-stone-950/90 hover:bg-stone-800 border border-amber-700/60 text-[11px] font-semibold text-amber-300 flex items-center gap-1"
               >
                 <Dices className="w-3.5 h-3.5" /> 랜덤 굴리기
               </button>
@@ -391,7 +391,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               <select
                 value={targetMonster?.id || ""}
                 onChange={(e) => onSelectTarget(e.target.value || null)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"
+                className="bg-stone-950/90 border border-amber-900/50 rounded-lg px-2 py-1.5 text-xs text-amber-50"
               >
                 {monsters.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -405,7 +405,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                   setWeaponId(e.target.value);
                   setSelectedSurges([]);
                 }}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"
+                className="bg-stone-950/90 border border-amber-900/50 rounded-lg px-2 py-1.5 text-xs text-amber-50"
               >
                 {weapons.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -438,8 +438,8 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                           onClick={() => setAttackFaces((prev) => ({ ...prev, [idx]: f.face }))}
                           className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
                             picked === f.face
-                              ? "bg-rose-600 border-rose-300 text-white font-bold shadow"
-                              : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
+                              ? "bg-gradient-to-b from-rose-700 to-rose-900 border-amber-300/80 text-amber-50 font-bold shadow"
+                              : "bg-stone-950/90 border-stone-800 text-stone-300 hover:border-amber-700/60"
                           }`}
                         >
                           {faceLabel(f)}
@@ -475,8 +475,8 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                             onClick={() => setDefenseFaces((prev) => ({ ...prev, [idx]: f.face }))}
                             className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
                               picked === f.face
-                                ? "bg-indigo-600 border-indigo-300 text-white font-bold shadow"
-                                : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
+                                ? "bg-gradient-to-b from-amber-700 to-stone-900 border-amber-300/80 text-amber-50 font-bold shadow"
+                                : "bg-stone-950/90 border-stone-800 text-stone-300 hover:border-amber-700/60"
                             }`}
                           >
                             {faceLabel(f)}
@@ -490,7 +490,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             )}
 
             {/* 합계 미리보기 & 서지 선택 */}
-            <div className="rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2 text-[11px] flex items-center justify-between">
+            <div className="rounded-lg bg-stone-950/90 border border-amber-900/50 px-2.5 py-2 text-[11px] flex items-center justify-between">
               {rollPreview.miss ? (
                 <span className="text-rose-400 font-bold">X 눈 — 공격 빗나감!</span>
               ) : (
@@ -533,9 +533,9 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               type="button"
               disabled={busy || !targetMonster}
               onClick={handleAttack}
-              className="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-xs font-bold shadow"
+              className="w-full py-2.5 rounded-lg bg-gradient-to-b from-rose-700 to-rose-950 hover:from-rose-600 hover:to-rose-900 border border-rose-400/50 disabled:opacity-40 text-xs font-bold text-amber-50 shadow font-fantasy tracking-wide"
             >
-              공격 적용
+              ⚔️ 공격 적용
             </button>
           </div>
 
@@ -545,7 +545,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               type="button"
               disabled={busy}
               onClick={() => onAction({ type: "rest", hero: hero.id })}
-              className="py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold"
+              className="py-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-900/50 text-xs font-semibold text-amber-100"
             >
               휴식
             </button>
@@ -553,7 +553,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               type="button"
               disabled={busy}
               onClick={() => onAction({ type: "search", hero: hero.id })}
-              className="py-2 rounded-lg bg-amber-700/80 hover:bg-amber-600 text-xs font-semibold flex items-center justify-center gap-1"
+              className="py-2 rounded-lg bg-gradient-to-b from-amber-700 to-amber-900 hover:from-amber-600 hover:to-amber-800 border border-amber-400/50 text-xs font-semibold text-amber-50 flex items-center justify-center gap-1"
             >
               <Search className="w-3.5 h-3.5" /> 수색
             </button>
@@ -561,7 +561,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               type="button"
               disabled={busy}
               onClick={() => onAction({ type: "end_turn", hero: hero.id })}
-              className="py-2 rounded-lg bg-slate-600 hover:bg-slate-500 text-xs font-bold flex items-center justify-center gap-1"
+              className="py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-bold text-amber-100 flex items-center justify-center gap-1"
             >
               <Square className="w-3 h-3" /> 턴 종료
             </button>
