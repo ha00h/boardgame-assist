@@ -15,3 +15,6 @@
   - SSH 세션에서 docker pull이 자격 증명 저장소 오류로 실패해, 프로젝트 폴더 안 임시 DOCKER_CONFIG로 mysql:8.4를 받음 (자세한 내용은 poc5_summary.md)
 - 다음 할 일: PoC-1 엔진 JSON, PoC-3 RAG
 
+
+## 2026-12-14
+- `backend/data/static/heroes.json` 추가: 영웅 8명 고정 데이터. 출처는 실물 캐릭터 시트 사진(2026-12-14), 한글 용어는 실물 룰북 기준(PDF 번역본 용어는 별칭으로 기록)

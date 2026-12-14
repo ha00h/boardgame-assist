@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "title": "영웅 8명 고정 데이터 (Descent 2nd: First Blood Edition)",
+    "source": "실물 캐릭터 시트 사진 2026-12-14",
+    "verified": "수치는 사용자 확인 완료(2026-12-14). 능력·고유 특색 영문은 사용자 확인 표 원문",
+    "key_convention": "키는 영문 snake_case, id는 DB schema.sql의 hero_key로 쓸 수 있는 영문 snake_case",
+    "terms_source": {
+      "primary": "실물 룰북(사용자 확인, 2026-12-14)",
+      "aliases": "박스 PDF 번역본(ko_rules) + 줄 번호(alias_ref)",
+      "note": "기본 용어는 실물 룰북 기준. primary_source가 적힌 항목은 실물 룰북 표기를 확인하지 않아 PDF 용어를 그대로 둔 것. RAG 검색 시 aliases도 함께 사용"
+    },
+    "terms": {
+      "archetype.warrior": {
+        "primary": "전사",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+      },
+      "archetype.scout": {
+        "primary": "궁사",
+        "aliases": [
+          "탐험가"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+      },
+      "archetype.healer": {
+        "primary": "치유사",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+      },
+      "archetype.mage": {
+        "primary": "마법사",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+      },
+      "archetype": {
+        "primary": "직업부류",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L193 '영웅 직업부류'",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "attribute.might": {
+        "primary": "완력",
+        "aliases": [
+          "힘"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L915"
+      },
+      "attribute.knowledge": {
+        "primary": "지력",
+        "aliases": [
+          "지식"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L916"
+      },
+      "attribute.willpower": {
+        "primary": "의지력",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L918"
+      },
+      "attribute.awareness": {
+        "primary": "감지력",
+        "aliases": [
+          "인지력"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L921"
+      },
+      "speed": {
+        "primary": "속도",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L360-361",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "health": {
+        "primary": "체력",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L360",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "stamina": {
+        "primary": "스태미너",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L361, L364",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "fatigue": {
+        "primary": "피로도",
+        "aliases": [
+          "피로"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L137, L352, L364",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "defense": {
+        "primary": "방어도",
+        "aliases": [
+          "방어"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L361, L366",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "hero_ability": {
+        "primary": "영웅 능력",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L370",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "heroic_feat": {
+        "primary": "영웅 고유 특색",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L380, L896",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "skill_use_icon": {
+        "primary": "[기술 사용]",
+        "aliases": [
+          "스킬 사용"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L350-351, L501"
+      },
+      "surge_icon": {
+        "primary": "[서지]",
+        "aliases": [
+          "번개 아이콘"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L626",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "stunned": {
+        "primary": "기절",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L896",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "minion": {
+        "primary": "부하 몬스터",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L443",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      }
+    },
+    "icon_tokens": {
+      "[서지]": "번개(surge) 아이콘",
+      "[체력]": "하트(데미지/체력) 아이콘",
+      "[피로]": "피로도 아이콘",
+      "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술/고유 특색",
+      "[빨강]": "빨강 파워 주사위 (영문 원문은 'red power dice'로 적혀 있어 토큰으로 바꾸지 않음)",
+      "[회색]": "회색 방어 주사위 (defense 값은 영문 키 'gray')"
+    },
+    "null_policy": "사진·룰북 원문에 없는 값(한글 이름, 한글 번역)은 null로 두고 note에 이유를 적음"
+  },
+  "heroes": [
+    {
+      "id": "grisban_the_thirsty",
+      "name_en": "Grisban the Thirsty",
+      "name_ko": null,
+      "archetype": "warrior",
+      "archetype_ko": "전사",
+      "speed": 3,
+      "health": 14,
+      "stamina": 4,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 5,
+        "knowledge": 2,
+        "willpower": 3,
+        "awareness": 1
+      },
+      "hero_ability_en": "Each time you recover fatigue from performing a rest action, you may also discard 1 Condition card from yourself.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "Use during your turn to perform 1 attack action. This is in addition to your 2 actions on your turn.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "syndrael",
+      "name_en": "Syndrael",
+      "name_ko": null,
+      "archetype": "warrior",
+      "archetype_ko": "전사",
+      "speed": 4,
+      "health": 12,
+      "stamina": 4,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 4,
+        "knowledge": 3,
+        "willpower": 2,
+        "awareness": 2
+      },
+      "hero_ability_en": "If you have not moved during this turn, you recover 2 [피로] at the end of your turn.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "Use during your turn to choose a hero within 3 spaces of you. You and that hero may each immediately perform a move action. This is in addition to the 2 actions each hero receives on his turn.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "tomble_burrowell",
+      "name_en": "Tomble Burrowell",
+      "name_ko": null,
+      "archetype": "scout",
+      "archetype_ko": "궁사",
+      "speed": 4,
+      "health": 8,
+      "stamina": 5,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 1,
+        "knowledge": 2,
+        "willpower": 3,
+        "awareness": 5
+      },
+      "hero_ability_en": "If you are attacked while adjacent to at least one other hero, you may choose an adjacent hero and add the defense pool of that hero to your own.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: Remove your figure from the map and place a hero token in your space. At the start of your next turn, place your figure in any empty space within 4 spaces of your hero token.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "jain_fairwood",
+      "name_en": "Jain Fairwood",
+      "name_ko": null,
+      "archetype": "scout",
+      "archetype_ko": "궁사",
+      "speed": 5,
+      "health": 8,
+      "stamina": 5,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 2,
+        "knowledge": 3,
+        "willpower": 2,
+        "awareness": 4
+      },
+      "hero_ability_en": "When you suffer any amount of [체력] from an attack, you may choose to suffer some or all of that amount as [피로] instead; you cannot suffer [피로] in excess of your Stamina.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: You may move double your Speed and perform an attack. This attack may be performed before, after, or during this movement.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "avric_albright",
+      "name_en": "Avric Albright",
+      "name_ko": null,
+      "archetype": "healer",
+      "archetype_ko": "치유사",
+      "speed": 4,
+      "health": 12,
+      "stamina": 4,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 2,
+        "knowledge": 3,
+        "willpower": 4,
+        "awareness": 2
+      },
+      "hero_ability_en": "Each hero within 3 spaces of you (including yourself) gains \"[서지]: Recover 1 [체력]\" on all attack rolls.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: Roll 2 red power dice. Each hero within 3 spaces of you (including yourself) may recover [체력] equal to the [체력] rolled.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "ashrian",
+      "name_en": "Ashrian",
+      "name_ko": null,
+      "archetype": "healer",
+      "archetype_ko": "치유사",
+      "speed": 5,
+      "health": 10,
+      "stamina": 4,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 2,
+        "knowledge": 2,
+        "willpower": 3,
+        "awareness": 4
+      },
+      "hero_ability_en": "When a minion monster begins its activation adjacent to you, it is Stunned.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: Choose a monster within 3 spaces of you. Each monster in that monster group is Stunned.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "widow_tarha",
+      "name_en": "Widow Tarha",
+      "name_ko": null,
+      "archetype": "mage",
+      "archetype_ko": "마법사",
+      "speed": 4,
+      "health": 10,
+      "stamina": 4,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 2,
+        "knowledge": 4,
+        "willpower": 3,
+        "awareness": 2
+      },
+      "hero_ability_en": "Once per round, after you roll dice for an attack, you may reroll 1 attack or power die. You must keep the new result.",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: Perform an attack. This attack affects 2 different monsters in your line of sight. 1 attack roll is made but each monster rolls defense dice separately. Both monsters are considered targets of your attack.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    },
+    {
+      "id": "leoric_of_the_book",
+      "name_en": "Leoric of the Book",
+      "name_ko": null,
+      "archetype": "mage",
+      "archetype_ko": "마법사",
+      "speed": 4,
+      "health": 8,
+      "stamina": 5,
+      "defense": [
+        "gray"
+      ],
+      "attributes": {
+        "might": 1,
+        "knowledge": 5,
+        "willpower": 2,
+        "awareness": 3
+      },
+      "hero_ability_en": "Each monster within 3 spaces of you receives −1 [체력] on all attack rolls (to a minimum of 1).",
+      "hero_ability_ko": null,
+      "heroic_feat_en": "[기술 사용]: Perform an attack with a Magic weapon. This attack ignores range and targets each figure adjacent to you. 1 attack roll is made but each figure rolls defense dice separately.",
+      "heroic_feat_ko": null,
+      "source": "실물 캐릭터 시트 사진 2026-12-14",
+      "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      }
+    }
+  ]
+}
