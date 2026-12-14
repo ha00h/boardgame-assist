@@ -40,8 +40,38 @@ class GridMap:
     def distance(self, a: Pos, b: Pos) -> int:
         return chebyshev(a, b)
 
+    def los_walls(self) -> set:
+        """시야를 막는 지도 요소(장애물 칸, 지도 밖 칸)."""
+        return set()
+
     def line_of_sight(self, a: Pos, b: Pos, blocked: Iterable[Pos]) -> bool:
-        raise NotImplementedError
+        """룰북 '시야선': 한 칸의 모서리에서 다른 칸의 모서리로 막힌 칸을 지나지 않는 직선이 있으면 보인다.
+        막힌 칸의 가장자리를 따라가면 막힘, 모서리 한 점만 스치면 통과. 인접 칸은 항상 보인다."""
+        if chebyshev(a, b) <= 1:
+            return True
+        walls = {tuple(p) for p in blocked} | set(self.los_walls())
+        walls.discard(a)
+        walls.discard(b)
+        for ca in ((a[0] + i, a[1] + j) for i in (0, 1) for j in (0, 1)):
+            for cb in ((b[0] + i, b[1] + j) for i in (0, 1) for j in (0, 1)):
+                p = (Fraction(ca[0]), Fraction(ca[1]))
+                q = (Fraction(cb[0]), Fraction(cb[1]))
+                if all(self._free(p, q, w) for w in walls):
+                    return True
+        return False
+
+
+    @staticmethod
+    def _free(p, q, w: Pos) -> bool:
+        hit = _clip(p, q, w[0], w[1])
+        if hit is None:
+            return True
+        t0, t1 = hit
+        if t0 == t1:  # 한 점만 닿음: 그 점이 칸의 모서리면 통과
+            x = p[0] + (q[0] - p[0]) * t0
+            y = p[1] + (q[1] - p[1]) * t0
+            return x in (w[0], w[0] + 1) and y in (w[1], w[1] + 1)
+        return False
 
 
 def _clip(p: tuple[Fraction, Fraction], q: tuple[Fraction, Fraction], cx: int, cy: int):
@@ -81,34 +111,57 @@ class RectGrid(GridMap):
     def region(self, name: str) -> frozenset[Pos]:
         return self._regions.get(name, frozenset())
 
+    def los_walls(self) -> set:
+        return set(self.obstacles)
+
     @property
     def exit_cells(self) -> frozenset[Pos]:
         return self._exits
 
-    def line_of_sight(self, a: Pos, b: Pos, blocked: Iterable[Pos]) -> bool:
-        """룰북 '시야선': 한 칸의 모서리에서 다른 칸의 모서리로 막힌 칸을 지나지 않는 직선이 있으면 보인다.
-        막힌 칸의 가장자리를 따라가면 막힘, 모서리 한 점만 스치면 통과. 인접 칸은 항상 보인다."""
-        if chebyshev(a, b) <= 1:
-            return True
-        walls = {tuple(p) for p in blocked} | set(self.obstacles)
-        walls.discard(a)
-        walls.discard(b)
-        for ca in ((a[0] + i, a[1] + j) for i in (0, 1) for j in (0, 1)):
-            for cb in ((b[0] + i, b[1] + j) for i in (0, 1) for j in (0, 1)):
-                p = (Fraction(ca[0]), Fraction(ca[1]))
-                q = (Fraction(cb[0]), Fraction(cb[1]))
-                if all(self._free(p, q, w) for w in walls):
-                    return True
-        return False
 
-    @staticmethod
-    def _free(p, q, w: Pos) -> bool:
-        hit = _clip(p, q, w[0], w[1])
-        if hit is None:
-            return True
-        t0, t1 = hit
-        if t0 == t1:  # 한 점만 닿음: 그 점이 칸의 모서리면 통과
-            x = p[0] + (q[0] - p[0]) * t0
-            y = p[1] + (q[1] - p[1]) * t0
-            return x in (w[0], w[0] + 1) and y in (w[1], w[1] + 1)
-        return False
+class QuestMap(GridMap):
+    """퀘스트 JSON 의 map 항목(칸 목록 + 지도조각 id)으로 만드는 실제 지도.
+
+    - 칸 집합 밖의 칸은 지도 밖(이동 불가, 시야를 막음)
+    - 물 칸은 들어갈 때 이동 점수 2 (룰북 user/u1.txt L2016-2023)
+    - 구역(region): 8A/12A/... 지도조각 id, areas 의 이름(fire_pit, wild_garden, exit, entrance)
+    """
+
+    def __init__(self, cells: dict, water=(), obstacles=(), regions=None, exits=()):
+        self.cells = dict(cells)                      # (x, y) -> 지도조각 id
+        self.water = frozenset(tuple(p) for p in water)
+        self.obstacles = frozenset(tuple(p) for p in obstacles)
+        self._regions = {k: frozenset(tuple(p) for p in v) for k, v in (regions or {}).items()}
+        self._exits = frozenset(tuple(p) for p in exits)
+        xs = [c[0] for c in self.cells]; ys = [c[1] for c in self.cells]
+        self._box = (min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1)
+
+    @classmethod
+    def from_quest(cls, data: dict) -> "QuestMap":
+        m = data["map"]
+        cells = {tuple(c["pos"]): c["tile"] for c in m["cells"]}
+        regions: dict[str, set] = {}
+        for pos, tile in cells.items():
+            regions.setdefault(tile, set()).add(pos)
+        for name, area in m.get("areas", {}).items():
+            regions[name] = {tuple(c) for c in area["cells"]}
+        return cls(cells, water=m["terrain"]["water"]["cells"], obstacles=m["terrain"]["obstacles"]["cells"],
+                   regions=regions, exits=m["exit"]["edge_cells"])
+
+    def passable(self, pos: Pos) -> bool:
+        return tuple(pos) in self.cells and tuple(pos) not in self.obstacles
+
+    def step_cost(self, pos: Pos) -> int:
+        return 2 if tuple(pos) in self.water else 1
+
+    def region(self, name: str) -> frozenset[Pos]:
+        return self._regions.get(name, frozenset())
+
+    @property
+    def exit_cells(self) -> frozenset[Pos]:
+        return self._exits
+
+    def los_walls(self) -> set:
+        x0, x1, y0, y1 = self._box
+        outside = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if (x, y) not in self.cells}
+        return outside | set(self.obstacles)

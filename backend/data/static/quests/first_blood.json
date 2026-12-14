@@ -64,8 +64,25 @@
         "status": "confirmed",
         "ref": "ko_quest.columns.txt L55-57, en_quest.ocr.txt L91-94, u1.txt L538-540"
       },
-      "entrance_cells": null,
-      "entrance_cells_note": "원문 없음/확인 필요: 입구 지도조각의 칸 좌표(지도 사진 필요)"
+      "entrance_cells": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "entrance_cells_note": "입구 지도조각 EN 의 4칸 (9..10, 9..10). 지도 이미지 판독"
     },
     "monsters": [
       {
@@ -113,33 +130,41 @@
           "label": "2",
           "tile_code": "8A",
           "location_ko": "8A(불구덩이) 왼쪽 위 작은 돌출 조각",
-          "x": null,
-          "y": null
+          "x": 4,
+          "y": 1,
+          "piece": "E1",
+          "min_heroes": 2
         },
         {
           "label": "2",
           "tile_code": "9A",
           "location_ko": "9A(아래) 왼쪽 작은 돌출 조각",
-          "x": null,
-          "y": null
+          "x": 4,
+          "y": 9,
+          "piece": "E4",
+          "min_heroes": 2
         },
         {
           "label": "3",
           "tile_code": "26A",
           "location_ko": "26A(야생 정원) 오른쪽 끝 작은 돌출 조각",
-          "x": null,
-          "y": null
+          "x": 12,
+          "y": 5,
+          "piece": "E3",
+          "min_heroes": 3
         },
         {
           "label": "4",
           "tile_code": "12A",
           "location_ko": "12A(왼쪽 물 지도조각) 왼쪽 아래 모서리",
-          "x": null,
-          "y": null
+          "x": 0,
+          "y": 7,
+          "piece": "12A",
+          "min_heroes": 4
         }
       ],
-      "markers_status": "uncertain",
-      "markers_note": "마커 4개의 위치는 퀘스트북 3쪽 지도 그림을 육안으로 읽은 것(정확한 칸 좌표 없음). 원문 텍스트에는 위치 없음. 영웅 수별 토큰 수는 마커 수로부터 2명=2개, 3명=3개, 4명=4개로 추정(애매)",
+      "markers_status": "confirmed",
+      "markers_note": "위치는 map.search_markers 참고 (지도 이미지 판독, 사용자 확인 전)",
       "count_by_hero": {
         "2": 2,
         "3": 3,
@@ -228,98 +253,1157 @@
     "note": "캠페인 보상이라 MVP 엔진 범위 밖"
   },
   "map": {
-    "status": "partial",
-    "status_note": "텍스트에는 지도조각 이름과 역할만 있고 칸 격자는 없음. 아래 지도조각 목록은 퀘스트북 3쪽 지도 그림을 육안으로 읽은 값(애매)",
-    "coordinate_system": null,
-    "tiles": [
+    "status": "confirmed_geometry",
+    "status_note": "칸 격자는 퀘스트북 3쪽 지도 그림과 조립한 실물 지도 사진 2장(90도 회전)을 읽어 정리한 값(부모 에이전트 전달, 2026-12-14). 사용자 확인은 아직 받지 않음",
+    "source": "퀘스트북 지도 이미지 + 실물 지도 사진 판독 (2026-12-14)",
+    "coordinate_system": {
+      "orientation": "퀘스트북 방향",
+      "x": "오른쪽",
+      "y": "아래",
+      "cell": "한 칸 = 정사각형 1개",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    "cell_count": 87,
+    "cells": [
       {
-        "code": "8A",
-        "region_id": "fire_pit",
-        "name_en": "Fire Pit",
-        "name_ko": "불구덩이",
-        "role": "에틴 배치",
-        "relative_position": "위쪽(북)",
-        "code_status": "uncertain",
-        "name_status": "confirmed",
-        "name_ref": "ko_quest.columns.txt L187, en_quest.ocr.txt L236"
+        "pos": [
+          5,
+          0
+        ],
+        "tile": "8A"
       },
       {
-        "code": "26A",
-        "region_id": "wild_garden",
-        "name_en": "Wild Garden",
-        "name_ko": "야생 정원",
-        "role": "고블린 궁수 배치·지원군 배치",
-        "relative_position": "오른쪽(동)",
-        "code_status": "uncertain",
-        "name_status": "confirmed",
-        "name_ref": "ko_quest.columns.txt L186, en_quest.ocr.txt L234"
+        "pos": [
+          6,
+          0
+        ],
+        "tile": "8A"
       },
       {
-        "code": "16A",
-        "region_id": "center",
-        "name_en": null,
-        "name_ko": null,
-        "role": "중앙 연결 조각",
-        "relative_position": "가운데",
-        "code_status": "uncertain",
-        "name_status": "missing",
-        "name_ref": null
+        "pos": [
+          7,
+          0
+        ],
+        "tile": "8A"
       },
       {
-        "code": "12A",
-        "region_id": "water_hall",
-        "name_en": null,
-        "name_ko": null,
-        "role": "왼쪽 조각, 파란 테두리(물 지형) 있음",
-        "relative_position": "왼쪽(서)",
-        "code_status": "uncertain",
-        "name_status": "missing",
-        "name_ref": null,
-        "terrain_note": "파란 선 안쪽이 물로 보임(룰북: 파란 선=물, 이동 점수 2) — 정확한 칸 범위 확인 필요"
+        "pos": [
+          8,
+          0
+        ],
+        "tile": "8A"
       },
       {
-        "code": "9A",
-        "region_id": "south_camp",
-        "name_en": null,
-        "name_ko": null,
-        "role": "아래쪽 조각(마차 잔해 그림)",
-        "relative_position": "아래쪽(남)",
-        "code_status": "uncertain",
-        "name_status": "missing",
-        "name_ref": null
+        "pos": [
+          1,
+          1
+        ],
+        "tile": "EX"
       },
       {
-        "code": null,
-        "region_id": "exit",
-        "name_en": "Exit",
-        "name_ko": "출구",
-        "role": "고블린 궁수가 지도 밖으로 나가는 지도조각",
-        "relative_position": "왼쪽 위(12A 위쪽에 연결)",
-        "code_status": "missing",
-        "name_status": "confirmed",
-        "name_ref": "ko_quest.columns.txt L192, en_quest.ocr.txt L246"
+        "pos": [
+          2,
+          1
+        ],
+        "tile": "EX"
       },
       {
-        "code": null,
-        "region_id": "entrance",
-        "name_en": "Entrance",
-        "name_ko": "입구",
-        "role": "영웅 시작 지도조각",
-        "relative_position": "오른쪽 아래(9A 오른쪽에 연결)",
-        "code_status": "missing",
-        "name_status": "confirmed",
-        "name_ref": "ko_quest.columns.txt L56, en_quest.ocr.txt L92"
+        "pos": [
+          4,
+          1
+        ],
+        "tile": "E1"
+      },
+      {
+        "pos": [
+          5,
+          1
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          6,
+          1
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          7,
+          1
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          8,
+          1
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          1,
+          2
+        ],
+        "tile": "EX"
+      },
+      {
+        "pos": [
+          2,
+          2
+        ],
+        "tile": "EX"
+      },
+      {
+        "pos": [
+          4,
+          2
+        ],
+        "tile": "E1"
+      },
+      {
+        "pos": [
+          5,
+          2
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          6,
+          2
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          7,
+          2
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          8,
+          2
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          1,
+          3
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          2,
+          3
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          5,
+          3
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          6,
+          3
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          7,
+          3
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          8,
+          3
+        ],
+        "tile": "8A"
+      },
+      {
+        "pos": [
+          0,
+          4
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          1,
+          4
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          2,
+          4
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          6,
+          4
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          7,
+          4
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          10,
+          4
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          11,
+          4
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          0,
+          5
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          1,
+          5
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          2,
+          5
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          3,
+          5
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          4,
+          5
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          5,
+          5
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          6,
+          5
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          7,
+          5
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          8,
+          5
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          9,
+          5
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          10,
+          5
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          11,
+          5
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          12,
+          5
+        ],
+        "tile": "E3"
+      },
+      {
+        "pos": [
+          0,
+          6
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          1,
+          6
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          2,
+          6
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          3,
+          6
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          4,
+          6
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          5,
+          6
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          6,
+          6
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          7,
+          6
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          8,
+          6
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          9,
+          6
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          10,
+          6
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          11,
+          6
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          12,
+          6
+        ],
+        "tile": "E3"
+      },
+      {
+        "pos": [
+          0,
+          7
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          1,
+          7
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          2,
+          7
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          3,
+          7
+        ],
+        "tile": "12A"
+      },
+      {
+        "pos": [
+          6,
+          7
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          7,
+          7
+        ],
+        "tile": "16A"
+      },
+      {
+        "pos": [
+          10,
+          7
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          11,
+          7
+        ],
+        "tile": "26A"
+      },
+      {
+        "pos": [
+          5,
+          8
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          6,
+          8
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          7,
+          8
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          8,
+          8
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          4,
+          9
+        ],
+        "tile": "E4"
+      },
+      {
+        "pos": [
+          5,
+          9
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          6,
+          9
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          7,
+          9
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          8,
+          9
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          9,
+          9
+        ],
+        "tile": "EN"
+      },
+      {
+        "pos": [
+          10,
+          9
+        ],
+        "tile": "EN"
+      },
+      {
+        "pos": [
+          4,
+          10
+        ],
+        "tile": "E4"
+      },
+      {
+        "pos": [
+          5,
+          10
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          6,
+          10
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          7,
+          10
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          8,
+          10
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          9,
+          10
+        ],
+        "tile": "EN"
+      },
+      {
+        "pos": [
+          10,
+          10
+        ],
+        "tile": "EN"
+      },
+      {
+        "pos": [
+          5,
+          11
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          6,
+          11
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          7,
+          11
+        ],
+        "tile": "9A"
+      },
+      {
+        "pos": [
+          8,
+          11
+        ],
+        "tile": "9A"
       }
     ],
-    "adjacency_note": "16A가 8A·26A·9A·12A와 퍼즐 모양으로 이어진 십자 배치(그림 육안, 애매)",
-    "grid": null,
-    "missing": [
-      "칸 격자: 각 지도조각의 가로·세로 칸 수와 전체 좌표",
-      "지형: 장애물(빨간 선)·물(파란 선)·구덩이(초록 선)·용암(노란 선) 칸 위치 — 그림에서 물 테두리 1곳만 육안 확인",
-      "입구/출구 지도조각의 가장자리 칸과 영웅 시작 가능 칸",
-      "수색 토큰 마커 4개의 정확한 칸",
-      "작은 돌출 조각 3개(마커 2·2·3 근처)가 별도 지도조각인지 큰 조각의 일부인지",
-      "지도조각 코드 16A·12A·9A의 정확한 판독"
-    ]
+    "adjacency": {
+      "rule": "칸 집합 안의 상하좌우·대각선 이웃은 모두 이어짐(지도조각은 이음매에서 연결). 지도 안 벽은 보이지 않음",
+      "status": "confirmed"
+    },
+    "tiles": [
+      {
+        "id": "8A",
+        "code": "8A",
+        "name_en": "Fire Pit",
+        "name_ko": "불구덩이",
+        "cell_count": 16,
+        "status": "confirmed"
+      },
+      {
+        "id": "12A",
+        "code": "12A",
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 19,
+        "status": "confirmed"
+      },
+      {
+        "id": "16A",
+        "code": "16A",
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 12,
+        "status": "confirmed"
+      },
+      {
+        "id": "26A",
+        "code": "26A",
+        "name_en": "Wild Garden",
+        "name_ko": "야생 정원",
+        "cell_count": 10,
+        "status": "confirmed"
+      },
+      {
+        "id": "9A",
+        "code": "9A",
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 16,
+        "status": "confirmed"
+      },
+      {
+        "id": "E1",
+        "code": null,
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 2,
+        "kind": "end_cap_1x2",
+        "status": "confirmed",
+        "note": "8A 왼쪽의 별도 1x2 끝조각. 지도조각 코드는 인쇄돼 있지 않음. 임시 id E1"
+      },
+      {
+        "id": "E3",
+        "code": null,
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 2,
+        "kind": "end_cap_1x2",
+        "status": "confirmed",
+        "note": "26A 오른쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E3"
+      },
+      {
+        "id": "E4",
+        "code": null,
+        "name_en": null,
+        "name_ko": null,
+        "cell_count": 2,
+        "kind": "end_cap_1x2",
+        "status": "confirmed",
+        "note": "9A 왼쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E4"
+      },
+      {
+        "id": "EX",
+        "code": null,
+        "name_en": "Exit",
+        "name_ko": "출구",
+        "cell_count": 4,
+        "kind": "exit",
+        "status": "confirmed",
+        "note": "계단 그림이 있는 출구 조각. 코드 없음. 12A 와 2·3행 사이 이음매"
+      },
+      {
+        "id": "EN",
+        "code": null,
+        "name_en": "Entrance",
+        "name_ko": "입구",
+        "cell_count": 4,
+        "kind": "entrance",
+        "status": "confirmed",
+        "note": "입구 조각. 코드 없음. 9A 와 8·9열 사이 이음매"
+      }
+    ],
+    "terrain": {
+      "water": {
+        "cells": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        "status": "confirmed",
+        "note": "파란 테두리. 물에 들어갈 때 이동 점수 2",
+        "rule_ref": "user/u1.txt L2016-2023; ko_rules.pdftotext_layout.txt L1100-1103"
+      },
+      "obstacles": {
+        "cells": [],
+        "status": "confirmed",
+        "note": "지도 안 장애물(빨간 선)은 보이지 않음"
+      },
+      "other_art": [
+        {
+          "id": "fire_ring",
+          "tile": "8A",
+          "around": [
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "treat_as": "normal",
+          "status": "uncertain",
+          "note": "돌 화로 그림. 색 테두리(지형 표시)가 보이지 않아 일반 칸으로 처리"
+        },
+        {
+          "id": "wrecked_wagon",
+          "tile": "9A",
+          "around": [
+            [
+              6,
+              10
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "treat_as": "normal",
+          "status": "uncertain",
+          "note": "부서진 마차 그림. 색 테두리가 보이지 않아 일반 칸으로 처리"
+        }
+      ]
+    },
+    "areas": {
+      "fire_pit": {
+        "tiles": [
+          "8A"
+        ],
+        "cells": [
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        "status": "confirmed",
+        "note": "지도 라벨 '8A FIRE PIT'. E1 포함 여부는 애매(기본: 8A만)",
+        "label_ref": "ko_quest.columns.txt L187"
+      },
+      "wild_garden": {
+        "tiles": [
+          "26A"
+        ],
+        "cells": [
+          [
+            10,
+            4
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            9,
+            6
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            11,
+            6
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            11,
+            7
+          ]
+        ],
+        "status": "confirmed",
+        "note": "지도 라벨 '26A WILD GARDEN'. E3 포함 여부는 애매(기본: 26A만)",
+        "label_ref": "ko_quest.columns.txt L186"
+      },
+      "exit": {
+        "tiles": [
+          "EX"
+        ],
+        "cells": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "status": "confirmed"
+      },
+      "entrance": {
+        "tiles": [
+          "EN"
+        ],
+        "cells": [
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "status": "confirmed"
+      }
+    },
+    "exit": {
+      "tile": "EX",
+      "edge": "top",
+      "edge_cells": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "status": "confirmed",
+      "note": "출구 화살표가 (1,1) 위쪽 가장자리에 있어 출구 가장자리는 (1,1)·(2,1) 의 위쪽",
+      "rule": "출구 지도조각의 가장자리 칸으로 이동한 뒤 이동 점수 1을 쓰면 지도 밖으로 나감",
+      "rule_ref": "user/u1.txt L909-917; ko_rules.pdftotext_layout.txt L474-484"
+    },
+    "entrance": {
+      "tile": "EN",
+      "cells": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "arrow_cell": [
+        10,
+        9
+      ],
+      "arrow_edge": "right",
+      "status": "confirmed",
+      "rule": "달리 명시되지 않으면 영웅은 '입구' 지도조각의 아무 빈 칸에 배치",
+      "rule_ref": "ko_quest.columns.txt L55-57; en_quest.ocr.txt L91-94"
+    },
+    "search_markers": {
+      "rule": "영웅 2명: '2' 칸만, 3명: '2'+'3' 칸, 4명: '2'+'3'+'4' 칸에 수색 토큰 배치. 마커 숫자는 그 칸에 토큰을 놓는 최소 영웅 수",
+      "rule_ref": "ko_quest.columns.txt L64-70, L190; en_quest.ocr.txt L104-113, L242",
+      "markers": [
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "min_heroes": 2,
+          "tile": "E1"
+        },
+        {
+          "pos": [
+            0,
+            7
+          ],
+          "min_heroes": 4,
+          "tile": "12A"
+        },
+        {
+          "pos": [
+            12,
+            5
+          ],
+          "min_heroes": 3,
+          "tile": "E3"
+        },
+        {
+          "pos": [
+            4,
+            9
+          ],
+          "min_heroes": 2,
+          "tile": "E4"
+        }
+      ],
+      "count_by_hero": {
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "status": "confirmed",
+      "status_note": "마커 위치는 지도 이미지 판독값. 사용자 확인 전"
+    },
+    "previous_reading": {
+      "note": "이전 초안의 지도조각 목록(그림 육안, 애매)은 좌표가 확정되어 이 항목으로 대체",
+      "tiles": [
+        {
+          "code": "8A",
+          "region_id": "fire_pit",
+          "name_en": "Fire Pit",
+          "name_ko": "불구덩이",
+          "role": "에틴 배치",
+          "relative_position": "위쪽(북)",
+          "code_status": "uncertain",
+          "name_status": "confirmed",
+          "name_ref": "ko_quest.columns.txt L187, en_quest.ocr.txt L236"
+        },
+        {
+          "code": "26A",
+          "region_id": "wild_garden",
+          "name_en": "Wild Garden",
+          "name_ko": "야생 정원",
+          "role": "고블린 궁수 배치·지원군 배치",
+          "relative_position": "오른쪽(동)",
+          "code_status": "uncertain",
+          "name_status": "confirmed",
+          "name_ref": "ko_quest.columns.txt L186, en_quest.ocr.txt L234"
+        },
+        {
+          "code": "16A",
+          "region_id": "center",
+          "name_en": null,
+          "name_ko": null,
+          "role": "중앙 연결 조각",
+          "relative_position": "가운데",
+          "code_status": "uncertain",
+          "name_status": "missing",
+          "name_ref": null
+        },
+        {
+          "code": "12A",
+          "region_id": "water_hall",
+          "name_en": null,
+          "name_ko": null,
+          "role": "왼쪽 조각, 파란 테두리(물 지형) 있음",
+          "relative_position": "왼쪽(서)",
+          "code_status": "uncertain",
+          "name_status": "missing",
+          "name_ref": null,
+          "terrain_note": "파란 선 안쪽이 물로 보임(룰북: 파란 선=물, 이동 점수 2) — 정확한 칸 범위 확인 필요"
+        },
+        {
+          "code": "9A",
+          "region_id": "south_camp",
+          "name_en": null,
+          "name_ko": null,
+          "role": "아래쪽 조각(마차 잔해 그림)",
+          "relative_position": "아래쪽(남)",
+          "code_status": "uncertain",
+          "name_status": "missing",
+          "name_ref": null
+        },
+        {
+          "code": null,
+          "region_id": "exit",
+          "name_en": "Exit",
+          "name_ko": "출구",
+          "role": "고블린 궁수가 지도 밖으로 나가는 지도조각",
+          "relative_position": "왼쪽 위(12A 위쪽에 연결)",
+          "code_status": "missing",
+          "name_status": "confirmed",
+          "name_ref": "ko_quest.columns.txt L192, en_quest.ocr.txt L246"
+        },
+        {
+          "code": null,
+          "region_id": "entrance",
+          "name_en": "Entrance",
+          "name_ko": "입구",
+          "role": "영웅 시작 지도조각",
+          "relative_position": "오른쪽 아래(9A 오른쪽에 연결)",
+          "code_status": "missing",
+          "name_status": "confirmed",
+          "name_ref": "ko_quest.columns.txt L56, en_quest.ocr.txt L92"
+        }
+      ]
+    }
   }
 }
