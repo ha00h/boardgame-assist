@@ -1,0 +1,325 @@
+{
+  "meta": {
+    "title": "퀘스트 정적 데이터: 첫 피 (First Blood)",
+    "status": "초안 — 확인표(/workspace/heroes-static/firstblood_check.md) 사용자 확인 전",
+    "source": "퀘스트북(한글/영문) 텍스트 추출 + 룰북 영문 텍스트 + 퀘스트북 3쪽 지도 그림(육안 판독)",
+    "source_files": {
+      "ko_quest": "/workspace/descent-pdfs/txt/ko_quest.columns.txt",
+      "en_quest": "/workspace/descent-pdfs/txt/en_quest.ocr.txt",
+      "en_rules": "/workspace/descent-pdfs/user/u1.txt",
+      "note": "원문 파일은 저작권 자료라 저장소에 복사하지 않고 줄 번호만 기록함"
+    },
+    "null_policy": "원문에 없는 값은 null, 이유는 note에 '원문 없음/확인 필요'로 표시. 확인 상태(status)는 confirmed(확실) / uncertain(애매) / missing(원문 없음)",
+    "text_policy": "규칙 문장은 요약(summary_ko)으로만 적고 퀘스트북 문장을 그대로 옮기지 않음. 읽어주는 이야기 글은 넣지 않음",
+    "group_limits_source": "monsters.json 의 group_limits (영웅 수별 부하 몬스터/두목 몬스터 최대 수)",
+    "glossary": "프로젝트 용어집 2026-12-14: 부하 몬스터, 두목 몬스터, 몬스터 무리 제한 준수, 피로 토큰 등"
+  },
+  "quest": {
+    "id": "first_blood",
+    "name_ko": "첫 피",
+    "name_en": "First Blood",
+    "kind": "introduction_quest",
+    "encounters": 1,
+    "encounters_status": "confirmed",
+    "encounters_ref": "ko_quest.columns.txt L167 (제목에 '접전' 표시 없음, 안내문 L14-17), en_quest.ocr.txt L17-28",
+    "hero_count": {
+      "min": 2,
+      "max": 4,
+      "status": "confirmed",
+      "ref": "ko_quest.columns.txt L64-70 (수색 토큰 2/3/4명 기준), u1.txt L2088-2091(2인 게임은 영웅 2명 조작)"
+    }
+  },
+  "monsters": {
+    "required_groups": [
+      {
+        "group": "goblin_archer",
+        "ref": "ko_quest.columns.txt L183-184",
+        "ref_en": "en_quest.ocr.txt L229-231",
+        "status": "confirmed"
+      },
+      {
+        "group": "ettin",
+        "ref": "ko_quest.columns.txt L183-184",
+        "ref_en": "en_quest.ocr.txt L229-231",
+        "status": "confirmed"
+      }
+    ],
+    "open_groups": {
+      "included": false,
+      "count": 0,
+      "note": "퀘스트 몬스터 목록에 자율 무리 없음(L183-184, en L231). 자율 무리는 MVP 범위 밖(사용자 결정 2026-12-14)",
+      "status": "confirmed"
+    },
+    "lieutenants": {
+      "list": [],
+      "note": "몬스터 목록에 부관 없음(L183-184). monsters.json quest_usage first_blood.lieutenants 도 []",
+      "status": "confirmed"
+    }
+  },
+  "setup": {
+    "heroes": {
+      "placement": {
+        "tile_role": "entrance",
+        "rule": "달리 명시되지 않으면 영웅은 '입구' 표시 지도조각의 아무 빈 칸에 배치",
+        "status": "confirmed",
+        "ref": "ko_quest.columns.txt L55-57, en_quest.ocr.txt L91-94, u1.txt L538-540"
+      },
+      "entrance_cells": null,
+      "entrance_cells_note": "원문 없음/확인 필요: 입구 지도조각의 칸 좌표(지도 사진 필요)"
+    },
+    "monsters": [
+      {
+        "group": "goblin_archer",
+        "region_id": "wild_garden",
+        "region_name_ko": "야생 정원",
+        "region_name_en": "Wild Garden",
+        "tile_code": "26A",
+        "count": "group_limit",
+        "status": "confirmed",
+        "ref": "ko_quest.columns.txt L186-187, en_quest.ocr.txt L234",
+        "note": "수 = 몬스터 무리 제한(영웅 수별, monsters.json group_limits), 규칙 L45-46/en L63-65. 공간이 모자라면 가까운 빈 칸(L58-62). 한글 번역본 L198은 '야생 공원'으로 오기, 영문은 Wild Garden"
+      },
+      {
+        "group": "ettin",
+        "region_id": "fire_pit",
+        "region_name_ko": "불구덩이",
+        "region_name_en": "Fire Pit",
+        "tile_code": "8A",
+        "count": "group_limit",
+        "status": "confirmed",
+        "ref": "ko_quest.columns.txt L186-187, en_quest.ocr.txt L234-236",
+        "note": "지도 그림의 '8A FIRE PIT' 라벨과 대응(그림 육안)"
+      }
+    ],
+    "mauler": {
+      "group": "ettin",
+      "chosen_by": "overlord",
+      "extra_health_per_hero": 2,
+      "status": "confirmed",
+      "ref": "ko_quest.columns.txt L188-189, en_quest.ocr.txt L238-240",
+      "note": "에틴 중 하나를 오버로드가 고름. 기본 체력에 영웅 1명당 +2. 부하 몬스터/두목 몬스터 중 어느 쪽을 마울러로 고를 수 있는지는 원문에 제한 없음(제한 없다는 해석은 애매)"
+    },
+    "search_tokens": {
+      "rule": "영웅 수에 따라 지도의 '2' 칸(2명), '2'+'3' 칸(3명), '2'+'3'+'4' 칸(4명)에 수색 토큰 배치",
+      "rule_ref": "ko_quest.columns.txt L64-70, en_quest.ocr.txt L104-113",
+      "rule_status": "confirmed",
+      "unique_search_token": {
+        "used": false,
+        "note": "퀘스트 설정에 고유 수색 토큰 언급 없음(L190). 지도에 'x' 표시도 그림에 없음(육안)",
+        "status": "uncertain"
+      },
+      "markers": [
+        {
+          "label": "2",
+          "tile_code": "8A",
+          "location_ko": "8A(불구덩이) 왼쪽 위 작은 돌출 조각",
+          "x": null,
+          "y": null
+        },
+        {
+          "label": "2",
+          "tile_code": "9A",
+          "location_ko": "9A(아래) 왼쪽 작은 돌출 조각",
+          "x": null,
+          "y": null
+        },
+        {
+          "label": "3",
+          "tile_code": "26A",
+          "location_ko": "26A(야생 정원) 오른쪽 끝 작은 돌출 조각",
+          "x": null,
+          "y": null
+        },
+        {
+          "label": "4",
+          "tile_code": "12A",
+          "location_ko": "12A(왼쪽 물 지도조각) 왼쪽 아래 모서리",
+          "x": null,
+          "y": null
+        }
+      ],
+      "markers_status": "uncertain",
+      "markers_note": "마커 4개의 위치는 퀘스트북 3쪽 지도 그림을 육안으로 읽은 것(정확한 칸 좌표 없음). 원문 텍스트에는 위치 없음. 영웅 수별 토큰 수는 마커 수로부터 2명=2개, 3명=3개, 4명=4개로 추정(애매)",
+      "count_by_hero": {
+        "2": 2,
+        "3": 3,
+        "4": 4
+      }
+    },
+    "objective_tokens": {
+      "used": false,
+      "note": "퀘스트 설정·특별룰에 목적 토큰/주민 토큰 언급 없음",
+      "status": "confirmed"
+    },
+    "doors": {
+      "note": "원문 텍스트에 문 언급 없음. 지도 그림에도 문 아이콘 확인 못함(육안, 애매)",
+      "status": "uncertain"
+    },
+    "overlord_start": {
+      "cards_drawn": "영웅 수",
+      "ref": "u1.txt L526-528",
+      "note": "오버로드 카드 15장 기본 덱은 정적 데이터에 없음 — MVP에서는 TODO"
+    }
+  },
+  "special_rules": [
+    {
+      "id": "goblin_escape",
+      "groups": [
+        "goblin_archer"
+      ],
+      "ranks": [
+        "minion",
+        "master"
+      ],
+      "summary_ko": "고블린 궁수(부하 몬스터·두목 몬스터)는 출구(Exit)를 통해 지도 밖으로 나갈 수 있다. 나갈 때마다 오버로드가 자기 구역에 피로 토큰 1개를 놓는다.",
+      "effect": {
+        "overlord_fatigue_tokens_delta": 1
+      },
+      "exit_region_id": "exit",
+      "status": "confirmed",
+      "ref": "ko_quest.columns.txt L192-195, en_quest.ocr.txt L246-250",
+      "mechanics_ref": "지도 밖 이동: u1.txt L909-917 (출구 지도조각 가장자리 칸에서 이동 점수 1 사용)",
+      "note": "한글 용어 '피로도 토큰'(L194), 영문 fatigue token. 영웅의 [피로]와는 다른 오버로드 점수 토큰. 나간 몬스터는 지도에서 제거(돌아오지 않음은 원문에 명시 없음 — 애매)"
+    }
+  ],
+  "reinforcements": {
+    "timing": "end_of_each_overlord_turn",
+    "group": "goblin_archer",
+    "count_max": 1,
+    "optional": true,
+    "rank": null,
+    "rank_note": "원문은 '1명의 고블린 궁수'. 부하 몬스터/두목 몬스터 구분 지정 없음 → 무리 제한 안에서 선택(애매, 확인 필요)",
+    "region_id": "wild_garden",
+    "respect_group_limits": true,
+    "overflow": "closest_empty_space",
+    "status": "confirmed",
+    "ref": "ko_quest.columns.txt L196-199, en_quest.ocr.txt L252-255; 무리 제한 준수·빈칸 규칙 ko L101-124, en L144-159"
+  },
+  "victory": {
+    "heroes": {
+      "condition": "mauler_defeated",
+      "summary_ko": "마울러(에틴 중 하나)가 패배하면 영웅 승리",
+      "status": "confirmed",
+      "ref": "ko_quest.columns.txt L202-208, en_quest.ocr.txt L261-272"
+    },
+    "overlord": {
+      "condition": "overlord_fatigue_tokens_at_least",
+      "value": 5,
+      "summary_ko": "오버로드 구역의 피로 토큰이 5개가 되면 오버로드 승리 (원문 'ever has 5' = 5개가 되는 즉시)",
+      "status": "confirmed",
+      "ref": "ko_quest.columns.txt L209-217, en_quest.ocr.txt L274-291"
+    },
+    "all_heroes_knocked_out": {
+      "outcome": null,
+      "note": "원문 없음/확인 필요: 영웅 전원 쓰러졌을 때의 승패 처리 퀘스트북·룰북 텍스트에 없음",
+      "status": "missing"
+    },
+    "simultaneous": {
+      "outcome": null,
+      "note": "원문 없음: 두 조건이 동시에 성립할 때의 우선순위. 탈출은 이동, 마울러 패배는 공격으로 발생해 한 행동에서 동시 성립하기 어려움",
+      "status": "missing"
+    }
+  },
+  "rewards": {
+    "xp_each_player": 1,
+    "campaign_only": true,
+    "status": "confirmed",
+    "ref": "ko_quest.columns.txt L219-221 (캠페인 전용 설명 L149-155), en_quest.ocr.txt L295-298 (캠페인 전용 설명 L174-183)",
+    "note": "캠페인 보상이라 MVP 엔진 범위 밖"
+  },
+  "map": {
+    "status": "partial",
+    "status_note": "텍스트에는 지도조각 이름과 역할만 있고 칸 격자는 없음. 아래 지도조각 목록은 퀘스트북 3쪽 지도 그림을 육안으로 읽은 값(애매)",
+    "coordinate_system": null,
+    "tiles": [
+      {
+        "code": "8A",
+        "region_id": "fire_pit",
+        "name_en": "Fire Pit",
+        "name_ko": "불구덩이",
+        "role": "에틴 배치",
+        "relative_position": "위쪽(북)",
+        "code_status": "uncertain",
+        "name_status": "confirmed",
+        "name_ref": "ko_quest.columns.txt L187, en_quest.ocr.txt L236"
+      },
+      {
+        "code": "26A",
+        "region_id": "wild_garden",
+        "name_en": "Wild Garden",
+        "name_ko": "야생 정원",
+        "role": "고블린 궁수 배치·지원군 배치",
+        "relative_position": "오른쪽(동)",
+        "code_status": "uncertain",
+        "name_status": "confirmed",
+        "name_ref": "ko_quest.columns.txt L186, en_quest.ocr.txt L234"
+      },
+      {
+        "code": "16A",
+        "region_id": "center",
+        "name_en": null,
+        "name_ko": null,
+        "role": "중앙 연결 조각",
+        "relative_position": "가운데",
+        "code_status": "uncertain",
+        "name_status": "missing",
+        "name_ref": null
+      },
+      {
+        "code": "12A",
+        "region_id": "water_hall",
+        "name_en": null,
+        "name_ko": null,
+        "role": "왼쪽 조각, 파란 테두리(물 지형) 있음",
+        "relative_position": "왼쪽(서)",
+        "code_status": "uncertain",
+        "name_status": "missing",
+        "name_ref": null,
+        "terrain_note": "파란 선 안쪽이 물로 보임(룰북: 파란 선=물, 이동 점수 2) — 정확한 칸 범위 확인 필요"
+      },
+      {
+        "code": "9A",
+        "region_id": "south_camp",
+        "name_en": null,
+        "name_ko": null,
+        "role": "아래쪽 조각(마차 잔해 그림)",
+        "relative_position": "아래쪽(남)",
+        "code_status": "uncertain",
+        "name_status": "missing",
+        "name_ref": null
+      },
+      {
+        "code": null,
+        "region_id": "exit",
+        "name_en": "Exit",
+        "name_ko": "출구",
+        "role": "고블린 궁수가 지도 밖으로 나가는 지도조각",
+        "relative_position": "왼쪽 위(12A 위쪽에 연결)",
+        "code_status": "missing",
+        "name_status": "confirmed",
+        "name_ref": "ko_quest.columns.txt L192, en_quest.ocr.txt L246"
+      },
+      {
+        "code": null,
+        "region_id": "entrance",
+        "name_en": "Entrance",
+        "name_ko": "입구",
+        "role": "영웅 시작 지도조각",
+        "relative_position": "오른쪽 아래(9A 오른쪽에 연결)",
+        "code_status": "missing",
+        "name_status": "confirmed",
+        "name_ref": "ko_quest.columns.txt L56, en_quest.ocr.txt L92"
+      }
+    ],
+    "adjacency_note": "16A가 8A·26A·9A·12A와 퍼즐 모양으로 이어진 십자 배치(그림 육안, 애매)",
+    "grid": null,
+    "missing": [
+      "칸 격자: 각 지도조각의 가로·세로 칸 수와 전체 좌표",
+      "지형: 장애물(빨간 선)·물(파란 선)·구덩이(초록 선)·용암(노란 선) 칸 위치 — 그림에서 물 테두리 1곳만 육안 확인",
+      "입구/출구 지도조각의 가장자리 칸과 영웅 시작 가능 칸",
+      "수색 토큰 마커 4개의 정확한 칸",
+      "작은 돌출 조각 3개(마커 2·2·3 근처)가 별도 지도조각인지 큰 조각의 일부인지",
+      "지도조각 코드 16A·12A·9A의 정확한 판독"
+    ]
+  }
+}
