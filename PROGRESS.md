@@ -96,4 +96,13 @@
   - 깨끗한 한국어 대사 비율: Base 15/40(37.5%) → **LoRA 20/40(50.0%)** (+12.5%p)
   - 순수 생성 JSON 파싱률: Base 39/40(97.5%) → LoRA 30/40(75.0%) (`max_tokens=200` 절단 포함)
   - 응답 시간 중앙값: Base 3,863 ms → **LoRA 3,492 ms**, MLX 피크 메모리: 양쪽 동일 **3.22 GB**.
-- **핵심 PoC 전체(PoC-1~6) 완료**. 다음 할 일: MVP 통합(FastAPI 세션 + WebSocket + React 보드/플레이어 화면).
+- **핵심 PoC 전체(PoC-1~6) 완료**.
+
+## 2026-12-14 (6) — STEP 5 Build 시작: 백엔드 API · WebSocket · MySQL 저장소 (F1/F2/F4/F5 백엔드 완료)
+- `backend/requirements.txt`: FastAPI, Uvicorn, Pydantic, PyMySQL, python-dotenv, httpx, pytest를 `.venv`에 설치.
+- `backend/app/db/repository.py`: Tailscale Docker MySQL 8.4 저장소(`MySQLSessionRepository`: `game_sessions`, `session_heroes`, `session_monsters`, `game_events`, `overlord_logs` 연동 + 이벤트 `replay` 복원) 및 미연결 시 자동 폴백(`InMemorySessionRepository`).
+- `backend/app/ws/manager.py`: 세션별 WebSocket 연결 관리 및 상태 변경 브로드캐스트.
+- `backend/app/api/service.py` & `backend/app/main.py`: FastAPI REST + WebSocket 엔드포인트 완성
+  - `GET /api/health`, `GET /api/static` (87칸 지도·영웅·직업·주사위), `GET/POST /api/sessions`, `GET /api/sessions/{id}`, `POST /api/sessions/{id}/actions`, `POST /api/sessions/{id}/overlord-turn`, `POST /api/chat/rules`, `WS /ws/{session_id}`
+- 테스트 `backend/tests/test_api.py` 5개 추가 (세션 생성·`replay` 복원·불법 행동 400·전체 라운드+오버로드 턴·RAG 답변/보류·WebSocket 실시간 브로드캐스트), `.venv/bin/pytest` 전체 197개 통과.
+- 다음 할 일: 프론트엔드(React + Vite + TypeScript + Tailwind CSS) 2뷰(공용 보드 + 모바일 플레이어) 구현 및 실시간 연결.
