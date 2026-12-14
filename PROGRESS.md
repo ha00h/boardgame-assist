@@ -66,4 +66,5 @@
   - 응답 시간: 평균 6,139 ms / 중앙값 5,892 ms / 최대 11,969 ms (콜드 로드 포함)
   - 라이브 오버로드 1턴 완주: 5마리 전원 LLM 선택(fallback 0), `phase=hero_turn`, `round=2`, `replay` 일치 확인
   - 정성 한계(PoC-6 LoRA 목표): 저체력 영웅 타깃 우선순위 착오(완전 일치 65%), 대사에 중국어 혼입(`仅剩`)·오탈자(`마우스`, `피로 톰`)·아군 마울러 오인·게임 메타 용어("피로 토큰") 노출.
+- 리팩터링(2026-12-14): `llm.py`에서 First Blood 하드코딩 프롬프트를 제거하고, `build_system_prompt(engine)`이 `engine.static.quests[quest_id]`에서 시나리오명·승리 조건·특별 규칙(`summary_ko`)을 동적 주입하도록 변경(시나리오 추가 시 코드 수정 불필요). 단위 테스트 포함 `pytest` 186개 통과.
 - 다음 할 일: PoC-3 Rule Master RAG 착수.

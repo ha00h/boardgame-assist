@@ -8,10 +8,12 @@ from .candidates import (
     state_view,
 )
 from .llm import (
+    BASE_SYSTEM_PROMPT,
     OllamaClient,
     OllamaOverlordSelector,
     OllamaResponse,
     build_decision_schema,
+    build_system_prompt,
 )
 from .turn import (
     CandidateSelector,
@@ -24,6 +26,7 @@ from .turn import (
 )
 
 __all__ = [
+    "BASE_SYSTEM_PROMPT",
     "Candidate",
     "CandidateSelector",
     "Decision",
@@ -33,6 +36,7 @@ __all__ = [
     "OllamaResponse",
     "TurnResult",
     "build_decision_schema",
+    "build_system_prompt",
     "choose_reinforcement",
     "decision_view",
     "execute_candidate",

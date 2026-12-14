@@ -22,20 +22,45 @@ from .turn import Decision
 DEFAULT_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
 
-SYSTEM_PROMPT = (
-    "너는 보드게임 'Descent 2판: First Blood'의 오버로드(악역 지휘관)다.\n"
-    "승리 조건:\n"
-    "- 고블린 궁수가 출구로 탈출해 오버로드 피로 토큰 5개를 모으면 오버로드 승리.\n"
-    "- 마울러(is_mauler=true인 에틴)가 쓰러지면 영웅 승리.\n"
-    "규칙:\n"
+BASE_SYSTEM_PROMPT = (
+    "너는 보드게임 'Descent 2판'의 오버로드(악역 지휘관)다.\n"
+    "공통 규칙:\n"
     "1. 반드시 제공된 candidates 목록에 있는 candidate_id 중 정확히 하나만 고른다.\n"
-    "2. 전략 판단 우선순위: 출구 탈출(escape) 가능 시 최우선, 체력이 낮은 영웅 압박(attack/move_attack), "
-    "출구 접근(move_exit), 마울러 보호 및 영웅 접근(move_hero).\n"
+    "2. 아래 시나리오의 승리 조건과 특별 규칙을 최우선으로 고려해 전략적으로 선택한다.\n"
     "3. reason은 선택한 전략적 이유를 한국어 1문장으로 간결하게 쓴다.\n"
     "4. dialogue는 오버로드다운 위엄 있고 위협적인 한국어 대사 1~2문장으로 쓴다. "
-    "좌표, 주사위 수치, 체력 숫자, 비속어는 쓰지 마라.\n"
+    "좌표, 주사위 수치, 체력 숫자, 게임 규칙 메타 용어(토큰·턴·게임 등), 비속어는 쓰지 마라.\n"
     "5. 반드시 지정된 JSON 객체 하나만 출력하라."
 )
+
+
+def build_system_prompt(engine: Engine) -> str:
+    """현재 엔진에 로드된 퀘스트 JSON에서 시나리오명·승리 조건·특별 규칙을 읽어 시스템 프롬프트를 구성한다."""
+    quest_id = engine.quest.quest_id
+    quest_data = engine.static.quests.get(quest_id)
+    if not quest_data:
+        return BASE_SYSTEM_PROMPT
+
+    q_meta = quest_data.get("quest") or {}
+    name_ko = q_meta.get("name_ko") or quest_id
+    name_en = q_meta.get("name_en")
+    title = f"{name_ko} ({name_en})" if name_en else name_ko
+
+    lines = [BASE_SYSTEM_PROMPT, "", f"[현재 시나리오: {title}]"]
+    victory = quest_data.get("victory") or {}
+    overlord_vic = (victory.get("overlord") or {}).get("summary_ko")
+    heroes_vic = (victory.get("heroes") or {}).get("summary_ko")
+    if overlord_vic:
+        lines.append(f"- 오버로드 승리 조건: {overlord_vic}")
+    if heroes_vic:
+        lines.append(f"- 영웅 승리 조건(패배 주의): {heroes_vic}")
+
+    for rule in quest_data.get("special_rules") or []:
+        summary = rule.get("summary_ko")
+        if summary:
+            lines.append(f"- 특별 규칙: {summary}")
+
+    return "\n".join(lines)
 
 
 def build_decision_schema(
@@ -227,8 +252,9 @@ class OllamaOverlordSelector:
             f"토큰 {state.overlord_fatigue_tokens}/5)"
         )
         user_payload = json.dumps(view, ensure_ascii=False)
+        system_prompt = build_system_prompt(engine)
         messages: list[dict[str, str]] = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {
                 "role": "user",
                 "content": (

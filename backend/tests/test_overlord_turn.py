@@ -8,6 +8,7 @@ from app.overlord import (
     OllamaOverlordSelector,
     OllamaResponse,
     build_decision_schema,
+    build_system_prompt,
     run_overlord_turn,
 )
 
@@ -233,3 +234,29 @@ def test_build_decision_schema_enum_toggle():
     assert with_enum["properties"]["candidate_id"]["enum"] == ["a:wait", "a:escape"]
     without_enum = build_decision_schema(["a:wait", "a:escape"], constrain_enum=False)
     assert "enum" not in without_enum["properties"]["candidate_id"]
+
+
+def test_build_system_prompt_injects_quest_rules_dynamically():
+    eng, _, _ = setup_overlord_turn()
+    fb_prompt = build_system_prompt(eng)
+    assert "첫 피 (First Blood)" in fb_prompt
+    assert "피로 토큰이 5개" in fb_prompt
+    assert "마울러" in fb_prompt
+
+    # 다른 시나리오 JSON이 로드되면 llm.py 수정 없이 해당 시나리오 규칙이 주입된다
+    eng.static.quests["custom_quest"] = {
+        "quest": {"id": "custom_quest", "name_ko": "뚱뚱한 고블린", "name_en": "A Fat Goblin"},
+        "victory": {
+            "overlord": {"summary_ko": "포로 3명을 지하 감옥으로 옮기면 오버로드 승리"},
+            "heroes": {"summary_ko": "부관 스프릭을 쓰러뜨리면 영웅 승리"},
+        },
+        "special_rules": [{"summary_ko": "고블린은 포로를 업고 이동할 수 있다."}],
+    }
+    from app.engine.quest import QuestRules
+
+    eng.quest = QuestRules(quest_id="custom_quest")
+    custom_prompt = build_system_prompt(eng)
+    assert "뚱뚱한 고블린 (A Fat Goblin)" in custom_prompt
+    assert "포로 3명" in custom_prompt
+    assert "부관 스프릭" in custom_prompt
+    assert "첫 피" not in custom_prompt
