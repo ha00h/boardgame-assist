@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "퀘스트 정적 데이터: 첫 피 (First Blood)",
-    "status": "초안 — 확인표(/workspace/heroes-static/firstblood_check.md) 사용자 확인 전",
+    "status": "지도 좌표 사용자 확인 2026-12-14. 퀘스트 규칙은 퀘스트북 줄 번호로 대조",
     "source": "퀘스트북(한글/영문) 텍스트 추출 + 룰북 영문 텍스트 + 퀘스트북 3쪽 지도 그림(육안 판독)",
     "source_files": {
       "ko_quest": "/workspace/descent-pdfs/txt/ko_quest.columns.txt",
@@ -82,7 +82,7 @@
           10
         ]
       ],
-      "entrance_cells_note": "입구 지도조각 EN 의 4칸 (9..10, 9..10). 지도 이미지 판독"
+      "entrance_cells_note": "입구 지도조각 EN 의 4칸 (9..10, 9..10), 사용자 확인 2026-12-14"
     },
     "monsters": [
       {
@@ -94,7 +94,8 @@
         "count": "group_limit",
         "status": "confirmed",
         "ref": "ko_quest.columns.txt L186-187, en_quest.ocr.txt L234",
-        "note": "수 = 몬스터 무리 제한(영웅 수별, monsters.json group_limits), 규칙 L45-46/en L63-65. 공간이 모자라면 가까운 빈 칸(L58-62). 한글 번역본 L198은 '야생 공원'으로 오기, 영문은 Wild Garden"
+        "note": "수 = 몬스터 무리 제한(영웅 수별, monsters.json group_limits), 규칙 L45-46/en L63-65. 공간이 모자라면 가까운 빈 칸(L58-62). 한글 번역본 L198은 '야생 공원'으로 오기, 영문은 Wild Garden",
+        "placement_note": "고블린 궁수는 야생 정원(26A+E3) 안 한 칸씩 (크기 원문 없음, 1칸 처리 — 애매)"
       },
       {
         "group": "ettin",
@@ -105,7 +106,13 @@
         "count": "group_limit",
         "status": "confirmed",
         "ref": "ko_quest.columns.txt L186-187, en_quest.ocr.txt L234-236",
-        "note": "지도 그림의 '8A FIRE PIT' 라벨과 대응(그림 육안)"
+        "note": "지도 그림의 '8A FIRE PIT' 라벨과 대응(그림 육안)",
+        "footprint": [
+          2,
+          2
+        ],
+        "footprint_source": "사용자 확인 2026-12-14",
+        "placement_note": "에틴은 2x2 거대 몬스터. 2x2 칸 전체가 불구덩이(8A+E1) 안에 있어야 함"
       }
     ],
     "mauler": {
@@ -114,7 +121,11 @@
       "extra_health_per_hero": 2,
       "status": "confirmed",
       "ref": "ko_quest.columns.txt L188-189, en_quest.ocr.txt L238-240",
-      "note": "에틴 중 하나를 오버로드가 고름. 기본 체력에 영웅 1명당 +2. 부하 몬스터/두목 몬스터 중 어느 쪽을 마울러로 고를 수 있는지는 원문에 제한 없음(제한 없다는 해석은 애매)"
+      "note": "에틴 중 하나를 오버로드가 고름. 기본 체력에 영웅 1명당 +2. 부하 몬스터/두목 몬스터 중 어느 쪽을 마울러로 고를 수 있는지는 원문에 제한 없음(제한 없다는 해석은 애매). 에틴(마울러 포함)은 2x2",
+      "footprint": [
+        2,
+        2
+      ]
     },
     "search_tokens": {
       "rule": "영웅 수에 따라 지도의 '2' 칸(2명), '2'+'3' 칸(3명), '2'+'3'+'4' 칸(4명)에 수색 토큰 배치",
@@ -164,7 +175,7 @@
         }
       ],
       "markers_status": "confirmed",
-      "markers_note": "위치는 map.search_markers 참고 (지도 이미지 판독, 사용자 확인 전)",
+      "markers_note": "위치는 map.search_markers (사용자 확인 2026-12-14)",
       "count_by_hero": {
         "2": 2,
         "3": 3,
@@ -218,7 +229,8 @@
     "respect_group_limits": true,
     "overflow": "closest_empty_space",
     "status": "confirmed",
-    "ref": "ko_quest.columns.txt L196-199, en_quest.ocr.txt L252-255; 무리 제한 준수·빈칸 규칙 ko L101-124, en L144-159"
+    "ref": "ko_quest.columns.txt L196-199, en_quest.ocr.txt L252-255; 무리 제한 준수·빈칸 규칙 ko L101-124, en L144-159",
+    "region_note": "야생 정원 = 26A + E3 (사용자 확인 2026-12-14)"
   },
   "victory": {
     "heroes": {
@@ -254,7 +266,7 @@
   },
   "map": {
     "status": "confirmed_geometry",
-    "status_note": "칸 격자는 퀘스트북 3쪽 지도 그림과 조립한 실물 지도 사진 2장(90도 회전)을 읽어 정리한 값(부모 에이전트 전달, 2026-12-14). 사용자 확인은 아직 받지 않음",
+    "status_note": "모든 칸 좌표 사용자 확인 2026-12-14 (퀘스트북 지도 이미지·실물 지도 사진 판독 후 확인)",
     "source": "퀘스트북 지도 이미지 + 실물 지도 사진 판독 (2026-12-14)",
     "coordinate_system": {
       "orientation": "퀘스트북 방향",
@@ -880,7 +892,8 @@
     ],
     "adjacency": {
       "rule": "칸 집합 안의 상하좌우·대각선 이웃은 모두 이어짐(지도조각은 이음매에서 연결). 지도 안 벽은 보이지 않음",
-      "status": "confirmed"
+      "status": "confirmed",
+      "source": "사용자 확인 2026-12-14"
     },
     "tiles": [
       {
@@ -889,7 +902,9 @@
         "name_en": "Fire Pit",
         "name_ko": "불구덩이",
         "cell_count": 16,
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14",
+        "note": "불구덩이 구역에 E1 포함"
       },
       {
         "id": "12A",
@@ -897,7 +912,8 @@
         "name_en": null,
         "name_ko": null,
         "cell_count": 19,
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "16A",
@@ -905,7 +921,8 @@
         "name_en": null,
         "name_ko": null,
         "cell_count": 12,
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "26A",
@@ -913,7 +930,9 @@
         "name_en": "Wild Garden",
         "name_ko": "야생 정원",
         "cell_count": 10,
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14",
+        "note": "야생 정원 구역에 E3 포함"
       },
       {
         "id": "9A",
@@ -921,7 +940,8 @@
         "name_en": null,
         "name_ko": null,
         "cell_count": 16,
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "E1",
@@ -931,7 +951,8 @@
         "cell_count": 2,
         "kind": "end_cap_1x2",
         "status": "confirmed",
-        "note": "8A 왼쪽의 별도 1x2 끝조각. 지도조각 코드는 인쇄돼 있지 않음. 임시 id E1"
+        "note": "8A 왼쪽의 별도 1x2 끝조각. 지도조각 코드는 인쇄돼 있지 않음. 임시 id E1",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "E3",
@@ -941,7 +962,8 @@
         "cell_count": 2,
         "kind": "end_cap_1x2",
         "status": "confirmed",
-        "note": "26A 오른쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E3"
+        "note": "26A 오른쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E3",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "E4",
@@ -951,7 +973,8 @@
         "cell_count": 2,
         "kind": "end_cap_1x2",
         "status": "confirmed",
-        "note": "9A 왼쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E4"
+        "note": "9A 왼쪽의 별도 1x2 끝조각. 코드 없음. 임시 id E4",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "EX",
@@ -961,7 +984,8 @@
         "cell_count": 4,
         "kind": "exit",
         "status": "confirmed",
-        "note": "계단 그림이 있는 출구 조각. 코드 없음. 12A 와 2·3행 사이 이음매"
+        "note": "계단 그림이 있는 출구 조각. 코드 없음. 12A 와 2·3행 사이 이음매",
+        "source": "사용자 확인 2026-12-14"
       },
       {
         "id": "EN",
@@ -971,7 +995,8 @@
         "cell_count": 4,
         "kind": "entrance",
         "status": "confirmed",
-        "note": "입구 조각. 코드 없음. 9A 와 8·9열 사이 이음매"
+        "note": "입구 조각. 코드 없음. 9A 와 8·9열 사이 이음매",
+        "source": "사용자 확인 2026-12-14"
       }
     ],
     "terrain": {
@@ -1012,12 +1037,14 @@
         ],
         "status": "confirmed",
         "note": "파란 테두리. 물에 들어갈 때 이동 점수 2",
-        "rule_ref": "user/u1.txt L2016-2023; ko_rules.pdftotext_layout.txt L1100-1103"
+        "rule_ref": "user/u1.txt L2016-2023; ko_rules.pdftotext_layout.txt L1100-1103",
+        "source": "사용자 확인 2026-12-14"
       },
       "obstacles": {
         "cells": [],
         "status": "confirmed",
-        "note": "지도 안 장애물(빨간 선)은 보이지 않음"
+        "note": "지도 안 장애물(빨간 선)은 보이지 않음",
+        "source": "사용자 확인 2026-12-14"
       },
       "other_art": [
         {
@@ -1059,7 +1086,8 @@
     "areas": {
       "fire_pit": {
         "tiles": [
-          "8A"
+          "8A",
+          "E1"
         ],
         "cells": [
           [
@@ -1079,6 +1107,10 @@
             0
           ],
           [
+            4,
+            1
+          ],
+          [
             5,
             1
           ],
@@ -1093,6 +1125,10 @@
           [
             8,
             1
+          ],
+          [
+            4,
+            2
           ],
           [
             5,
@@ -1128,12 +1164,14 @@
           ]
         ],
         "status": "confirmed",
-        "note": "지도 라벨 '8A FIRE PIT'. E1 포함 여부는 애매(기본: 8A만)",
+        "source": "사용자 확인 2026-12-14",
+        "note": "불구덩이 = 8A + 끝조각 E1 (사용자 확인 2026-12-14). 에틴 시작 구역, 수색 토큰 마커 '2'(4,1)가 E1 위",
         "label_ref": "ko_quest.columns.txt L187"
       },
       "wild_garden": {
         "tiles": [
-          "26A"
+          "26A",
+          "E3"
         ],
         "cells": [
           [
@@ -1157,6 +1195,10 @@
             5
           ],
           [
+            12,
+            5
+          ],
+          [
             9,
             6
           ],
@@ -1169,6 +1211,10 @@
             6
           ],
           [
+            12,
+            6
+          ],
+          [
             10,
             7
           ],
@@ -1178,7 +1224,8 @@
           ]
         ],
         "status": "confirmed",
-        "note": "지도 라벨 '26A WILD GARDEN'. E3 포함 여부는 애매(기본: 26A만)",
+        "source": "사용자 확인 2026-12-14",
+        "note": "야생 정원 = 26A + 끝조각 E3 (사용자 확인 2026-12-14). 고블린 궁수 시작·지원군 구역, 수색 토큰 마커 '3'(12,5)가 E3 위",
         "label_ref": "ko_quest.columns.txt L186"
       },
       "exit": {
@@ -1203,7 +1250,8 @@
             2
           ]
         ],
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14"
       },
       "entrance": {
         "tiles": [
@@ -1227,7 +1275,8 @@
             10
           ]
         ],
-        "status": "confirmed"
+        "status": "confirmed",
+        "source": "사용자 확인 2026-12-14"
       }
     },
     "exit": {
@@ -1246,7 +1295,8 @@
       "status": "confirmed",
       "note": "출구 화살표가 (1,1) 위쪽 가장자리에 있어 출구 가장자리는 (1,1)·(2,1) 의 위쪽",
       "rule": "출구 지도조각의 가장자리 칸으로 이동한 뒤 이동 점수 1을 쓰면 지도 밖으로 나감",
-      "rule_ref": "user/u1.txt L909-917; ko_rules.pdftotext_layout.txt L474-484"
+      "rule_ref": "user/u1.txt L909-917; ko_rules.pdftotext_layout.txt L474-484",
+      "source": "사용자 확인 2026-12-14"
     },
     "entrance": {
       "tile": "EN",
@@ -1275,7 +1325,8 @@
       "arrow_edge": "right",
       "status": "confirmed",
       "rule": "달리 명시되지 않으면 영웅은 '입구' 지도조각의 아무 빈 칸에 배치",
-      "rule_ref": "ko_quest.columns.txt L55-57; en_quest.ocr.txt L91-94"
+      "rule_ref": "ko_quest.columns.txt L55-57; en_quest.ocr.txt L91-94",
+      "source": "사용자 확인 2026-12-14"
     },
     "search_markers": {
       "rule": "영웅 2명: '2' 칸만, 3명: '2'+'3' 칸, 4명: '2'+'3'+'4' 칸에 수색 토큰 배치. 마커 숫자는 그 칸에 토큰을 놓는 최소 영웅 수",
@@ -1320,7 +1371,8 @@
         "4": 4
       },
       "status": "confirmed",
-      "status_note": "마커 위치는 지도 이미지 판독값. 사용자 확인 전"
+      "status_note": "위치 사용자 확인 2026-12-14",
+      "source": "사용자 확인 2026-12-14"
     },
     "previous_reading": {
       "note": "이전 초안의 지도조각 목록(그림 육안, 애매)은 좌표가 확정되어 이 항목으로 대체",
@@ -1404,6 +1456,7 @@
           "name_ref": "ko_quest.columns.txt L56, en_quest.ocr.txt L92"
         }
       ]
-    }
+    },
+    "user_confirmed": "사용자 확인 2026-12-14"
   }
 }

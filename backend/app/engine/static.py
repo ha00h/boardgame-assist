@@ -81,6 +81,8 @@ class StaticData:
             "speed": speed, "max_health": health, "defense": list(defense),
             "attack": list(src["attack"]) if "attack" in src else list(mo_top["attack"]),
             "attack_type": mo_top["attack_type"], "abilities": abilities, "attributes": attributes,
+            # 크기: footprint 가 없으면(원문 없음) 1칸으로 처리한다 (애매 — monsters.json size_note)
+            "size": mo_top.get("size"), "footprint": list(mo_top["footprint"]) if mo_top.get("footprint") else [1, 1],
         }
 
 

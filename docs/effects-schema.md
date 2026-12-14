@@ -58,6 +58,7 @@
 | recover_fatigue | amount, [target] | [피로] N 회복 |
 | defense_bonus | amount | 방어 결과에 N[방어] 추가 (나무 방패) |
 | reach | - | 뻗기: 근접이 2칸까지 |
+| blast | - | 폭발: 대상 칸에 인접한 모든 말(아군 포함)이 같은 공격 결과를 받고 방어는 따로 굴림, 한 말은 한 번만 (u1.txt L1431-1437). 입력 blast_defense. 공격자 자신은 제외(애매) |
 | attack | weapon_attack_type, [bonus_damage] | [행동]으로 해당 무기 공격 (분노) |
 | custom | todo, text_ko | 아직 자동 처리 안 함. 원문 보존, 공격 기록의 `manual` 로 남음 |
 

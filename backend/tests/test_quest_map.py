@@ -28,7 +28,7 @@ def qbuild(engine, n=2):
     ent = [(9, 9), (10, 9), (9, 10), (10, 10)]
     heroes = [{"hero_id": h, "class_id": c, "position": ent[i]} for i, (h, c) in enumerate(pairs)]
     monsters = []
-    cells = {"goblin_archer": [(10, 5), (11, 5), (10, 6), (11, 6), (9, 5)], "ettin": [(6, 1), (7, 1), (6, 2)]}
+    cells = {"goblin_archer": [(10, 5), (11, 5), (10, 6), (11, 6), (9, 5)], "ettin": [(5, 0), (7, 0), (5, 2)]}      # 에틴은 2x2: position 은 좌상단 칸
     cur = {"goblin_archer": 0, "ettin": 0}
     for g in ("goblin_archer", "ettin"):
         mn, ms = engine.static.group_limit(g, n)
@@ -42,7 +42,8 @@ def qbuild(engine, n=2):
 def test_map_cells_and_regions(qmap):
     assert len(qmap.cells) == 87
     assert qmap.cells[(5, 0)] == "8A" and qmap.cells[(1, 1)] == "EX" and qmap.cells[(12, 5)] == "E3"
-    assert len(qmap.region("fire_pit")) == 16 and len(qmap.region("wild_garden")) == 10
+    assert len(qmap.region("fire_pit")) == 18 and len(qmap.region("wild_garden")) == 12      # 8A+E1, 26A+E3
+    assert {(4, 1), (4, 2)} <= qmap.region("fire_pit") and {(12, 5), (12, 6)} <= qmap.region("wild_garden")
     assert qmap.region("entrance") == {(9, 9), (10, 9), (9, 10), (10, 10)}
     assert qmap.exit_cells == {(1, 1), (2, 1)}
     assert qmap.passable((6, 5)) and not qmap.passable((0, 0)) and not qmap.passable((3, 3))
@@ -52,7 +53,7 @@ def test_map_cells_and_regions(qmap):
 
 def test_setup_on_real_map(qengine):
     s, _ = qbuild(qengine)
-    assert s.heroes[G].position == (9, 9) and s.monsters["ettin_1"].position == (6, 1)
+    assert s.heroes[G].position == (9, 9) and s.monsters["ettin_1"].position == (5, 0)
     heroes = [{"hero_id": G, "class_id": "berserker", "position": (5, 8)},
               {"hero_id": J, "class_id": "wildlander", "position": (10, 9)}]
     with pytest.raises(RuleError, match="입구"):

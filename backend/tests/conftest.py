@@ -4,7 +4,8 @@ import pytest
 from app.engine import Engine, RectGrid, load_static
 
 ENTRANCE = [(0, 6), (1, 6), (0, 7), (1, 7)]
-FIRE_PIT = [(x, y) for x in range(10, 13) for y in range(0, 2)]
+FIRE_PIT = [(x, y) for x in range(8, 13) for y in range(0, 4)]
+ETTIN_ANCHORS = [(8, 0), (10, 0), (8, 2), (10, 2)]   # 에틴은 2x2 거대 몬스터
 WILD_GARDEN = [(x, y) for x in range(11, 14) for y in range(4, 7)]
 EXIT = (13, 0)
 
@@ -30,7 +31,7 @@ def build(engine, pairs, mauler="ettin_1"):
     """pairs: [(hero_id, class_id)] -> (state, events). 몬스터는 무리 구성대로 자동 배치."""
     n = len(pairs)
     heroes = [{"hero_id": h, "class_id": c, "position": ENTRANCE[i]} for i, (h, c) in enumerate(pairs)]
-    cells_of = {"goblin_archer": WILD_GARDEN, "ettin": FIRE_PIT}
+    cells_of = {"goblin_archer": WILD_GARDEN, "ettin": ETTIN_ANCHORS}
     monsters = []
     for g in ("goblin_archer", "ettin"):
         mn, ms = engine.static.group_limit(g, n)
@@ -52,6 +53,9 @@ def put(s, actor_id, pos):
     """테스트용: 말을 직접 옮긴다 (상태 복사본 수정)."""
     a = s.heroes.get(actor_id) or s.monsters.get(actor_id)
     a.position = pos
+    if actor_id in s.monsters:   # 거대 몬스터는 pos 를 좌상단 칸으로 보고 점유 칸을 다시 만든다
+        w, h = a.footprint
+        a.cells = [(pos[0] + i, pos[1] + j) for j in range(h) for i in range(w)]
 
 
 def do(engine, s, **action):

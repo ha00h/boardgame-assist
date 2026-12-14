@@ -14,7 +14,7 @@ from .effects import AttackCtx, check_condition, resolve_block
 from .errors import RuleError
 from .grid import GridMap, Pos, chebyshev
 from .quest import QuestRules
-from .state import GameState, Hero, Monster, reduce_event, replay as _replay
+from .state import GameState, Hero, Monster, occupied, reduce_event, replay as _replay
 from .static import StaticData
 
 COND_KO = {"diseased": "질병", "poisoned": "중독", "immobilized": "이동불가", "stunned": "기절"}
@@ -132,21 +132,24 @@ class Engine:
             if g not in st.monsters and g not in st.lieutenants:
                 raise RuleError(f"알 수 없는 몬스터 무리입니다: {g}")
             p = _pos(m["position"])
-            self._check_free_cell(p, used)
+            prof = st.monster_profile(g, rank, n)
+            # 거대 몬스터: position 은 좌상단 칸, 점유하는 모든 칸이 비어 있고 지도 안이며 구역 안에 있어야 한다
+            cells = self._rect(p, prof["footprint"], bool(m.get("rotate")))
+            for c in cells:
+                self._check_free_cell(c, used)
             region = self.grid.region(q.spawn_regions[g]) if g in q.spawn_regions else frozenset()
-            if region and p not in region:
-                raise RuleError(f"{g} 은(는) 지정된 구역({q.spawn_regions[g]})에 배치해야 합니다.")
-            used.add(p)
+            if region and any(c not in region for c in cells):
+                raise RuleError(f"{g} 은(는) 점유하는 모든 칸이 지정된 구역({q.spawn_regions[g]}) 안에 있어야 합니다.")
+            used.update(cells)
             per_group[g] = per_group.get(g, 0) + 1
             counts[(g, rank)] = counts.get((g, rank), 0) + 1
-            prof = st.monster_profile(g, rank, n)
             mid = f"{g}_{per_group[g]}"
             is_m = mid == mauler
             if is_m:
                 if g != q.mauler_group or q.mauler_extra_health_per_hero is None:
                     raise RuleError("마울러로 지정할 수 없는 몬스터입니다.")
                 prof["max_health"] += q.mauler_extra_health_per_hero * n
-            snap = {"id": mid, "position": list(p), "is_mauler": is_m, **prof}
+            snap = {"id": mid, "position": list(p), "cells": [list(c) for c in cells], "is_mauler": is_m, **prof}
             r.emit("monster_added", f"몬스터 배치: {prof['name']} ({mid})", monster=snap, mauler=is_m)
         for g in q.required_groups:
             mn, ms = st.group_limit(g, n)
@@ -183,9 +186,20 @@ class Engine:
     @staticmethod
     def _figures(s: GameState) -> dict[Pos, str]:
         """지도 위 말 (쓰러진 영웅의 토큰은 빈 칸으로 취급)."""
-        out = {m.position: m.id for m in s.monsters.values()}
+        out = {c: m.id for m in s.monsters.values() for c in occupied(m)}
         out.update({h.position: h.id for h in s.heroes.values() if h.position is not None})
         return out
+
+    @staticmethod
+    def _rect(anchor: Pos, dims, rotate: bool = False) -> list[Pos]:
+        """좌상단 칸 anchor 에서 시작하는 가로 x 세로 직사각형 칸 목록 (rotate 면 가로·세로 맞바꿈)."""
+        w, h = (dims[1], dims[0]) if rotate else (dims[0], dims[1])
+        return [(anchor[0] + i, anchor[1] + j) for j in range(h) for i in range(w)]
+
+    @staticmethod
+    def _dims(cells: list[Pos]) -> tuple[int, int]:
+        xs, ys = [c[0] for c in cells], [c[1] for c in cells]
+        return max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
 
     @staticmethod
     def _need_phase(s: GameState, phase: str) -> None:
@@ -377,7 +391,22 @@ class Engine:
             raise RuleError("이동 경로가 비어 있습니다.")
         mp = s.movement_points + (actor.speed if new_action else 0)
         figs = self._figures(s)
-        cur, cost = actor.position, 0
+        large = (not is_hero) and len(actor.cells) > 1
+        start = actor.position
+        if large:
+            # 거대 몬스터: 점유한 칸 중 하나를 골라 한 칸짜리 말처럼 센다 (u1 L1746-1748, ko L984-986)
+            if exit_map:
+                if actor.group not in self.quest.escape_groups:
+                    raise RuleError("이 말은 출구로 지도 밖에 나갈 수 없습니다.")
+                raise RuleError("거대 몬스터가 출구로 나가는 규칙은 원문에 없어 지원하지 않습니다 (애매 TODO).")
+            if a.get("from_cell") is None:
+                raise RuleError("거대 몬스터는 점유한 칸 중 이동을 세기 시작할 칸(from_cell)을 골라야 합니다.")
+            start = _pos(a["from_cell"])
+            if start not in actor.cells:
+                raise RuleError(f"from_cell {list(start)} 은(는) 이 몬스터가 점유한 칸이 아닙니다.")
+            if a.get("place") is None:
+                raise RuleError("거대 몬스터는 이동을 마치고(잠시 멈출 때도) 놓을 위치(place: 좌상단 칸)를 알려 주세요.")
+        cur, cost = start, 0
         for p in path:
             if chebyshev(cur, p) != 1:
                 raise RuleError(f"{list(cur)} 에서 {list(p)} 로는 한 칸씩(대각선 포함) 이동해야 합니다.")
@@ -393,6 +422,19 @@ class Engine:
             cur = p
         if path and cur in figs and figs[cur] != actor.id:
             raise RuleError(f"{list(cur)} 에서 이동을 끝낼 수 없습니다 (다른 말이 있음).")
+        new_cells: list[Pos] | None = None
+        if large:
+            # 이동이 끝난(또는 잠시 멈춘) 칸을 포함하도록 다시 키워 놓는다. 방향은 바꿀 수 있다.
+            # 지도 밖·장애물·다른 말과 겹치면 그 칸에서 끝낼 수 없다 (u1 L1750-1754, ko L986-990).
+            # 물 칸에는 이동 점수 없이 놓을 수 있다 (u1 L2023-2026, ko L1103-1105) → 여기서 step_cost 를 세지 않는다.
+            new_cells = self._rect(_pos(a["place"]), self._dims(actor.cells), bool(a.get("rotate")))
+            if cur not in new_cells:
+                raise RuleError(f"이동이 끝난 칸 {list(cur)} 을(를) 포함하도록 거대 몬스터를 놓아야 합니다.")
+            for c in new_cells:
+                if not self.grid.passable(c):
+                    raise RuleError(f"거대 몬스터를 그 위치에 놓을 수 없습니다: {list(c)} 이(가) 지도 밖이거나 막힌 칸입니다.")
+                if figs.get(c) not in (None, actor.id):
+                    raise RuleError(f"거대 몬스터를 그 위치에 놓을 수 없습니다: {list(c)} 에 다른 말이 있습니다.")
         if exit_map:
             if is_hero or actor.group not in self.quest.escape_groups:
                 raise RuleError("이 말은 출구로 지도 밖에 나갈 수 없습니다.")
@@ -404,8 +446,11 @@ class Engine:
             self._spend_action(r, actor, "이동")
             r.emit("movement_gained", f"{self._name(s, actor.id)}: 이동 점수 +{actor.speed}", actor=actor.id, points=actor.speed)
         if path:
+            extra = {}
+            if new_cells is not None:
+                extra = {"anchor": list(_pos(a["place"])), "cells": [list(c) for c in new_cells], "from_cell": list(start)}
             r.emit("moved", f"{self._name(s, actor.id)}: {list(path[-1])} 로 이동 (점수 {cost})", actor=actor.id,
-                   path=[list(p) for p in path], to=list(path[-1]), cost=cost)
+                   path=[list(p) for p in path], to=list(path[-1]), cost=cost, **extra)
         if exit_map:
             r.emit("movement_gained", "지도 밖으로 나감: 이동 점수 1 사용", actor=actor.id, points=-1)
             r.emit("monster_removed", f"{self._name(s, actor.id)} 출구로 탈출", monster=actor.id, reason="escaped")
@@ -527,7 +572,15 @@ class Engine:
             abilities = self._monster_abilities(att)
             facts = {"target_adjacent": False, "weapon_type": None, "weapon_traits": [], "weapon_attack_type": attack_type}
             hands_note = "몬스터 공격"
-        dist = self.grid.distance(att.position, tgt.position)
+        # 거대 몬스터: 공격자·대상이 점유한 어느 칸에서든 잰다. 대상 칸은 선언해야 한다 (u1 L1263-1270, ko L672-678)
+        tcs = occupied(tgt)
+        if a.get("target_cell") is not None:
+            tcell = _pos(a["target_cell"])
+            if tcell not in tcs:
+                raise RuleError(f"선언한 칸 {list(tcell)} 에 대상이 없습니다.")
+            tcs = [tcell]
+        pairs = sorted(((self.grid.distance(ac, tc), ac, tc) for ac in occupied(att) for tc in tcs))
+        dist = pairs[0][0]
         facts["target_adjacent"] = dist <= 1
         # 자동 적용 효과(passive/on_attack)
         ctx = AttackCtx()
@@ -547,13 +600,25 @@ class Engine:
         reach = ctx.reach
         if attack_type == "melee" and not (dist <= 1 or (reach and dist <= 2)):
             raise RuleError("근접 공격은 인접한 대상에게만 할 수 있습니다." + (" (뻗기는 2칸까지)" if reach else ""))
-        if dist > 1:
+        cand = [x for x in pairs if attack_type != "melee" or x[0] <= (2 if reach else 1)]
+        figs_now = self._figures(s)
+        own = set(occupied(att))
+        chosen_pair = None
+        for d_, ac, tc in cand:
+            if d_ <= 1:
+                chosen_pair = (d_, ac, tc)
+                break
             los = a.get("line_of_sight")
             if los is None:
-                blockers = [p for p in self._figures(s) if p not in (att.position, tgt.position)]
-                los = self.grid.line_of_sight(att.position, tgt.position, blockers)
-            if not los:
-                raise RuleError("대상이 시야선에 들어오지 않습니다.")
+                # 막힌 칸 = 피겨가 있는 칸 (u1 L1292-1296). 공격자 자신의 칸은 제외 (거대 몬스터 자기 칸 — 애매)
+                blockers = [p for p in figs_now if p not in own and p != tc]
+                los = self.grid.line_of_sight(ac, tc, blockers)
+            if los:
+                chosen_pair = (d_, ac, tc)
+                break
+        if chosen_pair is None:
+            raise RuleError("대상이 시야선에 들어오지 않습니다.")
+        dist, _ac, tcell = chosen_pair
         dice = self._dice(a.get("dice"), list(atk_dice_colors), "공격", "attack")
         defense = self._dice(a.get("defense"), list(tgt.defense), "방어", "defense")
         # 서지 선택(플레이어 입력)
@@ -604,6 +669,26 @@ class Engine:
         shields = sum(d.get("shield", 0) for d in defense) + dctx.defense_bonus
         eff_def = max(0, shields - (0 if reason else ctx.pierce))
         net = 0 if reason else max(0, total_dmg - eff_def)
+        # 폭발: 대상 칸에 인접한 칸의 모든 말(아군 포함)이 같은 공격 결과를 받고 방어는 따로 굴린다. 한 말은 한 번만 (u1 L1431-1437)
+        # 공격자 자신은 제외한다 (원문에 명시 없음 — 애매). 폭발 피해자의 방어 장비 사용은 아직 지원하지 않음.
+        blast_hits: list[tuple[Any, int]] = []
+        if ctx.blast and not reason:
+            seen = {tgt.id, att.id}
+            vids = []
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    fid = figs_now.get((tcell[0] + dx, tcell[1] + dy))
+                    if fid and fid not in seen:
+                        seen.add(fid)
+                        vids.append(fid)
+            bd = a.get("blast_defense") or {}
+            for fid in sorted(vids):
+                v = s.heroes.get(fid) or s.monsters.get(fid)
+                if fid not in bd:
+                    raise RuleError(f"폭발에 맞는 {self._name(s, fid)} 의 방어 주사위 결과(blast_defense.{fid})가 필요합니다.")
+                vdef = self._dice(bd[fid], list(v.defense), f"폭발 방어({self._name(s, fid)})", "defense")
+                vsh = sum(d.get("shield", 0) for d in vdef)
+                blast_hits.append((v, max(0, total_dmg - max(0, vsh - ctx.pierce))))
         # ---- 여기부터 상태 반영 ----
         self._spend_action(r, att, "기술 공격" if skill else "공격")
         if not is_hero:
@@ -615,7 +700,7 @@ class Engine:
         summary = (f"{self._name(s, att.id)}이(가) {self._name(s, tgt.id)}을(를) 공격({hands_note}): "
                    + (f"빗나감 — {reason}" if reason else f"공격 {total_dmg}, 방어 {shields}, 관통 {ctx.pierce} → 피해 {net}"))
         r.emit("attack_resolved", summary, attacker=att.id, target=tgt.id, miss=bool(reason), reason=reason, damage_rolled=d_dmg,
-               damage_total=total_dmg, range_total=total_rng, distance=dist, shields=shields, pierce=ctx.pierce, net=net,
+               damage_total=total_dmg, range_total=total_rng, distance=dist, target_cell=list(tcell), shields=shields, pierce=ctx.pierce, net=net,
                surges_spent=chosen, manual=ctx.manual)
         if reason:
             return
@@ -630,6 +715,14 @@ class Engine:
         if net >= 1 and alive:
             for c in ctx.conditions:
                 self._add_condition(r, tgt, c)
+        for v, vnet in blast_hits:
+            r.emit("blast_hit", f"폭발: {self._name(s, v.id)} 에게 피해 {vnet}", attacker=att.id, victim=v.id, net=vnet, cell=list(tcell))
+            was_m = isinstance(v, Monster)
+            self._hurt(r, v, vnet, " (폭발)")
+            v_alive = (v.id in s.monsters) if was_m else not v.knocked_out
+            if vnet >= 1 and v_alive:
+                for c in ctx.conditions:
+                    self._add_condition(r, v, c)
         if is_hero and was_monster and tgt.id not in s.monsters and not att.knocked_out:
             dc = AttackCtx()
             for ab in abilities:
@@ -793,19 +886,22 @@ class Engine:
         if rank not in ("minion", "master"):
             raise RuleError("지원군 등급(rank)은 minion 또는 master 로 골라 주세요.")
         p = _pos(rein["position"])
+        prof = self.static.monster_profile(q.reinforce_group, rank, s.hero_count)
+        cells = self._rect(p, prof["footprint"], bool(rein.get("rotate")))
         region = self.grid.region(q.reinforce_region) if q.reinforce_region else frozenset()
-        if region and p not in region:
+        if region and any(c not in region for c in cells):
             raise RuleError(f"지원군은 {q.reinforce_region} 구역에 놓아야 합니다. (구역이 가득 차면 가까운 빈 칸 규칙은 TODO)")
-        if not self.grid.passable(p) or p in self._figures(s):
+        figs_r = self._figures(s)
+        if any(not self.grid.passable(c) or c in figs_r for c in cells):
             raise RuleError("그 칸에는 지원군을 놓을 수 없습니다.")
         mn, ms = self.static.group_limit(q.reinforce_group, s.hero_count)
         have = sum(1 for m in s.monsters.values() if m.group == q.reinforce_group and m.rank == rank)
         if have >= (mn if rank == "minion" else ms):
             raise RuleError("몬스터 무리 제한을 넘어 지원군을 놓을 수 없습니다.")
         idx = 1 + sum(1 for e in s.log if e["type"] == "monster_added" and e["data"]["monster"]["group"] == q.reinforce_group)
-        prof = self.static.monster_profile(q.reinforce_group, rank, s.hero_count)
         mid = f"{q.reinforce_group}_{idx}"
-        r.emit("monster_added", f"지원군: {prof['name']} ({mid})", monster={"id": mid, "position": list(p), "is_mauler": False, **prof}, mauler=False)
+        r.emit("monster_added", f"지원군: {prof['name']} ({mid})",
+               monster={"id": mid, "position": list(p), "cells": [list(c) for c in cells], "is_mauler": False, **prof}, mauler=False)
 
     # ------------------------------------------------------------ 승패
     def _check_victory(self, r: _Run) -> None:

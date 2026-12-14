@@ -43,6 +43,7 @@ class AttackCtx:
     range: int = 0
     pierce: int = 0
     reach: bool = False
+    blast: bool = False
     defense_bonus: int = 0
     conditions: list[str] = field(default_factory=list)   # 대상에게 줄 상태
     heal_self: int = 0
@@ -115,6 +116,11 @@ def _defense_bonus(ctx, p):
 @effect_type("reach", (), doc="뻗기: 근접 공격이 2칸까지 닿음 (플래그)")
 def _reach(ctx, p):
     ctx.reach = True
+
+
+@effect_type("blast", (), doc="폭발(Blast): 대상 칸에 인접한 칸의 모든 말도 같은 공격 결과를 받음, 말마다 방어는 따로 굴림 (플래그)")
+def _blast(ctx, p):
+    ctx.blast = True
 
 
 @effect_type("attack", ("weapon_attack_type",), ("bonus_damage",), doc="[행동]: 해당 종류 무기로 한 번 공격(+N[체력])")

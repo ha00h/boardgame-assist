@@ -56,6 +56,15 @@ class Monster:
     damage: int = 0
     conditions: list[str] = field(default_factory=list)
     is_mauler: bool = False
+    size: str | None = None                # "large" 또는 null(크기 원문 없음 → 1칸 처리)
+    footprint: list[int] = field(default_factory=lambda: [1, 1])   # 기본 [가로, 세로] 칸 수
+    cells: list[Pos] = field(default_factory=list)                 # 점유한 모든 칸 (position = 그중 좌상단 기준 칸)
+
+
+def occupied(f) -> list[Pos]:
+    """말이 차지한 칸 목록. 영웅·작은 몬스터는 한 칸, 거대 몬스터는 점유한 모든 칸."""
+    cells = getattr(f, "cells", None)
+    return list(cells) if cells else [f.position]
 
 
 @dataclass
@@ -124,7 +133,9 @@ def _(s, d):
 
 @reducer("monster_added")
 def _(s, d):
-    m = Monster(**{**d["monster"], "position": tpos(d["monster"]["position"])})
+    md = d["monster"]
+    pos = tpos(md["position"])
+    m = Monster(**{**md, "position": pos, "cells": [tpos(c) for c in md.get("cells") or [pos]]})
     s.monsters[m.id] = m
     if d.get("mauler"):
         s.mauler_id = m.id
@@ -159,7 +170,10 @@ def _(s, d):
 
 @reducer("moved")
 def _(s, d):
-    _actor(s, d["actor"]).position = tpos(d["to"])
+    a = _actor(s, d["actor"])
+    a.position = tpos(d.get("anchor") or d["to"])
+    if isinstance(a, Monster):
+        a.cells = [tpos(c) for c in d.get("cells") or [d["to"]]]
     s.movement_points -= d["cost"]
 
 
