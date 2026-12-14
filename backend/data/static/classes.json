@@ -472,8 +472,8 @@
     {
       "id": "runemaster",
       "name_ko": "룬마스터",
-      "name_en": null,
-      "name_en_note": "클래스 영문명 'Runemaster'는 u1.txt·en_quest.ocr.txt에서 찾지 못해 null",
+      "name_en": "Runemaster",
+      "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명, 카드 표기 RUNEMASTER)",
       "archetype": "mage",
       "archetype_ko": "마법사",
       "status": "ready",
