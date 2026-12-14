@@ -1,0 +1,460 @@
+{
+  "meta": {
+    "title": "1막 몬스터 고정 데이터 (Descent 2nd: First Blood Edition)",
+    "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
+    "verified": "수치는 몬스터 카드 사진 확인표 기준. 능력치 시험 아이콘(에틴 던지기=완력, 스프릭 '난 아냐!'=감지력)은 사용자 확인(2026-12-14). 동굴 거미 무리 제한은 재촬영 사진으로 확인",
+    "key_convention": "키는 영문 snake_case, id는 DB schema.sql의 monster_key로 쓸 수 있는 영문 snake_case",
+    "terms_source": {
+      "primary": "실물 룰북·몬스터 카드(사용자 확인, 2026-12-14)",
+      "aliases": "박스 PDF 번역본(ko_rules) + 줄 번호(alias_ref)",
+      "note": "기본 용어는 실물 룰북·카드 기준. primary_source가 적힌 항목은 실물 표기를 확인하지 않아 PDF 용어를 그대로 둔 것. heroes.json meta.terms와 같은 규칙이며 새 용어는 여기에만 적음"
+    },
+    "terms": {
+      "minion": {
+        "primary": "부하 몬스터",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L90, L443, L974",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "master": {
+        "primary": "두목 몬스터",
+        "aliases": [
+          "마스터 몬스터"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L91, L443, L975",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). alias는 고블린 궁수 카드 한글 원문 '부사관이나 마스터 몬스터'"
+      },
+      "lieutenant": {
+        "primary": "루테넌 (Lieutenant)",
+        "aliases": [
+          "부사관"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L99, L1023",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). alias '부사관'은 카드 한글 원문 표기이나 원문이 부관을 가리키는지는 미확인"
+      },
+      "group_limit": {
+        "primary": "몬스터 그룹 구성",
+        "aliases": [
+          "무리 제한"
+        ],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L989-994",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "open_group": {
+        "primary": "자율 몬스터 무리",
+        "aliases": [
+          "자율 몬스터"
+        ],
+        "alias_ref": "ko_quest.columns.txt L29, L241, L301",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "attack_type": {
+        "primary": "공격 타입 (근접공격/범위공격)",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L975-976",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). attack_type 값 melee/ranged는 영문 키"
+      },
+      "trait": {
+        "primary": "특성 아이콘",
+        "aliases": [],
+        "alias_ref": "ko_rules.pdftotext_layout.txt L982-983",
+        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+      },
+      "attribute_labels": "능력치 한글 이름은 heroes.json과 같음: might 완력, knowledge 지력, willpower 의지력, awareness 감지력"
+    },
+    "icon_tokens": {
+      "[서지]": "번개(surge) 아이콘. 카드 한글 원문에서는 서지 아이콘 뒤 단어를 원문 그대로 둠",
+      "[체력]": "하트(데미지/체력) 아이콘",
+      "[피로]": "피로도 아이콘",
+      "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술",
+      "[완력]": "주먹(완력, Might) 능력치 아이콘",
+      "[감지력]": "눈(감지력, Awareness) 능력치 아이콘",
+      "[파랑]": "파랑 공격 주사위 (JSON 값은 영문 키 'blue')",
+      "[빨강]": "빨강 파워 주사위 (JSON 값은 영문 키 'red')",
+      "[노랑]": "노랑 공격 주사위 (JSON 값은 영문 키 'yellow')",
+      "[회색]": "회색 방어 주사위 (JSON 값은 영문 키 'gray')",
+      "[갈색]": "갈색 방어 주사위 (JSON 값은 영문 키 'brown')"
+    },
+    "dice_keys": "defense·attack 배열의 값은 영문 키 blue/red/yellow/gray/brown (heroes.json defense 규칙과 같음)",
+    "group_limit_format": "group_limits의 키는 영웅 수(2/3/4), 값은 {minion, master} 수",
+    "null_policy": "사진·원문에 없는 값(몬스터 특성 아이콘, 영문 능력 상세 문구, 한글 규칙 상세가 없는 능력)은 null로 두고 note에 이유를 적음"
+  },
+  "monsters": [
+    {
+      "id": "ettin",
+      "name_en": "Ettin",
+      "name_ko": "에틴",
+      "act": 1,
+      "type": "monster",
+      "attack_type": "melee",
+      "traits": null,
+      "minion": {
+        "speed": 3,
+        "health": 5,
+        "defense": [
+          "gray",
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "red"
+        ],
+        "abilities": [
+          {
+            "name_en": "Reach",
+            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다."
+          },
+          {
+            "name_en": "[서지] +2[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "master": {
+        "speed": 3,
+        "health": 8,
+        "defense": [
+          "gray",
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "red"
+        ],
+        "abilities": [
+          {
+            "name_en": "Reach",
+            "text_ko": "뻗기: 이 몬스터는 2 칸까지 떨어진 대상을 공격할 수 있다."
+          },
+          {
+            "name_en": "[기술 사용] Throw",
+            "text_ko": "[기술 사용] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [완력]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다.",
+            "test_attribute": "might",
+            "test_attribute_note": "시험 능력치는 완력(might), 사용자 확인 2026-12-14"
+          },
+          {
+            "name_en": "[서지] +3[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "group_limits": {
+        "2": {
+          "minion": 1,
+          "master": 0
+        },
+        "3": {
+          "minion": 0,
+          "master": 1
+        },
+        "4": {
+          "minion": 1,
+          "master": 1
+        }
+      },
+      "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
+      "note": "traits(몬스터 특성 아이콘)는 확인하지 않아 null. 공격 유형은 그림 왼쪽 아이콘으로 판단"
+    },
+    {
+      "id": "goblin_archer",
+      "name_en": "Goblin Archer",
+      "name_ko": "고블린 궁수",
+      "act": 1,
+      "type": "monster",
+      "attack_type": "ranged",
+      "traits": null,
+      "minion": {
+        "speed": 5,
+        "health": 2,
+        "defense": [
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "yellow"
+        ],
+        "abilities": [
+          {
+            "name_en": "Scamper",
+            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다."
+          },
+          {
+            "name_en": "Cowardly",
+            "text_ko": "비겁함: 이 몬스터는 3 칸 이내에 부사관이나 마스터 몬스터가 없는 한 파동을 써서 능력을 쓸 수 없다.",
+            "note": "파동=[서지]로 판단"
+          },
+          {
+            "name_en": "[서지] +1 Range",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          },
+          {
+            "name_en": "[서지] +1[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "master": {
+        "speed": 5,
+        "health": 4,
+        "defense": [
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "yellow"
+        ],
+        "abilities": [
+          {
+            "name_en": "Scamper",
+            "text_ko": "날쌤: 이 몬스터는 영웅들이 있는 칸을 통과해서 이동할 수 있다."
+          },
+          {
+            "name_en": "[서지] +2 Range",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          },
+          {
+            "name_en": "[서지] +2[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "group_limits": {
+        "2": {
+          "minion": 2,
+          "master": 1
+        },
+        "3": {
+          "minion": 3,
+          "master": 1
+        },
+        "4": {
+          "minion": 4,
+          "master": 1
+        }
+      },
+      "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
+      "note": "traits(몬스터 특성 아이콘)는 확인하지 않아 null. 공격 유형은 그림 왼쪽 아이콘으로 판단"
+    },
+    {
+      "id": "cave_spider",
+      "name_en": "Cave Spider",
+      "name_ko": "동굴 거미",
+      "act": 1,
+      "type": "monster",
+      "attack_type": "melee",
+      "traits": null,
+      "minion": {
+        "speed": 4,
+        "health": 3,
+        "defense": [
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "yellow"
+        ],
+        "abilities": [
+          {
+            "name_en": "[서지] Poison",
+            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다."
+          },
+          {
+            "name_en": "[서지] +1[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "master": {
+        "speed": 4,
+        "health": 5,
+        "defense": [
+          "gray"
+        ],
+        "attack": [
+          "blue",
+          "yellow"
+        ],
+        "abilities": [
+          {
+            "name_en": "Web",
+            "text_ko": "거미줄: 이 몬스터에 인접한 각 영웅들은 현재 있는 칸에서 이동할 때 반드시 1[피로]를 받는다; 이것은 다른 모든 [피로]를 받는 이동에 추가로 받는 것이다."
+          },
+          {
+            "name_en": "[서지] Poison",
+            "text_ko": "[서지] 독: 만약 이 공격이 최소 1[체력]를 입힌다면(방어 주사위 까지 굴린 뒤에), 대상은 중독된다."
+          },
+          {
+            "name_en": "[서지] +2[체력]",
+            "text_ko": null,
+            "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+          }
+        ]
+      },
+      "group_limits": {
+        "2": {
+          "minion": 2,
+          "master": 1
+        },
+        "3": {
+          "minion": 3,
+          "master": 1
+        },
+        "4": {
+          "minion": 4,
+          "master": 1
+        }
+      },
+      "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
+      "note": "traits(몬스터 특성 아이콘)는 확인하지 않아 null. 무리 제한은 뒷면 재촬영 사진으로 확인"
+    }
+  ],
+  "lieutenants": [
+    {
+      "id": "splig",
+      "name_en": "Splig",
+      "name_ko": "스프릭",
+      "act": 1,
+      "type": "lieutenant",
+      "attack_type": "melee",
+      "attack": [
+        "blue",
+        "red"
+      ],
+      "attributes": {
+        "might": 4,
+        "knowledge": 3,
+        "willpower": 3,
+        "awareness": 2
+      },
+      "attribute_labels_ko": {
+        "might": "완력",
+        "knowledge": "지력",
+        "willpower": "의지력",
+        "awareness": "감지력"
+      },
+      "stats_by_hero_count": {
+        "2": {
+          "speed": 3,
+          "health": 7,
+          "defense": [
+            "brown"
+          ]
+        },
+        "3": {
+          "speed": 3,
+          "health": 9,
+          "defense": [
+            "gray"
+          ]
+        },
+        "4": {
+          "speed": 3,
+          "health": 13,
+          "defense": [
+            "gray"
+          ]
+        }
+      },
+      "abilities": [
+        {
+          "name_en": "Not Me!",
+          "text_ko": "난 아냐!: 스프릭이 공격을 당할 때 마다, 주사위를 굴리기 전에 스프릭의 [감지력]을 시험한다. 만약 통과하면, 스프릭과 인접해 있는 몬스터가 대신 공격의 대상이 된다. 사거리와 시야는 목표가 바뀌어도 스프릭이 서있는 칸으로 계산한다.",
+          "test_attribute": "awareness",
+          "test_attribute_note": "시험 능력치는 감지력(awareness), 사용자 확인 2026-12-14"
+        },
+        {
+          "name_en": "[서지] Knockback",
+          "text_ko": "[서지] 밀치기: 대상을 지도에서 제거하고 원래 있던 칸에서 3 칸 안에 있는 아무 빈 칸에나 놓는다. 그 말은 그 칸에 들어가는 것으로 간주한다."
+        },
+        {
+          "name_en": "[서지] +1[체력]",
+          "text_ko": null,
+          "note": "뒷면 한글 상세 설명은 확인표에 없어 null"
+        }
+      ],
+      "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
+      "note": "부관 카드. 공격 주사위·공격 유형은 재촬영 사진으로 확인(근접, [파랑][빨강]). 처음 사진에서 아래가 잘려 있었음"
+    }
+  ],
+  "quest_usage": [
+    {
+      "quest_id": "first_blood",
+      "name_ko": "첫 피",
+      "name_en": "First Blood",
+      "encounter": null,
+      "monsters": [
+        "goblin_archer",
+        "ettin"
+      ],
+      "lieutenants": [],
+      "open_group": null,
+      "quest_rules": [
+        {
+          "text_ko": "오버로드는 에틴중 하나를 고른다. 그 에틴은 마울러다. 마울러는 영웅의 수당 2의 추가 생명력을 얻는다.",
+          "ref": "ko_quest.columns.txt L188-189",
+          "text_en": "The overlord chooses one of the ettins. This ettin is Mauler. Mauler has 2 additional Health per hero.",
+          "ref_en": "en_quest.ocr.txt L238-240",
+          "applies_to": "ettin",
+          "note": "원문 그대로. 수치는 해석하지 않고 규칙 텍스트로만 둠"
+        }
+      ],
+      "ref": "ko_quest.columns.txt L167(제목), L183-184(몬스터)",
+      "ref_en": "en_quest.ocr.txt L229-231(몬스터)"
+    },
+    {
+      "quest_id": "the_fat_goblin",
+      "name_ko": "뚱뚱한 고블린",
+      "name_en": "The Fat Goblin",
+      "encounter": 1,
+      "monsters": [
+        "goblin_archer"
+      ],
+      "lieutenants": [],
+      "open_group": {
+        "included": false,
+        "note": "MVP 범위 밖(사용자 결정 2026-12-14)",
+        "count_in_quest": 1
+      },
+      "quest_rules": [],
+      "ref": "ko_quest.columns.txt L227(제목), L240-241(몬스터)",
+      "ref_en": "en_quest.ocr.txt L326-327(몬스터)"
+    },
+    {
+      "quest_id": "the_fat_goblin",
+      "name_ko": "뚱뚱한 고블린",
+      "name_en": "The Fat Goblin",
+      "encounter": 2,
+      "monsters": [
+        "goblin_archer",
+        "cave_spider"
+      ],
+      "lieutenants": [
+        "splig"
+      ],
+      "open_group": {
+        "included": false,
+        "note": "MVP 범위 밖(사용자 결정 2026-12-14)",
+        "count_in_quest": 1
+      },
+      "quest_rules": [
+        {
+          "text_ko": "접전1에서 오버로드가 훔친 작물꾸러미가 있다면 스프릭은 영웅 한명당 1개의 추가 생명력을 갖는다. 이 효과는 훔친 작물꾸러미 1개당 1번씩 발동된다. (예: 영웅이 2명이고 훔친 작물꾸러미가 2개라면, 총 4의 추가 생명력을 갖는다)",
+          "ref": "ko_quest.columns.txt L313-316",
+          "text_en": "Splig has 1 additional Health per hero for cach bundle of crops the overlord stole during Encounter 1.",
+          "ref_en": "en_quest.ocr.txt L450-452",
+          "applies_to": "splig",
+          "note": "원문 그대로. 해석해서 수치로 만들지 않음. 영문 OCR의 'cach'는 원문 추출 그대로"
+        }
+      ],
+      "ref": "ko_quest.columns.txt L292(제목), L300-301(몬스터)",
+      "ref_en": "en_quest.ocr.txt L428-430(몬스터)"
+    }
+  ]
+}
