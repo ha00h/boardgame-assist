@@ -1,6 +1,7 @@
 """AI 오버로드: 합법 행동 후보 생성, 턴 진행, LLM 선택기 (PoC-4)."""
 from .candidates import (
     Candidate,
+    compact_decision_prompt,
     decision_view,
     execute_candidate,
     generate_candidates,
@@ -38,6 +39,7 @@ __all__ = [
     "build_decision_schema",
     "build_system_prompt",
     "choose_reinforcement",
+    "compact_decision_prompt",
     "decision_view",
     "execute_candidate",
     "generate_candidates",

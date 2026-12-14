@@ -82,4 +82,18 @@
   - FAQ 미포함(87청크) → FAQ 추가(97청크) 개선 전후 비교:
     - 코퍼스 내 13문항 답변율: 7/13(53.8%) → **13/13(100%)**, 정성 정답률: 3/13(23.1%) → **11/13(84.6%)** (`F01, F04, F05, F08~F11, F13` 전부 정확한 FAQ 출처와 함께 정답으로 개선)
     - 범위 밖 3문항(다른 퀘스트·확장팩) 보류율: 3/3 → 2/3 (`F16` 용맹 토큰은 룰북 p.15 추론으로 답변)
-- 다음 할 일: PoC-6 Fine-tuning (합성 데이터 생성 → `mlx-lm` LoRA 학습 → Base vs LoRA 비교).
+
+## 2026-12-14 (5) — PoC-6 Fine-tuning (`mlx-lm` LoRA) 완료
+- **합성 데이터 생성·자동 검증**: `finetune/generate/make_dataset.py` — First Blood 87칸 엔진 상태 + `compact_decision_prompt`(평균 688토큰, 기존 JSON 대비 ~2.7배 축소)로 `train.jsonl` 320 / `valid.jsonl` 40 / `test.jsonl` 40 생성(시드 분리, 중복 0건, 엔진 실행·대사 금지어 자동 검증 통과).
+- **트러블슈팅(M1 Pro 16GB)**:
+  1. Anaconda MPICH와 MLX(Open MPI 요구) 충돌 → 단일 노드 `ring` 백엔드 래퍼 `finetune/run_lora.py`로 해결.
+  2. 1,800토큰·8레이어 전체 선형층 역전파 시 Metal OOM → `compact_decision_prompt`(`max_seq_length: 768`) + `mx.set_cache_limit(128MB)` + `4 layers (q/v/o_proj) · rank 4`로 안정화.
+- **학습 결과** (`finetune/configs/qwen35_4b_lora.yaml`, `mlx-community/Qwen3.5-4B-MLX-4bit`, 학습 파라미터 0.084M / 0.002%, 80 iters, 10분 6초, OOM 없음):
+  - `val_loss`: `2.082` (iter 1) → `0.776` (iter 40) → **`0.560` (iter 80)**, `train_loss`: `0.523`, 어댑터 저장(`finetune/adapters/qwen35_4b_overlord/`, gitignore).
+- **Base vs LoRA 정량 비교** (`poc/poc6_base_vs_lora_eval.py`, held-out 40건, 스키마 `enum` 강제 없는 순수 생성, 결과 `poc/results/poc6_summary.md` · `poc6_20261214_165123.json`):
+  - 행동 종류(`kind`) 일치율: Base 5/40(12.5%) → **LoRA 28/40(70.0%)** (+57.5%p, 5.6배)
+  - 최적 `candidate_id` 완전 일치율: Base 5/40(12.5%) → **LoRA 23/40(57.5%)** (+45.0%p, 4.6배)
+  - 깨끗한 한국어 대사 비율: Base 15/40(37.5%) → **LoRA 20/40(50.0%)** (+12.5%p)
+  - 순수 생성 JSON 파싱률: Base 39/40(97.5%) → LoRA 30/40(75.0%) (`max_tokens=200` 절단 포함)
+  - 응답 시간 중앙값: Base 3,863 ms → **LoRA 3,492 ms**, MLX 피크 메모리: 양쪽 동일 **3.22 GB**.
+- **핵심 PoC 전체(PoC-1~6) 완료**. 다음 할 일: MVP 통합(FastAPI 세션 + WebSocket + React 보드/플레이어 화면).

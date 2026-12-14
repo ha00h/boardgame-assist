@@ -103,6 +103,42 @@ def decision_view(state: GameState, monster_id: str, candidates: list[Candidate]
     }
 
 
+def compact_decision_prompt(state: GameState, monster_id: str, candidates: list[Candidate]) -> str:
+    """학습·추론 효율을 위해 핵심 전략 정보만 압축한 텍스트 프롬프트(~350~450토큰)."""
+    m = state.monsters[monster_id]
+    m_hp = m.max_health - m.damage
+    m_tag = f"{m.id}({m.name}, HP {m_hp}/{m.max_health}" + (", 마울러" if m.is_mauler else "") + ")"
+    hero_parts = []
+    for h in state.heroes.values():
+        hp = h.max_health - h.damage
+        st = "쓰러짐" if h.knocked_out else f"HP {hp}/{h.max_health}"
+        hero_parts.append(f"{h.id}({st})")
+    maulers = [x for x in state.monsters.values() if x.is_mauler]
+    mauler_str = (
+        ", ".join(f"{x.id}(HP {x.max_health - x.damage}/{x.max_health})" for x in maulers)
+        if maulers
+        else "없음"
+    )
+    lines = [
+        f"R{state.round} | 피로토큰 {state.overlord_fatigue_tokens}/5 | 활성: {m_tag}",
+        f"영웅: {', '.join(hero_parts)}",
+        f"마울러: {mauler_str}",
+        "후보:",
+    ]
+    for c in candidates:
+        extra = []
+        if c.target_id and c.target_id in state.heroes:
+            th = state.heroes[c.target_id]
+            extra.append(f"대상={th.id}(HP {th.max_health - th.damage})")
+        if c.distance_to_target is not None:
+            extra.append(f"거리={c.distance_to_target}")
+        if c.kind == "escape":
+            extra.append("탈출(토큰+1)")
+        info = f" ({', '.join(extra)})" if extra else ""
+        lines.append(f"- {c.candidate_id} | {c.kind}{info}")
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------- 이동 탐색
 class _MoveSearch:
     """몬스터 한 마리가 이동 행동 1~2회로 닿을 수 있는 위치를 찾는다."""
