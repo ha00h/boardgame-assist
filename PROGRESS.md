@@ -105,4 +105,16 @@
 - `backend/app/api/service.py` & `backend/app/main.py`: FastAPI REST + WebSocket 엔드포인트 완성
   - `GET /api/health`, `GET /api/static` (87칸 지도·영웅·직업·주사위), `GET/POST /api/sessions`, `GET /api/sessions/{id}`, `POST /api/sessions/{id}/actions`, `POST /api/sessions/{id}/overlord-turn`, `POST /api/chat/rules`, `WS /ws/{session_id}`
 - 테스트 `backend/tests/test_api.py` 5개 추가 (세션 생성·`replay` 복원·불법 행동 400·전체 라운드+오버로드 턴·RAG 답변/보류·WebSocket 실시간 브로드캐스트), `.venv/bin/pytest` 전체 197개 통과.
-- 다음 할 일: 프론트엔드(React + Vite + TypeScript + Tailwind CSS) 2뷰(공용 보드 + 모바일 플레이어) 구현 및 실시간 연결.
+
+## 2026-12-14 (7) — STEP 5 Build: 프론트엔드(React + Vite + TS + Tailwind CSS) 1차 MVP 완료
+- `frontend/`: React 19 + Vite 6 + TypeScript + Tailwind CSS v4 + `qrcode.react` + `lucide-react` 구성, `/api`·`/ws` 백엔드 프록시 설정(`vite.config.ts`).
+- `frontend/src/lib/`: `types.ts`, `api.ts`, `ws.ts`(WebSocket 자동 재연결), `tts.ts`(Web Speech API `ko-KR` 음성 재생 + 자막 폴백).
+- `frontend/src/components/`:
+  - `BoardGrid.tsx`: 87칸 First Blood 2D 보드(물·출구·입구·야생 정원·불구덩이·수색 토큰·영웅·고블린·2×2 마울러), 클릭 이동 경로 지정 & 대상 선택
+  - `HeroActionPanel.tsx`: 턴 시작/종료, 이동·피로 추가 이동, 공격 & 실물 주사위 눈 선택(파랑/빨강/노랑·갈색/회색/검정), 휴식, 수색, 일어서기
+  - `OverlordFeed.tsx`: 피로 토큰 `0~5` 게이지, AI 오버로드(`Qwen3.5-4B` / `휴리스틱`) 턴 실행, 한국어 대사 자막 + TTS 자동 재생/다시 듣기
+  - `RuleMasterPanel.tsx`: Rule Master RAG 질문, 출처 페이지/카드명 배지, 근거 부족 보류 표시
+  - `QrJoinModal.tsx`: 로컬망 IP 기반 플레이어 QR 접속 및 영웅별 바로가기 링크
+- `frontend/src/pages/`: `BoardPage.tsx`(공용 보드·로비·세션 불러오기) + `PlayerPage.tsx`(모바일 QR 플레이어 뷰, `#/play/:sessionId/:heroId`).
+- 검증: `cd frontend && npm run build` (`tsc -b && vite build`) 통과.
+- 다음 할 일: 로컬에서 백엔드(8000) + 프론트엔드(5173) 동시 실행해 E2E 1라운드 실플레이 시연 및 STEP 5 기능 구현 기록 정리.
