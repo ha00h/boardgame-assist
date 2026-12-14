@@ -55,3 +55,15 @@
 - 오버로드 카드 플레이 후보는 아직 포함하지 않음 (다음 단계에서 결정).
 - 보강(2026-12-14): 출구 칸 위에서 시작할 때도 제자리 탈출(`path=[]`, `exit_map=True`) 후보가 나오도록 `escape_actions` 수정, `public_dict`에서 `score_hint` 제외, `move_exit`/`move_hero`가 최단 1개 실패 시 다음 후보까지 `_dry_run` 확인하도록 보강.
 - 테스트 `backend/tests/test_overlord_candidates.py` 8개 포함 맥 `pytest` 전체 177개 통과 확인.
+
+## 2026-12-14 (3) — PoC-4 Overlord 의사결정 완료
+- `backend/app/overlord/turn.py`: 오버로드 턴 전체 진행기(`run_overlord_turn`), 무리 순서 활성화(`next_monster_to_activate`), 지원군 자동 배치(`choose_reinforcement`), 휴리스틱 기준선(`HeuristicSelector`), 잘못된 ID·실행 실패 시 자동 fallback 보장.
+- `backend/app/overlord/llm.py`: Ollama `qwen3.5:4b` 선택기(`OllamaOverlordSelector`, `think: false`, JSON Schema + `candidate_id` enum 제약, 파싱/검증 실패 시 재시도, 최종 실패·타임아웃 시 `heuristic_choice` 자동 fallback).
+- 테스트 `backend/tests/test_overlord_turn.py` 8개 추가(휴리스틱 턴 완주·지원군·replay, 모의 Ollama 정상/재시도/잘못된 ID/타임아웃 fallback). 맥 `pytest` 전체 185개 통과.
+- 라이브 평가 `poc/poc4_overlord_eval.py` (20개 시나리오 + 라이브 오버로드 1턴 완주), 결과 `poc/results/poc4_summary.md` · `poc/results/poc4_20261214_145645.json`:
+  - JSON 파싱 성공률 20/20(100%), 존재하는 `candidate_id` 선택률 20/20(100%), 엔진 검증 통과율 20/20(100%), fallback 0/20, 재시도 0/20
+  - 휴리스틱 대비 행동 종류(`kind`) 일치 18/20(90%), `candidate_id` 완전 일치 13/20(65%)
+  - 응답 시간: 평균 6,139 ms / 중앙값 5,892 ms / 최대 11,969 ms (콜드 로드 포함)
+  - 라이브 오버로드 1턴 완주: 5마리 전원 LLM 선택(fallback 0), `phase=hero_turn`, `round=2`, `replay` 일치 확인
+  - 정성 한계(PoC-6 LoRA 목표): 저체력 영웅 타깃 우선순위 착오(완전 일치 65%), 대사에 중국어 혼입(`仅剩`)·오탈자(`마우스`, `피로 톰`)·아군 마울러 오인·게임 메타 용어("피로 토큰") 노출.
+- 다음 할 일: PoC-3 Rule Master RAG 착수.
