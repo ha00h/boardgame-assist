@@ -1,22 +1,27 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   Bot,
+  ClipboardCheck,
   Database,
   History,
   PlusCircle,
   QrCode,
   Swords,
-  Trophy,
+  Volume2,
   Wifi,
   WifiOff,
+  X,
 } from "lucide-react";
 import { BoardGrid } from "../components/BoardGrid";
+import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { OverlordFeed } from "../components/OverlordFeed";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
+import { SetupGuideModal } from "../components/SetupGuideModal";
 import { api } from "../lib/api";
+import { computeReachableCells } from "../lib/gameHelpers";
 import { speakKorean } from "../lib/tts";
 import type {
   HealthInfo,
@@ -43,12 +48,19 @@ export const BoardPage: React.FC = () => {
 
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
   const [decisions, setDecisions] = useState<OverlordDecision[]>([]);
+  const [overlordBanner, setOverlordBanner] = useState<{
+    dialogue: string;
+    summary: string;
+  } | null>(null);
   const [selectedHeroId, setSelectedHeroId] = useState<string>(DEFAULT_PARTY[0].hero_id);
+  const [oneClickMove, setOneClickMove] = useState(true);
   const [movePath, setMovePath] = useState<[number, number][]>([]);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [tab, setTab] = useState<SideTab>("hero");
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [showQr, setShowQr] = useState(false);
+  const [showSetupGuide, setShowSetupGuide] = useState(false);
+  const [showGameOver, setShowGameOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,6 +83,21 @@ export const BoardPage: React.FC = () => {
     loadBootstrap();
   }, [loadBootstrap]);
 
+  const applyOverlordPresentation = useCallback(
+    (newDecisions: OverlordDecision[], eventsCount: number) => {
+      setDecisions(newDecisions);
+      const line = [...newDecisions].reverse().find((d) => d.dialogue)?.dialogue || "";
+      const summary = `몬스터 ${newDecisions.length}마리 행동 완료 (이벤트 ${eventsCount}건)`;
+      if (line || newDecisions.length > 0) {
+        setOverlordBanner({ dialogue: line || "어둠의 군세가 움직였다.", summary });
+      }
+      if (ttsEnabled && line) {
+        speakKorean(line);
+      }
+    },
+    [ttsEnabled]
+  );
+
   const wsConnected = useSessionSocket(snapshot?.session_id ?? null, (msg) => {
     if (msg.state && msg.session_id) {
       setSnapshot({
@@ -79,15 +106,22 @@ export const BoardPage: React.FC = () => {
         event_count: msg.event_count ?? 0,
         recent_events: msg.recent_events ?? [],
       });
-    }
-    if (msg.decisions && msg.decisions.length > 0) {
-      setDecisions(msg.decisions);
-      if (ttsEnabled) {
-        const line = [...msg.decisions].reverse().find((d) => d.dialogue)?.dialogue;
-        if (line) speakKorean(line);
+      if (msg.state.phase === "ended") {
+        setShowGameOver(true);
       }
     }
+    if (msg.decisions && msg.decisions.length > 0) {
+      applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
+    }
   });
+
+  const reachableCells = useMemo(() => {
+    if (!snapshot || !catalog) return new Map();
+    const activeHero = snapshot.state.active
+      ? snapshot.state.heroes[snapshot.state.active]
+      : undefined;
+    return computeReachableCells(catalog.map.cells, snapshot.state, activeHero);
+  }, [snapshot, catalog]);
 
   const startNewGame = async () => {
     setBusy(true);
@@ -96,9 +130,12 @@ export const BoardPage: React.FC = () => {
       const snap = await api.createSession(party, Math.floor(Math.random() * 10000));
       setSnapshot(snap);
       setDecisions([]);
+      setOverlordBanner(null);
       setMovePath([]);
       setSelectedHeroId(Object.keys(snap.state.heroes)[0]);
       setTab("hero");
+      setShowSetupGuide(true);
+      setShowGameOver(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "세션 생성 실패");
     } finally {
@@ -113,8 +150,11 @@ export const BoardPage: React.FC = () => {
       const snap = await api.getSession(id);
       setSnapshot(snap);
       setDecisions([]);
+      setOverlordBanner(null);
       setMovePath([]);
       setSelectedHeroId(Object.keys(snap.state.heroes)[0]);
+      setShowSetupGuide(false);
+      setShowGameOver(snap.state.phase === "ended");
     } catch (e) {
       setError(e instanceof Error ? e.message : "세션 불러오기 실패");
     } finally {
@@ -131,6 +171,8 @@ export const BoardPage: React.FC = () => {
       setSnapshot(res);
       if (res.state.phase === "overlord_turn") {
         setTab("overlord");
+      } else if (res.state.phase === "ended") {
+        setShowGameOver(true);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "행동 적용 실패");
@@ -147,11 +189,10 @@ export const BoardPage: React.FC = () => {
       const res = await api.runOverlordTurn(snapshot.session_id, mode);
       setSnapshot(res);
       if (res.decisions) {
-        setDecisions(res.decisions);
-        if (ttsEnabled) {
-          const line = [...res.decisions].reverse().find((d) => d.dialogue)?.dialogue;
-          if (line) speakKorean(line);
-        }
+        applyOverlordPresentation(res.decisions, res.new_events?.length ?? 0);
+      }
+      if (res.state.phase === "ended") {
+        setShowGameOver(true);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "오버로드 턴 실행 실패");
@@ -160,12 +201,28 @@ export const BoardPage: React.FC = () => {
     }
   };
 
-  // ------------------------- 로비 (세션 세팅 / 불러오기)
+  const handleBoardCellClick = async (x: number, y: number) => {
+    if (!snapshot || busy) return;
+    const { state } = snapshot;
+    if (state.phase !== "hero_turn" || !state.active) return;
+
+    const key = `${x},${y}`;
+    const reach = reachableCells.get(key);
+    if (oneClickMove) {
+      if (reach) {
+        await handleAction({ type: "move", actor: state.active, path: reach.path });
+      }
+    } else {
+      setMovePath((prev) => [...prev, [x, y]]);
+    }
+  };
+
+  // ------------------------- 로비 (S1 세팅 / 불러오기)
   if (!snapshot || !catalog) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
         <div className="max-w-4xl mx-auto space-y-6">
-          <header className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-white">
                 보드게임 어시스트 — Descent 2nd: First Blood
@@ -193,10 +250,9 @@ export const BoardPage: React.FC = () => {
           )}
 
           <div className="grid md:grid-cols-2 gap-6">
-            {/* 새 게임 세팅 */}
             <section className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
               <h2 className="font-bold text-lg flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-emerald-400" /> 새 게임 시작 (첫 피)
+                <PlusCircle className="w-5 h-5 text-emerald-400" /> 새 게임 세팅 (첫 피)
               </h2>
 
               {catalog && (
@@ -261,17 +317,16 @@ export const BoardPage: React.FC = () => {
                 type="button"
                 disabled={busy || !catalog}
                 onClick={startNewGame}
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm"
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm shadow"
               >
                 {busy ? "세션 생성 중..." : "First Blood 시작하기 (3인 파티)"}
               </button>
             </section>
 
-            {/* 저장된 세션 불러오기 */}
             <section className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-lg flex items-center gap-2">
-                  <History className="w-5 h-5 text-indigo-400" /> 저장된 세션
+                  <History className="w-5 h-5 text-indigo-400" /> 저장된 세션 이어하기
                 </h2>
                 <button
                   type="button"
@@ -294,10 +349,11 @@ export const BoardPage: React.FC = () => {
                     >
                       <div>
                         <div className="font-bold text-white">
-                          세션 #{s.id} · {s.quest_id}
+                          세션 #{s.id} · 첫 피 (First Blood)
                         </div>
                         <div className="text-slate-400">
-                          R{s.current_round} · {s.active_side} · {s.status}
+                          라운드 {s.current_round} ·{" "}
+                          {s.active_side === "heroes" ? "영웅 턴" : "오버로드 턴"} · {s.status}
                         </div>
                       </div>
                       <span className="text-indigo-300 font-semibold">불러오기 →</span>
@@ -308,7 +364,6 @@ export const BoardPage: React.FC = () => {
             </section>
           </div>
 
-          {/* 로비에서도 Rule Master 테스트 가능 */}
           <section className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
             <h2 className="font-bold text-base flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-indigo-400" /> Rule Master RAG (룰 미리 물어보기)
@@ -320,12 +375,11 @@ export const BoardPage: React.FC = () => {
     );
   }
 
-  // ------------------------- 라이브 게임 보드 화면
+  // ------------------------- 라이브 게임 보드 화면 (S4)
   const { state } = snapshot;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* 상단 HUD */}
       <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
@@ -371,23 +425,52 @@ export const BoardPage: React.FC = () => {
           </span>
           <button
             type="button"
+            onClick={() => setShowSetupGuide(true)}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center gap-1"
+          >
+            <ClipboardCheck className="w-3.5 h-3.5 text-emerald-400" /> 세팅 가이드
+          </button>
+          <button
+            type="button"
             onClick={() => setShowQr(true)}
             className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold flex items-center gap-1.5"
           >
-            <QrCode className="w-4 h-4" /> QR 접속
+            <QrCode className="w-4 h-4" /> 영웅별 QR
           </button>
         </div>
       </header>
 
-      {/* 승패 배너 / 오류 배너 */}
-      {state.phase === "ended" && (
-        <div className="bg-amber-900/50 border-b border-amber-600 px-4 py-3 text-center font-extrabold text-amber-200 flex items-center justify-center gap-2">
-          <Trophy className="w-5 h-5" />
-          {state.winner === "heroes"
-            ? "영웅 승리! 마울러를 물리쳤습니다!"
-            : "오버로드 승리! 고블린 궁수들이 탈출해 피로 토큰 5개를 모았습니다!"}
+      {/* 오버로드 대사 & 연출 배너 (#5) */}
+      {overlordBanner && (
+        <div className="bg-gradient-to-r from-purple-950/90 via-slate-900 to-purple-950/90 border-b border-purple-700/70 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Bot className="w-5 h-5 text-purple-300 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-purple-100 truncate">
+                “{overlordBanner.dialogue}”
+              </div>
+              <div className="text-[11px] text-purple-300/80">{overlordBanner.summary}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => speakKorean(overlordBanner.dialogue)}
+              className="px-2.5 py-1 rounded-lg bg-purple-800/80 hover:bg-purple-700 text-xs text-purple-100 flex items-center gap-1"
+            >
+              <Volume2 className="w-3.5 h-3.5" /> 다시 듣기
+            </button>
+            <button
+              type="button"
+              onClick={() => setOverlordBanner(null)}
+              className="p-1 text-purple-300 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
+
       {error && (
         <div className="bg-rose-950/80 border-b border-rose-700 px-4 py-2 text-xs text-rose-200 flex items-center justify-between">
           <span>규칙 오류: {error}</span>
@@ -397,22 +480,18 @@ export const BoardPage: React.FC = () => {
         </div>
       )}
 
-      {/* 메인 2단 레이아웃 */}
-      <main className="flex-1 grid lg:grid-cols-[1fr_410px] gap-4 p-4 max-w-[1600px] w-full mx-auto">
-        {/* 87칸 보드 */}
+      <main className="flex-1 grid lg:grid-cols-[1fr_420px] gap-4 p-4 max-w-[1600px] w-full mx-auto">
         <section>
           <BoardGrid
+            catalog={catalog}
             width={catalog.map.width}
             height={catalog.map.height}
             cells={catalog.map.cells}
             state={state}
+            reachableCells={reachableCells}
             movePath={movePath}
             selectedTargetId={selectedTargetId}
-            onCellClick={(x, y) => {
-              if (state.phase === "hero_turn" && state.active) {
-                setMovePath((prev) => [...prev, [x, y]]);
-              }
-            }}
+            onCellClick={handleBoardCellClick}
             onMonsterClick={(m) => {
               setSelectedTargetId(m.id);
               setTab("hero");
@@ -420,7 +499,6 @@ export const BoardPage: React.FC = () => {
           />
         </section>
 
-        {/* 우측 컨트롤 사이드바 */}
         <aside className="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col gap-4 h-fit">
           <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl text-xs font-bold">
             <button
@@ -470,6 +548,12 @@ export const BoardPage: React.FC = () => {
                 setSelectedHeroId(id);
                 setMovePath([]);
               }}
+              oneClickMove={oneClickMove}
+              onToggleOneClickMove={() => {
+                setOneClickMove((v) => !v);
+                setMovePath([]);
+              }}
+              reachableCount={reachableCells.size}
               movePath={movePath}
               onClearPath={() => setMovePath([])}
               selectedTargetId={selectedTargetId}
@@ -510,10 +594,32 @@ export const BoardPage: React.FC = () => {
 
       {showQr && health && (
         <QrJoinModal
+          catalog={catalog}
           sessionId={snapshot.session_id}
           lanIp={health.lan_ip}
           heroes={Object.values(state.heroes)}
           onClose={() => setShowQr(false)}
+        />
+      )}
+
+      {showSetupGuide && (
+        <SetupGuideModal
+          heroCount={Object.keys(state.heroes).length}
+          onComplete={() => setShowSetupGuide(false)}
+        />
+      )}
+
+      {showGameOver && state.phase === "ended" && (
+        <GameOverModal
+          catalog={catalog}
+          state={state}
+          events={snapshot.recent_events}
+          onGoLobby={() => {
+            setShowGameOver(false);
+            setSnapshot(null);
+            loadBootstrap();
+          }}
+          onDismiss={() => setShowGameOver(false)}
         />
       )}
     </div>

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BookOpen, Swords, Wifi, WifiOff } from "lucide-react";
 import { BoardGrid } from "../components/BoardGrid";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { api } from "../lib/api";
+import { computeReachableCells } from "../lib/gameHelpers";
 import type { SessionSnapshot, StaticCatalog } from "../lib/types";
 import { useSessionSocket } from "../lib/ws";
 
@@ -16,6 +17,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
   const [catalog, setCatalog] = useState<StaticCatalog | null>(null);
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
   const [heroId, setHeroId] = useState<string>(initialHeroId || "");
+  const [oneClickMove, setOneClickMove] = useState(true);
   const [movePath, setMovePath] = useState<[number, number][]>([]);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [tab, setTab] = useState<"play" | "rag">("play");
@@ -45,6 +47,12 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
     }
   });
 
+  const reachableCells = useMemo(() => {
+    if (!snapshot || !catalog) return new Map();
+    const myHero = snapshot.state.heroes[heroId];
+    return computeReachableCells(catalog.map.cells, snapshot.state, myHero);
+  }, [snapshot, catalog, heroId]);
+
   const handleAction = async (action: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
@@ -70,16 +78,24 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-10">
       <header className="sticky top-0 z-20 bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
         <div>
-          <div className="text-xs text-slate-400">세션 #{sessionId} · R{snapshot.state.round}</div>
+          <div className="text-xs text-slate-400">
+            세션 #{sessionId} · 라운드 {snapshot.state.round}
+          </div>
           <div className="font-bold text-sm">
             {snapshot.state.phase === "hero_turn"
-              ? "영웅 턴"
+              ? snapshot.state.active === heroId
+                ? "내 영웅 차례!"
+                : "영웅 턴"
               : snapshot.state.phase === "overlord_turn"
                 ? "오버로드 턴 (대기)"
                 : "게임 종료"}
           </div>
         </div>
-        <span className={`text-xs flex items-center gap-1 ${connected ? "text-emerald-400" : "text-slate-500"}`}>
+        <span
+          className={`text-xs flex items-center gap-1 ${
+            connected ? "text-emerald-400" : "text-slate-500"
+          }`}
+        >
           {connected ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
           {connected ? "동기화" : "재연결"}
         </span>
@@ -123,6 +139,12 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
                 setHeroId(id);
                 setMovePath([]);
               }}
+              oneClickMove={oneClickMove}
+              onToggleOneClickMove={() => {
+                setOneClickMove((v) => !v);
+                setMovePath([]);
+              }}
+              reachableCount={reachableCells.size}
               movePath={movePath}
               onClearPath={() => setMovePath([])}
               selectedTargetId={selectedTargetId}
@@ -131,15 +153,25 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
               busy={busy}
             />
             <BoardGrid
+              catalog={catalog}
               width={catalog.map.width}
               height={catalog.map.height}
               cells={catalog.map.cells}
               state={snapshot.state}
+              reachableCells={reachableCells}
               movePath={movePath}
               selectedTargetId={selectedTargetId}
               compact
-              onCellClick={(x, y) => {
-                if (snapshot.state.phase === "hero_turn" && snapshot.state.active === heroId) {
+              onCellClick={async (x, y) => {
+                if (busy || snapshot.state.phase !== "hero_turn" || snapshot.state.active !== heroId) {
+                  return;
+                }
+                const reach = reachableCells.get(`${x},${y}`);
+                if (oneClickMove) {
+                  if (reach) {
+                    await handleAction({ type: "move", actor: heroId, path: reach.path });
+                  }
+                } else {
                   setMovePath((prev) => [...prev, [x, y]]);
                 }
               }}

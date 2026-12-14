@@ -1,9 +1,11 @@
 import React from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { X } from "lucide-react";
-import type { HeroState } from "../lib/types";
+import { Smartphone, X } from "lucide-react";
+import { heroNameKo } from "../lib/gameHelpers";
+import type { HeroState, StaticCatalog } from "../lib/types";
 
 interface QrJoinModalProps {
+  catalog: StaticCatalog;
   sessionId: number;
   lanIp: string;
   heroes: HeroState[];
@@ -11,6 +13,7 @@ interface QrJoinModalProps {
 }
 
 export const QrJoinModal: React.FC<QrJoinModalProps> = ({
+  catalog,
   sessionId,
   lanIp,
   heroes,
@@ -18,55 +21,65 @@ export const QrJoinModal: React.FC<QrJoinModalProps> = ({
 }) => {
   const port = window.location.port ? `:${window.location.port}` : "";
   const baseUrl = `${window.location.protocol}//${lanIp}${port}`;
-  const playUrl = `${baseUrl}/#/play/${sessionId}`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-base text-white">플레이어 QR 접속 (세션 #{sessionId})</h3>
+          <div>
+            <h3 className="font-bold text-lg text-white flex items-center gap-2">
+              <Smartphone className="w-5 h-5 text-indigo-400" /> 영웅별 QR 접속 (세션 #{sessionId})
+            </h3>
+            <p className="text-xs text-slate-400">
+              같은 Wi-Fi에 연결된 스마트폰으로 본인 영웅의 QR 코드를 스캔하세요.
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400"
+            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex flex-col items-center gap-3 bg-white p-4 rounded-xl">
-          <QRCodeSVG value={playUrl} size={184} />
-          <a
-            href={playUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs font-mono text-indigo-700 underline break-all text-center"
-          >
-            {playUrl}
-          </a>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-xs text-slate-400">영웅별 바로 접속 링크 (같은 Wi-Fi):</div>
-          <div className="grid grid-cols-1 gap-1.5">
-            {heroes.map((h) => {
-              const url = `${baseUrl}/#/play/${sessionId}/${h.id}`;
-              return (
+        {/* S1: 영웅별 개별 QR 코드 3개 */}
+        <div className="grid sm:grid-cols-3 gap-3">
+          {heroes.map((h) => {
+            const heroUrl = `${baseUrl}/#/play/${sessionId}/${h.id}`;
+            const koName = heroNameKo(catalog, h);
+            return (
+              <div
+                key={h.id}
+                className="rounded-xl bg-slate-800/80 border border-slate-700 p-3 flex flex-col items-center gap-2.5"
+              >
+                <div className="font-bold text-sm text-white text-center">{koName}</div>
+                <div className="bg-white p-2.5 rounded-xl shadow">
+                  <QRCodeSVG value={heroUrl} size={140} />
+                </div>
                 <a
-                  key={h.id}
                   href={`#/play/${sessionId}/${h.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs"
+                  className="text-[11px] text-indigo-300 hover:text-indigo-200 underline text-center"
                 >
-                  <span className="font-semibold text-white">{h.name}</span>
-                  <span className="text-indigo-300 font-mono truncate max-w-[200px]">
-                    /play/{sessionId}/{h.id}
-                  </span>
+                  이 창에서 바로 열기 →
                 </a>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span>공용 접속 주소:</span>
+          <a
+            href={`#/play/${sessionId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-indigo-300 underline"
+          >
+            {baseUrl}/#/play/{sessionId}
+          </a>
         </div>
       </div>
     </div>

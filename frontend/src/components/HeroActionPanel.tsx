@@ -1,5 +1,22 @@
 import React, { useMemo, useState } from "react";
-import { Crosshair, Footprints, Heart, Play, RotateCcw, Search, Square } from "lucide-react";
+import {
+  Crosshair,
+  Dices,
+  Footprints,
+  Heart,
+  Play,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Square,
+  Zap,
+} from "lucide-react";
+import {
+  conditionNameKo,
+  heroNameKo,
+  heroShortKo,
+  monsterNameKo,
+} from "../lib/gameHelpers";
 import type { DiceFace, GameState, HeroState, StaticCatalog } from "../lib/types";
 
 interface HeroActionPanelProps {
@@ -7,6 +24,9 @@ interface HeroActionPanelProps {
   state: GameState;
   selectedHeroId: string;
   onSelectHero?: (heroId: string) => void;
+  oneClickMove: boolean;
+  onToggleOneClickMove: () => void;
+  reachableCount: number;
   movePath: [number, number][];
   onClearPath: () => void;
   selectedTargetId: string | null;
@@ -25,7 +45,7 @@ const DIE_COLOR_BADGE: Record<string, string> = {
 };
 
 function faceLabel(f: DiceFace): string {
-  if (f.miss) return "X(빗나감)";
+  if (f.miss) return "X 빗나감";
   const parts: string[] = [];
   if (f.range) parts.push(`사${f.range}`);
   if (f.damage) parts.push(`♥${f.damage}`);
@@ -39,6 +59,9 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
   state,
   selectedHeroId,
   onSelectHero,
+  oneClickMove,
+  onToggleOneClickMove,
+  reachableCount,
   movePath,
   onClearPath,
   selectedTargetId,
@@ -50,13 +73,14 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
   const monsters = Object.values(state.monsters);
   const targetMonster = selectedTargetId ? state.monsters[selectedTargetId] : monsters[0];
 
-  // 장착 무기 추출
   const weapons = useMemo(() => {
     if (!hero) return [];
     const cls = catalog.classes.find((c) => c.id === hero.class_id);
     if (!cls) return [];
     return cls.starting_equipment.filter(
-      (eq) => hero.equipment.includes(eq.id) && (eq.attack_type === "melee" || eq.attack_type === "ranged")
+      (eq) =>
+        hero.equipment.includes(eq.id) &&
+        (eq.attack_type === "melee" || eq.attack_type === "ranged")
     );
   }, [catalog.classes, hero]);
 
@@ -67,11 +91,67 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
 
   const [attackFaces, setAttackFaces] = useState<Record<number, number>>({});
   const [defenseFaces, setDefenseFaces] = useState<Record<number, number>>({});
+  const [selectedSurges, setSelectedSurges] = useState<string[]>([]);
 
   if (!hero) return null;
   const isHeroPhase = state.phase === "hero_turn";
   const isActive = isHeroPhase && state.active === hero.id;
   const isDone = (state.done_heroes || []).includes(hero.id);
+  const hpLeft = Math.max(0, hero.max_health - hero.damage);
+
+  // 선택된 주사위 눈 합계 미리보기
+  const rollPreview = (() => {
+    let miss = false;
+    let dmg = 0;
+    let rng = 0;
+    let surge = 0;
+    let shield = 0;
+    attackDiceColors.forEach((color, idx) => {
+      const fNo = attackFaces[idx] || (color === "blue" ? 4 : 6);
+      const f = catalog.dice[color]?.faces.find((x) => x.face === fNo);
+      if (!f) return;
+      if (f.miss) miss = true;
+      dmg += f.damage || 0;
+      rng += f.range || 0;
+      surge += f.surge || 0;
+    });
+    defenseDiceColors.forEach((color, idx) => {
+      const fNo = defenseFaces[idx] || 1;
+      const f = catalog.dice[color]?.faces.find((x) => x.face === fNo);
+      if (f) shield += f.shield || 0;
+    });
+    return { miss, dmg, rng, surge, shield };
+  })();
+
+  const availableSurges = [
+    ...(activeWeapon?.surges || []).map((s, idx) => ({
+      id: s.id || `${activeWeapon?.id}:surge:${idx}`,
+      label: s.text_ko || s.text || `무기 서지 #${idx + 1}`,
+    })),
+    { id: "recover_fatigue", label: "[서지] 피로 1 회복" },
+  ];
+
+  const rollRandomDice = () => {
+    const nextAtk: Record<number, number> = {};
+    attackDiceColors.forEach((_, idx) => {
+      nextAtk[idx] = Math.floor(Math.random() * 6) + 1;
+    });
+    const nextDef: Record<number, number> = {};
+    defenseDiceColors.forEach((_, idx) => {
+      nextDef[idx] = Math.floor(Math.random() * 6) + 1;
+    });
+    setAttackFaces(nextAtk);
+    setDefenseFaces(nextDef);
+    setSelectedSurges([]);
+  };
+
+  const toggleSurge = (id: string) => {
+    setSelectedSurges((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= rollPreview.surge) return prev;
+      return [...prev, id];
+    });
+  };
 
   const handleAttack = async () => {
     if (!targetMonster) return;
@@ -83,14 +163,19 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
       die,
       face: defenseFaces[idx] || 1,
     }));
-    await onAction({
+    const payload: Record<string, unknown> = {
       type: "attack",
       actor: hero.id,
       target: targetMonster.id,
       weapon: activeWeapon?.id,
       dice,
       defense,
-    });
+    };
+    if (!rollPreview.miss && selectedSurges.length > 0) {
+      payload.surges = selectedSurges.slice(0, rollPreview.surge);
+    }
+    await onAction(payload);
+    setSelectedSurges([]);
   };
 
   const handleStandUp = async () => {
@@ -105,7 +190,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       {/* 영웅 선택 탭 */}
       {onSelectHero && (
         <div className="flex flex-wrap gap-1.5">
@@ -123,7 +208,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                     : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
                 }`}
               >
-                {h.name.split(" ")[0]}
+                {heroShortKo(catalog, h)}
                 {active && " (진행중)"}
                 {done && " ✓"}
               </button>
@@ -132,50 +217,83 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
         </div>
       )}
 
-      {/* 영웅 상태 카드 */}
-      <div className="rounded-xl bg-slate-800/80 border border-slate-700 p-3 space-y-2">
-        <div className="flex items-center justify-between">
+      {/* 영웅 상태 카드 (완전 한글 + 시각 바) */}
+      <div className="rounded-xl bg-slate-800/80 border border-slate-700 p-3 space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="font-bold text-sm text-white">{hero.name}</div>
-            <div className="text-xs text-slate-400">
-              속도 {hero.speed} · 위치 {hero.position ? `(${hero.position[0]}, ${hero.position[1]})` : "없음"}
-              {hero.knocked_out ? " · 쓰러짐" : ""}
+            <div className="font-bold text-sm text-white">{heroNameKo(catalog, hero)}</div>
+            <div className="text-[11px] text-slate-400">
+              속도 {hero.speed} · 위치{" "}
+              {hero.position ? `(${hero.position[0]}, ${hero.position[1]})` : "쓰러짐"}
             </div>
           </div>
           {isActive && (
             <div className="text-right text-xs">
-              <div className="text-emerald-300 font-bold">남은 행동 {state.actions_left}</div>
+              <div className="text-emerald-300 font-bold">남은 행동 {state.actions_left}회</div>
               <div className="text-cyan-300">이동 점수 {state.movement_points}</div>
             </div>
           )}
         </div>
+
+        {/* 체력 / 피로 프로그레스 바 */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="bg-slate-900/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-            <span className="text-rose-400 flex items-center gap-1">
-              <Heart className="w-3.5 h-3.5" /> 체력
-            </span>
-            <span className="font-bold">
-              {hero.max_health - hero.damage} / {hero.max_health}
-            </span>
+          <div className="bg-slate-900/90 rounded-lg p-2 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-rose-400 flex items-center gap-1 font-semibold">
+                <Heart className="w-3.5 h-3.5" /> 체력
+              </span>
+              <span className="font-bold">
+                {hpLeft} / {hero.max_health}
+              </span>
+            </div>
+            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-rose-500 transition-all"
+                style={{ width: `${(hpLeft / hero.max_health) * 100}%` }}
+              />
+            </div>
           </div>
-          <div className="bg-slate-900/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-            <span className="text-amber-400">피로 / 기력</span>
-            <span className="font-bold">
-              {hero.fatigue} / {hero.stamina}
-            </span>
+          <div className="bg-slate-900/90 rounded-lg p-2 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-amber-400 flex items-center gap-1 font-semibold">
+                <Zap className="w-3.5 h-3.5" /> 피로
+              </span>
+              <span className="font-bold">
+                {hero.fatigue} / {hero.stamina}
+              </span>
+            </div>
+            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-amber-400 transition-all"
+                style={{ width: `${(hero.fatigue / hero.stamina) * 100}%` }}
+              />
+            </div>
           </div>
         </div>
+
+        {hero.conditions.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {hero.conditions.map((c) => (
+              <span
+                key={c}
+                className="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-700 text-rose-200 text-[10px] font-bold"
+              >
+                상태: {conditionNameKo(catalog, c)}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* 턴 시작 / 종료 버튼 */}
+      {/* 턴 시작 버튼 */}
       {isHeroPhase && !isActive && !isDone && (
         <button
           type="button"
           disabled={busy || state.active !== null}
           onClick={() => onAction({ type: "start_turn", hero: hero.id })}
-          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm flex items-center justify-center gap-2"
+          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm flex items-center justify-center gap-2 shadow"
         >
-          <Play className="w-4 h-4" /> {hero.name.split(" ")[0]} 턴 시작
+          <Play className="w-4 h-4" /> {heroShortKo(catalog, hero)} 턴 시작
         </button>
       )}
 
@@ -186,60 +304,87 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           onClick={handleStandUp}
           className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-sm"
         >
-          일어서기 (Stand Up)
+          일어서기 (빨강 주사위 2개)
         </button>
       )}
 
       {isActive && !hero.knocked_out && (
         <div className="space-y-3">
-          {/* 이동 */}
+          {/* 이동 패널 (1클릭 자동 경로) */}
           <div className="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-cyan-300 flex items-center gap-1">
-                <Footprints className="w-3.5 h-3.5" /> 이동 경로 (지도 칸 클릭)
+                <Footprints className="w-3.5 h-3.5" /> 이동 (갈 수 있는 칸 {reachableCount}곳)
               </span>
-              {movePath.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearPath}
-                  className="text-slate-400 hover:text-white flex items-center gap-1"
-                >
-                  <RotateCcw className="w-3 h-3" /> 초기화
-                </button>
-              )}
-            </div>
-            <div className="text-xs text-slate-300 min-h-[20px]">
-              {movePath.length > 0
-                ? movePath.map(([x, y]) => `(${x},${y})`).join(" → ")
-                : "지도에서 이동할 인접 칸을 순서대로 클릭하세요."}
-            </div>
-            <div className="flex gap-2">
               <button
                 type="button"
-                disabled={busy || movePath.length === 0}
-                onClick={async () => {
-                  await onAction({ type: "move", actor: hero.id, path: movePath });
-                  onClearPath();
-                }}
-                className="flex-1 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-xs font-bold"
+                onClick={onToggleOneClickMove}
+                className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                  oneClickMove
+                    ? "bg-cyan-900/80 border-cyan-400 text-cyan-200"
+                    : "bg-slate-900 border-slate-700 text-slate-400"
+                }`}
               >
-                이동 실행 ({movePath.length}칸)
+                {oneClickMove ? "1클릭 바로 이동 ON" : "수동 경로 찍기"}
               </button>
+            </div>
+            <div className="text-[11px] text-slate-300">
+              {oneClickMove
+                ? "보드의 청록색 칸을 1번 클릭하면 최단 경로로 바로 이동합니다."
+                : movePath.length > 0
+                  ? movePath.map(([x, y]) => `(${x},${y})`).join(" → ")
+                  : "보드에서 이동할 칸을 순서대로 클릭하세요."}
+            </div>
+            <div className="flex gap-2">
+              {!oneClickMove && (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy || movePath.length === 0}
+                    onClick={async () => {
+                      await onAction({ type: "move", actor: hero.id, path: movePath });
+                      onClearPath();
+                    }}
+                    className="flex-1 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-xs font-bold"
+                  >
+                    이동 실행 ({movePath.length}칸)
+                  </button>
+                  {movePath.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={onClearPath}
+                      className="px-2.5 py-2 rounded-lg bg-slate-700 text-xs"
+                      title="경로 초기화"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </>
+              )}
               <button
                 type="button"
                 disabled={busy || hero.fatigue >= hero.stamina}
                 onClick={() => onAction({ type: "gain_movement", actor: hero.id, fatigue: 1 })}
-                className="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-xs font-semibold"
+                className={`${oneClickMove ? "w-full" : ""} px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-xs font-semibold`}
               >
-                피로+1 이동+1
+                피로 +1 받고 이동력 +1 추가
               </button>
             </div>
           </div>
 
-          {/* 공격 + 실물 주사위 눈 입력 */}
+          {/* 공격 & 실물 주사위 눈 + 서지 */}
           <div className="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2.5">
-            <div className="font-bold text-xs text-rose-300 flex items-center gap-1">
-              <Crosshair className="w-3.5 h-3.5" /> 공격 &amp; 실물 주사위 눈 입력
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs text-rose-300 flex items-center gap-1">
+                <Crosshair className="w-3.5 h-3.5" /> 공격 &amp; 주사위 눈 입력
+              </span>
+              <button
+                type="button"
+                onClick={rollRandomDice}
+                className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 flex items-center gap-1"
+              >
+                <Dices className="w-3.5 h-3.5" /> 랜덤 굴리기
+              </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -250,13 +395,16 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               >
                 {monsters.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.is_mauler ? "★마울러" : m.name} ({m.id}) HP {m.max_health - m.damage}
+                    {monsterNameKo(m)} (HP {m.max_health - m.damage}/{m.max_health})
                   </option>
                 ))}
               </select>
               <select
                 value={activeWeapon?.id || ""}
-                onChange={(e) => setWeaponId(e.target.value)}
+                onChange={(e) => {
+                  setWeaponId(e.target.value);
+                  setSelectedSurges([]);
+                }}
                 className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"
               >
                 {weapons.map((w) => (
@@ -267,56 +415,30 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               </select>
             </div>
 
-            {/* 공격 주사위 눈 선택 */}
-            <div className="space-y-1">
-              <div className="text-[11px] text-slate-400">공격 주사위</div>
+            {/* 공격 주사위 */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] text-slate-400">공격 주사위 눈 선택</div>
               {attackDiceColors.map((color, idx) => {
                 const faces = catalog.dice[color]?.faces || [];
                 const picked = attackFaces[idx] || (color === "blue" ? 4 : 6);
                 return (
-                  <div key={`${color}-${idx}`} className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${DIE_COLOR_BADGE[color] || "bg-slate-600"}`}>
+                  <div key={`${color}-${idx}`} className="space-y-1">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                        DIE_COLOR_BADGE[color] || "bg-slate-600"
+                      }`}
+                    >
                       {catalog.dice[color]?.name_ko || color}
                     </span>
-                    {faces.map((f) => (
-                      <button
-                        key={f.face}
-                        type="button"
-                        onClick={() => setAttackFaces((prev) => ({ ...prev, [idx]: f.face }))}
-                        className={`px-1.5 py-0.5 rounded text-[10px] border transition ${
-                          picked === f.face
-                            ? "bg-rose-600 border-rose-300 text-white font-bold"
-                            : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
-                        }`}
-                      >
-                        {faceLabel(f)}
-                      </button>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* 방어 주사위 눈 선택 */}
-            {defenseDiceColors.length > 0 && (
-              <div className="space-y-1">
-                <div className="text-[11px] text-slate-400">대상 방어 주사위</div>
-                {defenseDiceColors.map((color, idx) => {
-                  const faces = catalog.dice[color]?.faces || [];
-                  const picked = defenseFaces[idx] || 1;
-                  return (
-                    <div key={`def-${color}-${idx}`} className="flex items-center gap-1.5 flex-wrap">
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${DIE_COLOR_BADGE[color] || "bg-slate-600"}`}>
-                        {catalog.dice[color]?.name_ko || color}
-                      </span>
+                    <div className="grid grid-cols-3 gap-1">
                       {faces.map((f) => (
                         <button
                           key={f.face}
                           type="button"
-                          onClick={() => setDefenseFaces((prev) => ({ ...prev, [idx]: f.face }))}
-                          className={`px-1.5 py-0.5 rounded text-[10px] border transition ${
+                          onClick={() => setAttackFaces((prev) => ({ ...prev, [idx]: f.face }))}
+                          className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
                             picked === f.face
-                              ? "bg-indigo-600 border-indigo-300 text-white font-bold"
+                              ? "bg-rose-600 border-rose-300 text-white font-bold shadow"
                               : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
                           }`}
                         >
@@ -324,8 +446,86 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                         </button>
                       ))}
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 대상 방어 주사위 */}
+            {defenseDiceColors.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] text-slate-400">방어 주사위 눈 선택</div>
+                {defenseDiceColors.map((color, idx) => {
+                  const faces = catalog.dice[color]?.faces || [];
+                  const picked = defenseFaces[idx] || 1;
+                  return (
+                    <div key={`def-${color}-${idx}`} className="space-y-1">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                          DIE_COLOR_BADGE[color] || "bg-slate-600"
+                        }`}
+                      >
+                        {catalog.dice[color]?.name_ko || color}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {faces.map((f) => (
+                          <button
+                            key={f.face}
+                            type="button"
+                            onClick={() => setDefenseFaces((prev) => ({ ...prev, [idx]: f.face }))}
+                            className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
+                              picked === f.face
+                                ? "bg-indigo-600 border-indigo-300 text-white font-bold shadow"
+                                : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
+                            }`}
+                          >
+                            {faceLabel(f)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* 합계 미리보기 & 서지 선택 */}
+            <div className="rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2 text-[11px] flex items-center justify-between">
+              {rollPreview.miss ? (
+                <span className="text-rose-400 font-bold">X 눈 — 공격 빗나감!</span>
+              ) : (
+                <span className="text-slate-200">
+                  합계: <b className="text-rose-300">♥{rollPreview.dmg}</b> · 사거리{" "}
+                  <b>{rollPreview.rng}</b> · <b className="text-amber-300">⚡{rollPreview.surge}</b> vs{" "}
+                  <b className="text-indigo-300">🛡{rollPreview.shield}</b>
+                </span>
+              )}
+            </div>
+
+            {!rollPreview.miss && rollPreview.surge > 0 && (
+              <div className="space-y-1">
+                <div className="text-[11px] text-amber-300 font-semibold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" /> 서지 선택 ({selectedSurges.length}/{rollPreview.surge})
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableSurges.map((s) => {
+                    const checked = selectedSurges.includes(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => toggleSurge(s.id)}
+                        className={`px-2 py-1 rounded-lg text-[11px] border transition ${
+                          checked
+                            ? "bg-amber-600 border-amber-300 text-white font-bold"
+                            : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700"
+                        }`}
+                      >
+                        {checked ? "✓ " : ""}{s.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
@@ -333,7 +533,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               type="button"
               disabled={busy || !targetMonster}
               onClick={handleAttack}
-              className="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-xs font-bold"
+              className="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-xs font-bold shadow"
             >
               공격 적용
             </button>

@@ -46,6 +46,7 @@ export interface StaticClass {
     name_ko: string;
     attack_type?: string;
     attack?: string[];
+    surges?: Array<{ id?: string; text_ko?: string; text?: string; cost?: number }>;
   }>;
 }
 
