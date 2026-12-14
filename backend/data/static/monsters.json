@@ -2,72 +2,136 @@
   "meta": {
     "title": "1막 몬스터 고정 데이터 (Descent 2nd: First Blood Edition)",
     "source": "실물 몬스터 카드 사진 2026-12-14 (영문 앞면 수치, 한글 뒷면 능력 원문·무리 제한)",
-    "verified": "수치는 몬스터 카드 사진 확인표 기준. 능력치 시험 아이콘(에틴 던지기=완력, 스프릭 '난 아냐!'=감지력)은 사용자 확인(2026-12-14). 동굴 거미 무리 제한은 재촬영 사진으로 확인",
+    "verified": "수치는 몬스터 카드 사진 확인표 기준. 능력치 시험 아이콘(에틴 던지기=힘(Might), 스프릭 '난 아냐!'=감지력)은 사용자 확인(2026-12-14). 동굴 거미 무리 제한은 재촬영 사진으로 확인",
     "key_convention": "키는 영문 snake_case, id는 DB schema.sql의 monster_key로 쓸 수 있는 영문 snake_case",
     "terms_source": {
-      "primary": "실물 룰북·몬스터 카드(사용자 확인, 2026-12-14)",
-      "aliases": "박스 PDF 번역본(ko_rules) + 줄 번호(alias_ref)",
-      "note": "기본 용어는 실물 룰북·카드 기준. primary_source가 적힌 항목은 실물 표기를 확인하지 않아 PDF 용어를 그대로 둔 것. heroes.json meta.terms와 같은 규칙이며 새 용어는 여기에만 적음"
+      "primary": "프로젝트 용어집 2026-12-14(사용자 확정)",
+      "aliases": "기존 번역 표기: 박스 PDF 번역본(ko_rules·ko_quest) 줄 번호, 카드 한글 표기",
+      "note": "기본 용어(primary)는 프로젝트 용어집 기준. heroes.json meta.terms와 같은 규칙이며 몬스터 관련 새 용어는 여기에만 적음"
     },
     "terms": {
       "minion": {
+        "en": "Minion",
         "primary": "부하 몬스터",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L90, L443, L974",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "부하 몬스터",
+            "ref": "ko_rules.pdftotext_layout.txt L90, L443, L974"
+          },
+          {
+            "term": "미니온 몬스터",
+            "ref": "ko_quest.columns.txt L41, L193"
+          }
+        ],
+        "note": "실물 룰북 3쪽 확인(사용자 확정)"
       },
       "master": {
+        "en": "Master",
         "primary": "두목 몬스터",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "마스터 몬스터"
+          {
+            "term": "두목 몬스터",
+            "ref": "ko_rules.pdftotext_layout.txt L91, L443, L975"
+          },
+          {
+            "term": "마스터 몬스터",
+            "ref": "ko_quest.columns.txt L42, L193; 실물 몬스터 카드 한글 뒷면 2026-12-14 고블린 궁수 '부사관이나 마스터 몬스터'"
+          }
         ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L91, L443, L975",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). alias는 고블린 궁수 카드 한글 원문 '부사관이나 마스터 몬스터'"
+        "note": "실물 룰북 3쪽 확인(사용자 확정)"
       },
       "lieutenant": {
-        "primary": "루테넌 (Lieutenant)",
+        "en": "Lieutenant",
+        "primary": "부관",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "부사관"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L99, L1023",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). alias '부사관'은 카드 한글 원문 표기이나 원문이 부관을 가리키는지는 미확인"
+          {
+            "term": "루테넌",
+            "ref": "ko_rules.pdftotext_layout.txt L99, L1023"
+          },
+          {
+            "term": "부사관",
+            "ref": "ko_quest.columns.txt L1177, L2016; 실물 몬스터 카드 한글 뒷면 2026-12-14 고블린 궁수 '비겁함'"
+          }
+        ]
+      },
+      "monster_group": {
+        "en": "Monster Group",
+        "primary": "몬스터 무리",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "몬스터 그룹",
+            "ref": "ko_rules.pdftotext_layout.txt L94, L443, L967"
+          },
+          {
+            "term": "몬스터 무리",
+            "ref": "ko_quest.columns.txt L29, L37"
+          }
+        ]
       },
       "group_limit": {
-        "primary": "몬스터 그룹 구성",
+        "en": "Group limit",
+        "primary": "무리 구성",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "무리 제한"
+          {
+            "term": "몬스터 그룹 구성",
+            "ref": "ko_rules.pdftotext_layout.txt L989-994"
+          },
+          {
+            "term": "몬스터 무리의 제한",
+            "ref": "ko_quest.columns.txt L40"
+          },
+          {
+            "term": "무리 제한",
+            "ref": "이전 monsters.json 표기(2026-12-14)"
+          }
         ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L989-994",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "note": "영웅 수에 따라 몬스터 수가 달라짐. 실물 룰북에 명칭 없음. JSON 키는 group_limits 유지"
       },
       "open_group": {
-        "primary": "자율 몬스터 무리",
+        "en": "Open Group",
+        "primary": "자율 무리",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "자율 몬스터"
+          {
+            "term": "자율 몬스터 무리",
+            "ref": "ko_quest.columns.txt L29, L32"
+          },
+          {
+            "term": "자율 몬스터",
+            "ref": "ko_quest.columns.txt L241, L301"
+          }
         ],
-        "alias_ref": "ko_quest.columns.txt L29, L241, L301",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "note": "MVP 제외"
       },
       "attack_type": {
+        "en": "Attack Type (Melee/Ranged)",
         "primary": "공격 타입 (근접공격/범위공격)",
         "aliases": [],
         "alias_ref": "ko_rules.pdftotext_layout.txt L975-976",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인). attack_type 값 melee/ranged는 영문 키"
+        "note": "용어집에 없어 기존 PDF 표기 유지. attack_type 값 melee/ranged는 영문 키"
       },
       "trait": {
+        "en": "Trait Icons",
         "primary": "특성 아이콘",
         "aliases": [],
         "alias_ref": "ko_rules.pdftotext_layout.txt L982-983",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "note": "용어집에 없어 기존 PDF 표기 유지"
       },
-      "attribute_labels": "능력치 한글 이름은 heroes.json과 같음: might 완력, knowledge 지력, willpower 의지력, awareness 감지력"
+      "attribute_labels": "능력치 한글 이름은 heroes.json과 같음: might 힘, knowledge 지력, willpower 정신력, awareness 감지력"
     },
     "icon_tokens": {
-      "[서지]": "번개(surge) 아이콘. 카드 한글 원문에서는 서지 아이콘 뒤 단어를 원문 그대로 둠",
+      "[서지]": "서지(surge) 아이콘",
       "[체력]": "하트(데미지/체력) 아이콘",
-      "[피로]": "피로도 아이콘",
+      "[피로]": "피로 아이콘",
       "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술",
-      "[완력]": "주먹(완력, Might) 능력치 아이콘",
+      "[힘]": "주먹(힘, Might) 능력치 아이콘",
+      "[지력]": "책(지력, Knowledge) 능력치 아이콘",
+      "[정신력]": "별(정신력, Willpower) 능력치 아이콘",
       "[감지력]": "눈(감지력, Awareness) 능력치 아이콘",
       "[파랑]": "파랑 공격 주사위 (JSON 값은 영문 키 'blue')",
       "[빨강]": "빨강 파워 주사위 (JSON 값은 영문 키 'red')",
@@ -129,9 +193,10 @@
           },
           {
             "name_en": "[기술 사용] Throw",
-            "text_ko": "[기술 사용] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [완력]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다.",
+            "text_ko": "[기술 사용] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [힘]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다.",
             "test_attribute": "might",
-            "test_attribute_note": "시험 능력치는 완력(might), 사용자 확인 2026-12-14"
+            "test_attribute_note": "시험 능력치는 힘(might), 사용자 확인 2026-12-14",
+            "text_ko_card": "[기술 사용] 던지기: 이 몬스터에 인접한 영웅 하나를 고른다. 그 영웅은 반드시 [완력]을 시험한다. 만약 그가 실패하면, 지도에서 그 영웅을 제거하고 그 영웅이 원래 서있던 칸에서 3 칸 이내의 아무 빈칸에나 놓는다. 그 영웅은 그 칸에 들어간 것으로 간주한다. 그리고 그 영웅은 1[체력]를 받는다."
           },
           {
             "name_en": "[서지] +3[체력]",
@@ -182,8 +247,9 @@
           },
           {
             "name_en": "Cowardly",
-            "text_ko": "비겁함: 이 몬스터는 3 칸 이내에 부사관이나 마스터 몬스터가 없는 한 파동을 써서 능력을 쓸 수 없다.",
-            "note": "파동=[서지]로 판단"
+            "text_ko": "비겁함: 이 몬스터는 3 칸 이내에 부관이나 두목 몬스터가 없는 한 [서지]를 써서 능력을 쓸 수 없다.",
+            "note": "카드 원문 '파동'=[서지]로 판단해 text_ko에서는 [서지]로 바꿈. 조사 '[서지]를', '마스터 몬스터'→'두목 몬스터'는 프로젝트 용어집에 맞춤",
+            "text_ko_card": "비겁함: 이 몬스터는 3 칸 이내에 부사관이나 마스터 몬스터가 없는 한 파동을 써서 능력을 쓸 수 없다."
           },
           {
             "name_en": "[서지] +1 Range",
@@ -334,9 +400,9 @@
         "awareness": 2
       },
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       },
       "stats_by_hero_count": {

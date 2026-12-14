@@ -5,144 +5,261 @@
     "verified": "수치는 사용자 확인 완료(2026-12-14). 능력·고유 특색 영문은 사용자 확인 표 원문",
     "key_convention": "키는 영문 snake_case, id는 DB schema.sql의 hero_key로 쓸 수 있는 영문 snake_case",
     "terms_source": {
-      "primary": "실물 룰북(사용자 확인, 2026-12-14)",
-      "aliases": "박스 PDF 번역본(ko_rules) + 줄 번호(alias_ref)",
-      "note": "기본 용어는 실물 룰북 기준. primary_source가 적힌 항목은 실물 룰북 표기를 확인하지 않아 PDF 용어를 그대로 둔 것. RAG 검색 시 aliases도 함께 사용"
+      "primary": "프로젝트 용어집 2026-12-14(사용자 확정)",
+      "aliases": "기존 번역 표기: 박스 PDF 번역본(ko_rules·ko_quest) 줄 번호, 이전 실물 룰북 확인 표기, 카드 표기",
+      "note": "기본 용어(primary)는 프로젝트 용어집 기준. aliases는 RAG 검색 시 함께 사용"
     },
     "terms": {
       "archetype.warrior": {
+        "en": "Warrior",
         "primary": "전사",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "전사",
+            "ref": "ko_rules.pdftotext_layout.txt L202"
+          }
+        ]
       },
       "archetype.scout": {
-        "primary": "궁사",
+        "en": "Scout",
+        "primary": "궁수",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "탐험가"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+          {
+            "term": "탐험가",
+            "ref": "ko_rules.pdftotext_layout.txt L202"
+          },
+          {
+            "term": "궁사",
+            "ref": "이전 실물 룰북 확인 표기(2026-12-14, 용어집 확정 전)"
+          }
+        ]
       },
       "archetype.healer": {
+        "en": "Healer",
         "primary": "치유사",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "치유사",
+            "ref": "ko_rules.pdftotext_layout.txt L202"
+          }
+        ]
       },
       "archetype.mage": {
+        "en": "Mage",
         "primary": "마법사",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L202"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "마법사",
+            "ref": "ko_rules.pdftotext_layout.txt L202"
+          }
+        ]
       },
       "archetype": {
-        "primary": "직업부류",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L193 '영웅 직업부류'",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "en": "Archetype",
+        "primary": "직업",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "직업부류",
+            "ref": "ko_rules.pdftotext_layout.txt L193 '영웅 직업부류'"
+          }
+        ]
       },
       "attribute.might": {
-        "primary": "완력",
+        "en": "Might",
+        "primary": "힘",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "힘"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L915"
+          {
+            "term": "힘",
+            "ref": "ko_rules.pdftotext_layout.txt L373"
+          },
+          {
+            "term": "완력",
+            "ref": "이전 실물 룰북 확인 표기(2026-12-14, 용어집 확정 전); ko_quest.columns.txt L2150 '[완력,힘]'"
+          }
+        ]
       },
       "attribute.knowledge": {
+        "en": "Knowledge",
         "primary": "지력",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "지식"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L916"
+          {
+            "term": "지식",
+            "ref": "ko_rules.pdftotext_layout.txt L373, L916"
+          }
+        ]
       },
       "attribute.willpower": {
-        "primary": "의지력",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L918"
+        "en": "Willpower",
+        "primary": "정신력",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "의지력",
+            "ref": "ko_rules.pdftotext_layout.txt L373, L918"
+          }
+        ]
       },
       "attribute.awareness": {
+        "en": "Awareness",
         "primary": "감지력",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "인지력"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L373, L921"
+          {
+            "term": "인지력",
+            "ref": "ko_rules.pdftotext_layout.txt L373, L921"
+          }
+        ]
       },
       "speed": {
+        "en": "Speed",
         "primary": "속도",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L360-361",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "속도",
+            "ref": "ko_rules.pdftotext_layout.txt L360"
+          },
+          {
+            "term": "스피드",
+            "ref": "ko_rules.pdftotext_layout.txt L361"
+          }
+        ]
       },
       "health": {
+        "en": "Health",
         "primary": "체력",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L360",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "체력",
+            "ref": "ko_rules.pdftotext_layout.txt L360"
+          }
+        ]
       },
       "stamina": {
-        "primary": "스태미너",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L361, L364",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "en": "Stamina",
+        "primary": "기력",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "스태미너",
+            "ref": "ko_rules.pdftotext_layout.txt L361, L364"
+          },
+          {
+            "term": "스태미나",
+            "ref": "박스 PDF(ko_rules·ko_quest)에서 미발견, 출처 줄 번호 없음"
+          }
+        ]
       },
       "fatigue": {
-        "primary": "피로도",
+        "en": "Fatigue",
+        "primary": "피로",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "피로"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L137, L352, L364",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+          {
+            "term": "피로도",
+            "ref": "ko_rules.pdftotext_layout.txt L137, L352, L364"
+          }
+        ]
       },
       "defense": {
-        "primary": "방어도",
+        "en": "Defense",
+        "primary": "방어",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "방어"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L361, L366",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+          {
+            "term": "방어도",
+            "ref": "ko_rules.pdftotext_layout.txt L361, L366"
+          }
+        ]
       },
       "hero_ability": {
+        "en": "Hero Ability",
         "primary": "영웅 능력",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L370",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "영웅 능력",
+            "ref": "ko_rules.pdftotext_layout.txt L370"
+          }
+        ]
       },
       "heroic_feat": {
-        "primary": "영웅 고유 특색",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L380, L896",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "en": "Heroic Feat",
+        "primary": "영웅 필살기",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "영웅 고유 특색",
+            "ref": "ko_rules.pdftotext_layout.txt L380, L896"
+          }
+        ]
       },
       "skill_use_icon": {
+        "en": "Use a Skill",
         "primary": "[기술 사용]",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "스킬 사용"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L350-351, L501"
+          {
+            "term": "스킬 사용",
+            "ref": "ko_rules.pdftotext_layout.txt L350-351, L501"
+          }
+        ]
       },
       "surge_icon": {
+        "en": "Surge",
         "primary": "[서지]",
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
         "aliases": [
-          "번개 아이콘"
-        ],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L626",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+          {
+            "term": "번개 아이콘",
+            "ref": "ko_rules.pdftotext_layout.txt L496, L626"
+          },
+          {
+            "term": "파동",
+            "ref": "실물 몬스터 카드 한글 뒷면 2026-12-14 고블린 궁수 '비겁함' (파동=[서지]로 판단)"
+          }
+        ]
       },
       "stunned": {
+        "en": "Stun",
         "primary": "기절",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L896",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "기절",
+            "ref": "ko_rules.pdftotext_layout.txt L896"
+          }
+        ]
       },
       "minion": {
+        "en": "Minion",
         "primary": "부하 몬스터",
-        "aliases": [],
-        "alias_ref": "ko_rules.pdftotext_layout.txt L443",
-        "primary_source": "PDF 용어 그대로 사용 (실물 룰북 표기 미확인)"
+        "source": "프로젝트 용어집 2026-12-14(사용자 확정)",
+        "aliases": [
+          {
+            "term": "부하 몬스터",
+            "ref": "ko_rules.pdftotext_layout.txt L443"
+          },
+          {
+            "term": "미니온 몬스터",
+            "ref": "ko_quest.columns.txt L41"
+          }
+        ]
       }
     },
     "icon_tokens": {
       "[서지]": "번개(surge) 아이콘",
       "[체력]": "하트(데미지/체력) 아이콘",
-      "[피로]": "피로도 아이콘",
-      "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술/고유 특색",
+      "[피로]": "피로 아이콘",
+      "[기술 사용]": "화살표 아이콘 = 액션이 필요한 기술/영웅 필살기",
       "[빨강]": "빨강 파워 주사위 (영문 원문은 'red power dice'로 적혀 있어 토큰으로 바꾸지 않음)",
       "[회색]": "회색 방어 주사위 (defense 값은 영문 키 'gray')"
     },
@@ -174,9 +291,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -205,9 +322,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -216,7 +333,7 @@
       "name_en": "Tomble Burrowell",
       "name_ko": null,
       "archetype": "scout",
-      "archetype_ko": "궁사",
+      "archetype_ko": "궁수",
       "speed": 4,
       "health": 8,
       "stamina": 5,
@@ -236,9 +353,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -247,7 +364,7 @@
       "name_en": "Jain Fairwood",
       "name_ko": null,
       "archetype": "scout",
-      "archetype_ko": "궁사",
+      "archetype_ko": "궁수",
       "speed": 5,
       "health": 8,
       "stamina": 5,
@@ -267,9 +384,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -298,9 +415,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -329,9 +446,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -360,9 +477,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     },
@@ -391,9 +508,9 @@
       "source": "실물 캐릭터 시트 사진 2026-12-14",
       "note": "name_ko·*_ko 번역은 룰북/퀘스트북 한글 원문에 없어 null",
       "attribute_labels_ko": {
-        "might": "완력",
+        "might": "힘",
         "knowledge": "지력",
-        "willpower": "의지력",
+        "willpower": "정신력",
         "awareness": "감지력"
       }
     }
