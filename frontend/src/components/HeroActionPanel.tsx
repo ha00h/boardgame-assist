@@ -71,7 +71,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
   if (!hero) return null;
   const isHeroPhase = state.phase === "hero_turn";
   const isActive = isHeroPhase && state.active === hero.id;
-  const isDone = state.heroes_done.includes(hero.id);
+  const isDone = (state.done_heroes || []).includes(hero.id);
 
   const handleAttack = async () => {
     if (!targetMonster) return;
@@ -110,7 +110,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
       {onSelectHero && (
         <div className="flex flex-wrap gap-1.5">
           {Object.values(state.heroes).map((h) => {
-            const done = state.heroes_done.includes(h.id);
+            const done = (state.done_heroes || []).includes(h.id);
             const active = state.active === h.id;
             return (
               <button

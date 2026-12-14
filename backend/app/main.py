@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import urllib.error
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -132,8 +133,11 @@ def create_app(service: GameService | None = None) -> FastAPI:
     def post_rule_chat(req: RuleChatRequest) -> dict[str, Any]:
         try:
             return svc.ask_rule_master(req.question)
-        except RuntimeError as err:
-            raise HTTPException(status_code=503, detail=str(err)) from err
+        except (RuntimeError, urllib.error.URLError, TimeoutError, OSError) as err:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Rule Master AI 서버(Ollama)에 연결할 수 없습니다: {err}",
+            ) from err
 
     @app.websocket("/ws/{session_id}")
     async def ws_session(websocket: WebSocket, session_id: int) -> None:

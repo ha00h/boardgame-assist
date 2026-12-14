@@ -118,7 +118,7 @@ export interface GameState {
   actions_left: number;
   movement_points: number;
   attacked: boolean;
-  heroes_done: string[];
+  done_heroes: string[];
   activated: string[];
   overlord_fatigue_tokens: number;
   heroes: Record<string, HeroState>;

@@ -12,9 +12,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
+  let data: Record<string, unknown> = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { detail: text || `요청 실패 (${res.status})` };
+  }
   if (!res.ok) {
-    throw new Error(data.detail || `요청 실패 (${res.status})`);
+    throw new Error(String(data.detail || `요청 실패 (${res.status})`));
   }
   return data as T;
 }
