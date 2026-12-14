@@ -67,4 +67,19 @@
   - 라이브 오버로드 1턴 완주: 5마리 전원 LLM 선택(fallback 0), `phase=hero_turn`, `round=2`, `replay` 일치 확인
   - 정성 한계(PoC-6 LoRA 목표): 저체력 영웅 타깃 우선순위 착오(완전 일치 65%), 대사에 중국어 혼입(`仅剩`)·오탈자(`마우스`, `피로 톰`)·아군 마울러 오인·게임 메타 용어("피로 토큰") 노출.
 - 리팩터링(2026-12-14): `llm.py`에서 First Blood 하드코딩 프롬프트를 제거하고, `build_system_prompt(engine)`이 `engine.static.quests[quest_id]`에서 시나리오명·승리 조건·특별 규칙(`summary_ko`)을 동적 주입하도록 변경(시나리오 추가 시 코드 수정 불필요). 단위 테스트 포함 `pytest` 186개 통과.
-- 다음 할 일: PoC-3 Rule Master RAG 착수.
+
+## 2026-12-14 (4) — PoC-3 Rule Master RAG 완료
+- `backend/app/rag/`: 청커(`chunker.py`: 24쪽 Rules of Play 조항별 + 공식 ERRATA & FAQ V1.2 + 정적 카드·영웅·직업·몬스터·First Blood 퀘스트 → 총 97청크), 임베딩·벡터 저장소(`store.py`: Ollama `bge-m3` + 로컬 JSON 정규화 코사인 인덱스 + 키워드 보너스, 4.2초 구축), 질의응답(`qa.py`: 1차 임베딩 유사도 `min_dense_score=0.45` 보류 + 2차 LLM 근거 부족 보류 + `used_chunk_ids` enum 출처 강제).
+- 테스트 `backend/tests/test_rag.py` 6개 추가, 맥 `pytest` 전체 192개 통과.
+- **평가 1 — 핵심 룰·카드 15문항** (`poc/poc3_rag_eval.py`, 결과 `poc/results/poc3_summary.md`):
+  - 1차(v1) → 2차(v2: JSON 필드 순서 `used_chunk_ids → answer → abstained` 및 영어 근거 번역 지시 개선):
+    - 검색 적중률(Hit@5, `bge-m3`): 12/12(100%) 유지
+    - 근거 있는 질문 정상 답변율: 8/12(66.7%) → **12/12(100%)**
+    - 출처(페이지·카드명) 일치율: 8/12(66.7%) → **11/12(91.7%)**
+    - 근거 없는 질문 보류율(환각 방지): **3/3(100%)** (Q13은 1차 유사도 0.385로 52ms 즉시 보류)
+    - 응답 시간: 평균 4,335 ms / 중앙값 4,586 ms / 최대 5,902 ms
+- **평가 2 — 공식 ERRATA & FAQ V1.2 (2~5쪽) 16문항** (`poc/poc3_faq_eval.py`, 결과 `poc/results/poc3_faq_summary.md`):
+  - FAQ 미포함(87청크) → FAQ 추가(97청크) 개선 전후 비교:
+    - 코퍼스 내 13문항 답변율: 7/13(53.8%) → **13/13(100%)**, 정성 정답률: 3/13(23.1%) → **11/13(84.6%)** (`F01, F04, F05, F08~F11, F13` 전부 정확한 FAQ 출처와 함께 정답으로 개선)
+    - 범위 밖 3문항(다른 퀘스트·확장팩) 보류율: 3/3 → 2/3 (`F16` 용맹 토큰은 룰북 p.15 추론으로 답변)
+- 다음 할 일: PoC-6 Fine-tuning (합성 데이터 생성 → `mlx-lm` LoRA 학습 → Base vs LoRA 비교).

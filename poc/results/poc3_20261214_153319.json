@@ -1,0 +1,683 @@
+{
+  "timestamp": "2026-12-14T15:33:19",
+  "embed_model": "bge-m3",
+  "llm_model": "qwen3.5:4b",
+  "min_dense_score": 0.45,
+  "chunk_count": 87,
+  "index_build_ms": 5517,
+  "index_size_kb": 1979.1,
+  "total_questions": 15,
+  "in_scope_count": 12,
+  "out_scope_count": 3,
+  "retrieval_hit_at_5": "12/12",
+  "in_scope_answered": "8/12",
+  "citation_match": "8/12",
+  "out_scope_abstained": "3/3",
+  "latency_ms": {
+    "min": 47,
+    "median": 3827,
+    "mean": 4537,
+    "max": 13406
+  },
+  "records": [
+    {
+      "id": "Q01",
+      "question": "원거리 공격할 때 시야선(Line of Sight)이 막히는 기준이 뭐야? 모서리만 스치면 쏠 수 있어?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.6789,
+      "top_score": 0.7055,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:015",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 12,
+          "section": "Combat: 1. Declare Weapon and Target & Line of Sight (시야선)",
+          "label": "Descent 2e Rules of Play p.12 (Combat: 1. Declare Weapon and Target & Line of Sight (시야선))",
+          "score": 0.7055
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:015",
+          "label": "Descent 2e Rules of Play p.12 (Combat: 1. Declare Weapon and Target & Line of Sight (시야선))",
+          "score": 0.7055,
+          "dense_score": 0.6789,
+          "lexical_bonus": 0.0267
+        },
+        {
+          "chunk_id": "rulebook:016",
+          "label": "Descent 2e Rules of Play p.12 (Combat: 2. Roll Dice & 3. Check Range (사거리))",
+          "score": 0.5779,
+          "dense_score": 0.5712,
+          "lexical_bonus": 0.0067
+        },
+        {
+          "chunk_id": "rulebook:018",
+          "label": "Descent 2e Rules of Play p.13 (5. Deal Damage, Attack Keywords (Blast, Pierce, Reach))",
+          "score": 0.5673,
+          "dense_score": 0.5473,
+          "lexical_bonus": 0.02
+        }
+      ],
+      "answer": "원거리 공격 시 시야선(LOS)은 공격자의 공간 모서리에서 목표 공간 모서리로 이어지는 끊어지지 않은 직선을 따릅니다. 막히는 기준은 장애물 공간 내부 통과 또는 그 공간의 가장자리(Edge)를 지나가는 것이며, 단순히 막힌 공간의 모서리만 스치더라도 시야선은 유지됩니다.",
+      "latency_ms": 9599
+    },
+    {
+      "id": "Q02",
+      "question": "영웅이 대각선으로 이동하거나 다른 영웅 칸을 지나갈 수 있어? 물 칸 이동 비용은?",
+      "expect_abstain": false,
+      "abstained": true,
+      "abstain_correct": false,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.5725,
+      "top_score": 0.5805,
+      "hit_at_5": true,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:006",
+          "label": "Descent 2e Rules of Play p.8 (Move & Additional Movement)",
+          "score": 0.5805,
+          "dense_score": 0.5725,
+          "lexical_bonus": 0.008
+        },
+        {
+          "chunk_id": "card:overlord:pit_trap",
+          "label": "오버로드 카드 - 구덩이 함정 (오버로드 기본 덱)",
+          "score": 0.5324,
+          "dense_score": 0.5164,
+          "lexical_bonus": 0.016
+        },
+        {
+          "chunk_id": "card:overlord:snare_trap",
+          "label": "오버로드 카드 - 올가미 함정 (오버로드 기본 덱)",
+          "score": 0.5279,
+          "dense_score": 0.5119,
+          "lexical_bonus": 0.016
+        }
+      ],
+      "answer": "제공된 [근거 목록]에는 영웅의 대각선 이동 가능 여부나 물 칸 이동 비용에 대한 명시적 설명이 없습니다.",
+      "latency_ms": 13406
+    },
+    {
+      "id": "Q03",
+      "question": "공격에서 남은 서지로 피로를 회복할 수 있어? 몬스터도 서지로 피로 회복이 돼?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.5746,
+      "top_score": 0.5835,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:017",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 13,
+          "section": "Counting Spaces & 4. Spend Surges (서지 사용)",
+          "label": "Descent 2e Rules of Play p.13 (Counting Spaces & 4. Spend Surges (서지 사용))",
+          "score": 0.5293
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:019",
+          "label": "Descent 2e Rules of Play p.13 (Damage, Health, Fatigue and Stamina (체력·피로·기력))",
+          "score": 0.5835,
+          "dense_score": 0.5746,
+          "lexical_bonus": 0.0089
+        },
+        {
+          "chunk_id": "card:search:potion_vigor",
+          "label": "수색 카드 - 체력 포션 (수색 덱)",
+          "score": 0.5348,
+          "dense_score": 0.5259,
+          "lexical_bonus": 0.0089
+        },
+        {
+          "chunk_id": "rulebook:017",
+          "label": "Descent 2e Rules of Play p.13 (Counting Spaces & 4. Spend Surges (서지 사용))",
+          "score": 0.5293,
+          "dense_score": 0.5293,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "영웅은 공격 시 남은 서지로 피로를 회복할 수 있지만, 몬스터는 서지를 사용할 수 없으므로 이 방법으로 피로를 회복할 수 없습니다.",
+      "latency_ms": 3653
+    },
+    {
+      "id": "Q04",
+      "question": "영웅이 쓰러지면(Knocked Out) 다음 턴에 어떻게 일어서고 어떤 주사위를 굴려?",
+      "expect_abstain": false,
+      "abstained": true,
+      "abstain_correct": false,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.607,
+      "top_score": 0.6216,
+      "hit_at_5": true,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:020",
+          "label": "Descent 2e Rules of Play p.15 (Defeated & Knocked Out (쓰러짐))",
+          "score": 0.6216,
+          "dense_score": 0.607,
+          "lexical_bonus": 0.0145
+        },
+        {
+          "chunk_id": "rulebook:010",
+          "label": "Descent 2e Rules of Play p.10 (Search, Stand Up, Revive a Hero)",
+          "score": 0.5999,
+          "dense_score": 0.5854,
+          "lexical_bonus": 0.0145
+        },
+        {
+          "chunk_id": "card:overlord:deadly_strike",
+          "label": "오버로드 카드 - 치명적인 타격 (오버로드 기본 덱)",
+          "score": 0.5614,
+          "dense_score": 0.5542,
+          "lexical_bonus": 0.0073
+        }
+      ],
+      "answer": "제공된 근거 목록에는 영웅이 쓰러진 후 다음 턴에 일어서기 (Stand Up) 를 수행할 때 굴리는 주사위의 종류나 결과에 대한 구체적인 설명이 포함되어 있지 않습니다.",
+      "latency_ms": 4079
+    },
+    {
+      "id": "Q05",
+      "question": "능력치 시험은 어떤 주사위를 굴리고 성공 기준이 뭐야? 부하 몬스터는 어떻게 해?",
+      "expect_abstain": false,
+      "abstained": true,
+      "abstain_correct": false,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.6027,
+      "top_score": 0.6099,
+      "hit_at_5": true,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:022",
+          "label": "Descent 2e Rules of Play p.15 (Attribute Tests (능력치 시험))",
+          "score": 0.6099,
+          "dense_score": 0.6027,
+          "lexical_bonus": 0.0073
+        },
+        {
+          "chunk_id": "card:overlord:deadly_strike",
+          "label": "오버로드 카드 - 치명적인 타격 (오버로드 기본 덱)",
+          "score": 0.5237,
+          "dense_score": 0.5091,
+          "lexical_bonus": 0.0145
+        },
+        {
+          "chunk_id": "card:shop_act1:mana_channeling",
+          "label": "1막 상점 카드 - 마나 운용 (1막 상점 아이템)",
+          "score": 0.516,
+          "dense_score": 0.5014,
+          "lexical_bonus": 0.0145
+        }
+      ],
+      "answer": "제공된 룰북과 카드 데이터에서 정확한 근거를 찾지 못해 답변을 보류합니다.",
+      "latency_ms": 2450
+    },
+    {
+      "id": "Q06",
+      "question": "에틴 같은 거대 몬스터는 이동할 때 칸을 어떻게 세고, 물에 몸통이 걸치면 어떻게 돼?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.6188,
+      "top_score": 0.6333,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:024",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 16,
+          "section": "Large Monsters (거대 몬스터 이동)",
+          "label": "Descent 2e Rules of Play p.16 (Large Monsters (거대 몬스터 이동))",
+          "score": 0.6333
+        },
+        {
+          "chunk_id": "rulebook:026",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 18,
+          "section": "Terrain (지형: 장애물·물·구덩이·용암)",
+          "label": "Descent 2e Rules of Play p.18 (Terrain (지형: 장애물·물·구덩이·용암))",
+          "score": 0.4902
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:024",
+          "label": "Descent 2e Rules of Play p.16 (Large Monsters (거대 몬스터 이동))",
+          "score": 0.6333,
+          "dense_score": 0.6188,
+          "lexical_bonus": 0.0145
+        },
+        {
+          "chunk_id": "card:monster:ettin",
+          "label": "몬스터 카드 - 에틴 (Ettin) (1막 몬스터)",
+          "score": 0.5669,
+          "dense_score": 0.5596,
+          "lexical_bonus": 0.0073
+        },
+        {
+          "chunk_id": "rulebook:026",
+          "label": "Descent 2e Rules of Play p.18 (Terrain (지형: 장애물·물·구덩이·용암))",
+          "score": 0.4902,
+          "dense_score": 0.4902,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "에틴 같은 거대 몬스터는 이동 시 한 칸을 선택해 그 기준으로 1칸 단위로 움직이며, 이동 종료 시 전체 기둥을 배치합니다. 물에 몸통이 걸치지 않으면 페널티가 없으나, 물로 이동할 경우 2개의 이동 포인트를 소모해야 합니다.",
+      "latency_ms": 5215
+    },
+    {
+      "id": "Q07",
+      "question": "영웅은 손·갑옷·기타 장비를 최대 몇 개까지 장착할 수 있고, 언제 장비를 바꿀 수 있어?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.6138,
+      "top_score": 0.6283,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:014",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 11,
+          "section": "Equipment & Equipment Limits (장비 장착 제한)",
+          "label": "Descent 2e Rules of Play p.11 (Equipment & Equipment Limits (장비 장착 제한))",
+          "score": 0.6283
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:014",
+          "label": "Descent 2e Rules of Play p.11 (Equipment & Equipment Limits (장비 장착 제한))",
+          "score": 0.6283,
+          "dense_score": 0.6138,
+          "lexical_bonus": 0.0145
+        },
+        {
+          "chunk_id": "rulebook:021",
+          "label": "Descent 2e Rules of Play p.15 (Conditions, Trading Items, Objective Tokens, Heroic Feats)",
+          "score": 0.5347,
+          "dense_score": 0.5347,
+          "lexical_bonus": 0.0
+        },
+        {
+          "chunk_id": "card:hero:grisban_the_thirsty",
+          "label": "영웅 시트 - Grisban the Thirsty (영웅)",
+          "score": 0.522,
+          "dense_score": 0.522,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "영웅은 한 손에 최대 2개의 장비를 장착할 수 있으며, 갑옷과 기타 장비는 각각 최대 1개와 2개를 동시에 착용할 수 있습니다. 장비를 장착하거나 해제할 수 있는 유일한 시기는 턴의 시작 단계인 '장비 장착' 단계입니다.",
+      "latency_ms": 4488
+    },
+    {
+      "id": "Q08",
+      "question": "폭발(Blast)이랑 관통(Pierce) 공격 키워드 효과가 각각 뭐야?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.5872,
+      "top_score": 0.6192,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:018",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 13,
+          "section": "5. Deal Damage, Attack Keywords (Blast, Pierce, Reach)",
+          "label": "Descent 2e Rules of Play p.13 (5. Deal Damage, Attack Keywords (Blast, Pierce, Reach))",
+          "score": 0.6192
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:018",
+          "label": "Descent 2e Rules of Play p.13 (5. Deal Damage, Attack Keywords (Blast, Pierce, Reach))",
+          "score": 0.6192,
+          "dense_score": 0.5872,
+          "lexical_bonus": 0.032
+        },
+        {
+          "chunk_id": "card:shop_act1:iron_spear",
+          "label": "1막 상점 카드 - 철제 창 (1막 상점 아이템)",
+          "score": 0.4643,
+          "dense_score": 0.4483,
+          "lexical_bonus": 0.016
+        },
+        {
+          "chunk_id": "card:shop_act1:steel_broadsword",
+          "label": "1막 상점 카드 - 강철 브로드소드 (1막 상점 아이템)",
+          "score": 0.4547,
+          "dense_score": 0.4467,
+          "lexical_bonus": 0.008
+        }
+      ],
+      "answer": "폭발 (Blast) 은 타겟 공간의 모든 인접한 공간을 포함하여 공격을 하며, 적 및 동맹 모두에게 영향을 미칩니다. 관통 (Pierce) 은 해당 공격이 가진 수치만큼 많은 방패 효과를 무시합니다.",
+      "latency_ms": 4112
+    },
+    {
+      "id": "Q09",
+      "question": "첫 피(First Blood) 시나리오에서 영웅 승리 조건과 오버로드 승리 조건이 뭐야?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.7299,
+      "top_score": 0.7743,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "quest:first_blood:victory_and_rules",
+          "source_doc": "quest_book",
+          "source_title": "퀘스트 가이드 - 첫 피 (First Blood)",
+          "page_no": 3,
+          "section": "승리 조건 · 탈출 · 지원군 · 마울러",
+          "label": "퀘스트 가이드 - 첫 피 (First Blood) p.3 (승리 조건 · 탈출 · 지원군 · 마울러)",
+          "score": 0.7743
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "quest:first_blood:victory_and_rules",
+          "label": "퀘스트 가이드 - 첫 피 (First Blood) p.3 (승리 조건 · 탈출 · 지원군 · 마울러)",
+          "score": 0.7743,
+          "dense_score": 0.7299,
+          "lexical_bonus": 0.0444
+        },
+        {
+          "chunk_id": "card:overlord:word_of_pain",
+          "label": "오버로드 카드 - 고통의 말 (오버로드 기본 덱)",
+          "score": 0.5507,
+          "dense_score": 0.5418,
+          "lexical_bonus": 0.0089
+        },
+        {
+          "chunk_id": "card:overlord:poison_arrow",
+          "label": "오버로드 카드 - 독 화살 (오버로드 기본 덱)",
+          "score": 0.5492,
+          "dense_score": 0.5403,
+          "lexical_bonus": 0.0089
+        }
+      ],
+      "answer": "첫 피 시나리오에서 영웅 승리 조건은 마울러(에틴 중 하나)가 패배하는 것입니다. 오버로드 승리 조건은 오버로드 구역의 피로 토큰이 5 개가 되는 즉시 승리합니다.",
+      "latency_ms": 4605
+    },
+    {
+      "id": "Q10",
+      "question": "오버로드 카드는 한 턴에 몇 장까지 쓸 수 있어? 같은 이름 카드를 같은 대상에게 또 쓸 수 있어?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.6694,
+      "top_score": 0.696,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "rulebook:023",
+          "source_doc": "rulebook",
+          "source_title": "Descent 2e Rules of Play",
+          "page_no": 16,
+          "section": "Overlord Cards & Monsters (오버로드 카드와 몬스터)",
+          "label": "Descent 2e Rules of Play p.16 (Overlord Cards & Monsters (오버로드 카드와 몬스터))",
+          "score": 0.684
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "card:overlord:dash",
+          "label": "오버로드 카드 - 질주 (오버로드 기본 덱)",
+          "score": 0.696,
+          "dense_score": 0.6694,
+          "lexical_bonus": 0.0267
+        },
+        {
+          "chunk_id": "card:overlord:frenzy",
+          "label": "오버로드 카드 - 광분 (오버로드 기본 덱)",
+          "score": 0.685,
+          "dense_score": 0.6583,
+          "lexical_bonus": 0.0267
+        },
+        {
+          "chunk_id": "rulebook:023",
+          "label": "Descent 2e Rules of Play p.16 (Overlord Cards & Monsters (오버로드 카드와 몬스터))",
+          "score": 0.684,
+          "dense_score": 0.6751,
+          "lexical_bonus": 0.0089
+        }
+      ],
+      "answer": "오버로드 기본 덱은 한 턴에 제한 없이 카드를 사용할 수 있습니다. 같은 이름의 오버로드 카드는 동일한 유발 조건에 대해 같은 대상에게 두 번 이상 플레이할 수 없습니다.",
+      "latency_ms": 3827
+    },
+    {
+      "id": "Q11",
+      "question": "기절(Stunned) 상태에 걸리면 어떻게 해제해?",
+      "expect_abstain": false,
+      "abstained": true,
+      "abstain_correct": false,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.6633,
+      "top_score": 0.6767,
+      "hit_at_5": true,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "card:condition:stunned",
+          "label": "상태 카드 - 기절 (상태이상)",
+          "score": 0.6767,
+          "dense_score": 0.6633,
+          "lexical_bonus": 0.0133
+        },
+        {
+          "chunk_id": "rulebook:020",
+          "label": "Descent 2e Rules of Play p.15 (Defeated & Knocked Out (쓰러짐))",
+          "score": 0.509,
+          "dense_score": 0.509,
+          "lexical_bonus": 0.0
+        },
+        {
+          "chunk_id": "rulebook:021",
+          "label": "Descent 2e Rules of Play p.15 (Conditions, Trading Items, Objective Tokens, Heroic Feats)",
+          "score": 0.5059,
+          "dense_score": 0.4926,
+          "lexical_bonus": 0.0133
+        }
+      ],
+      "answer": "제공된 룰북과 카드 데이터에서 정확한 근거를 찾지 못해 답변을 보류합니다.",
+      "latency_ms": 2485
+    },
+    {
+      "id": "Q12",
+      "question": "사슬갑옷 장착하면 방어 주사위랑 제한 사항이 뭐야?",
+      "expect_abstain": false,
+      "abstained": false,
+      "abstain_correct": true,
+      "abstain_reason": null,
+      "top_dense_score": 0.6348,
+      "top_score": 0.6577,
+      "hit_at_5": true,
+      "citation_hit": true,
+      "citations": [
+        {
+          "chunk_id": "card:shop_act1:chain_mail",
+          "source_doc": "card",
+          "source_title": "1막 상점 카드 - 사슬갑옷",
+          "page_no": null,
+          "section": "1막 상점 아이템",
+          "label": "1막 상점 카드 - 사슬갑옷 (1막 상점 아이템)",
+          "score": 0.6577
+        }
+      ],
+      "retrieved_top3": [
+        {
+          "chunk_id": "card:shop_act1:chain_mail",
+          "label": "1막 상점 카드 - 사슬갑옷 (1막 상점 아이템)",
+          "score": 0.6577,
+          "dense_score": 0.6348,
+          "lexical_bonus": 0.0229
+        },
+        {
+          "chunk_id": "card:shop_act1:leather_armor",
+          "label": "1막 상점 카드 - 가죽 갑옷 (1막 상점 아이템)",
+          "score": 0.5362,
+          "dense_score": 0.5247,
+          "lexical_bonus": 0.0114
+        },
+        {
+          "chunk_id": "card:shop_act1:iron_shield",
+          "label": "1막 상점 카드 - 철제 방패 (1막 상점 아이템)",
+          "score": 0.4859,
+          "dense_score": 0.4744,
+          "lexical_bonus": 0.0114
+        }
+      ],
+      "answer": "사슬갑옷을 장착하면 방어 주사위는 'gray'가 됩니다. 또한 룬 장착이 불가능하며 속도가 4로 고정되어 더 증가할 수 없습니다.",
+      "latency_ms": 3664
+    },
+    {
+      "id": "Q13",
+      "question": "모노폴리에서 호텔을 지으려면 집이 몇 채 필요해?",
+      "expect_abstain": true,
+      "abstained": true,
+      "abstain_correct": true,
+      "abstain_reason": "검색 유사도 부족 (top_dense=0.385 < 0.45)",
+      "top_dense_score": 0.3846,
+      "top_score": 0.3846,
+      "hit_at_5": null,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "quest:first_blood:victory_and_rules",
+          "label": "퀘스트 가이드 - 첫 피 (First Blood) p.3 (승리 조건 · 탈출 · 지원군 · 마울러)",
+          "score": 0.3846,
+          "dense_score": 0.3846,
+          "lexical_bonus": 0.0
+        },
+        {
+          "chunk_id": "card:monster:goblin_archer",
+          "label": "몬스터 카드 - 고블린 궁수 (Goblin Archer) (1막 몬스터)",
+          "score": 0.3495,
+          "dense_score": 0.3495,
+          "lexical_bonus": 0.0
+        },
+        {
+          "chunk_id": "rulebook:023",
+          "label": "Descent 2e Rules of Play p.16 (Overlord Cards & Monsters (오버로드 카드와 몬스터))",
+          "score": 0.3225,
+          "dense_score": 0.3225,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "제공된 룰북과 카드 데이터에서 정확한 근거를 찾지 못해 답변을 보류합니다.",
+      "latency_ms": 47
+    },
+    {
+      "id": "Q14",
+      "question": "2막 최종 보스 그리본의 체력과 공격 주사위가 정확히 뭐야?",
+      "expect_abstain": true,
+      "abstained": true,
+      "abstain_correct": true,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.4635,
+      "top_score": 0.4724,
+      "hit_at_5": null,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "card:shop_act1:magic_staff",
+          "label": "1막 상점 카드 - 마법 지팡이 (1막 상점 아이템)",
+          "score": 0.4724,
+          "dense_score": 0.4635,
+          "lexical_bonus": 0.0089
+        },
+        {
+          "chunk_id": "card:shop_act1:steel_broadsword",
+          "label": "1막 상점 카드 - 강철 브로드소드 (1막 상점 아이템)",
+          "score": 0.471,
+          "dense_score": 0.4622,
+          "lexical_bonus": 0.0089
+        },
+        {
+          "chunk_id": "card:shop_act1:leather_armor",
+          "label": "1막 상점 카드 - 가죽 갑옷 (1막 상점 아이템)",
+          "score": 0.4562,
+          "dense_score": 0.4562,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "제공된 근거 목록에는 2 막 최종 보스 그리본의 체력과 공격 주사위에 대한 정보가 없습니다.",
+      "latency_ms": 2873
+    },
+    {
+      "id": "Q15",
+      "question": "드래곤이 비행해서 벽을 뛰어넘는 비행 이동 규칙 알려줘.",
+      "expect_abstain": true,
+      "abstained": true,
+      "abstain_correct": true,
+      "abstain_reason": "근거 불충분으로 LLM 보류 판단",
+      "top_dense_score": 0.5976,
+      "top_score": 0.6076,
+      "hit_at_5": null,
+      "citation_hit": null,
+      "citations": [],
+      "retrieved_top3": [
+        {
+          "chunk_id": "rulebook:024",
+          "label": "Descent 2e Rules of Play p.16 (Large Monsters (거대 몬스터 이동))",
+          "score": 0.6076,
+          "dense_score": 0.5976,
+          "lexical_bonus": 0.01
+        },
+        {
+          "chunk_id": "rulebook:008",
+          "label": "Descent 2e Rules of Play p.9 (Moving Off the Map & Empty Spaces)",
+          "score": 0.5781,
+          "dense_score": 0.5681,
+          "lexical_bonus": 0.01
+        },
+        {
+          "chunk_id": "rulebook:026",
+          "label": "Descent 2e Rules of Play p.18 (Terrain (지형: 장애물·물·구덩이·용암))",
+          "score": 0.541,
+          "dense_score": 0.541,
+          "lexical_bonus": 0.0
+        }
+      ],
+      "answer": "제공된 근거 목록에는 드래곤의 비행 이동 규칙이나 벽을 뛰어넘는 구체적인 설명이 포함되어 있지 않습니다.",
+      "latency_ms": 3559
+    }
+  ]
+}
