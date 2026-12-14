@@ -411,8 +411,7 @@
         {
           "id": "reapers_scythe",
           "name_ko": "사신의 낫",
-          "name_en": null,
-          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "name_en": "Reaper's Scythe",
           "type": "staff",
           "type_ko": "지팡이",
           "traits": [
@@ -433,19 +432,20 @@
               "text_ko": "[서지]: +1 사거리"
             }
           ],
-          "note": "요청 표기 magic/staff: type staff, traits [magic]. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+          "note": "요청 표기 magic/staff: type staff, traits [magic]. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)",
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명)"
         }
       ],
       "starting_skills": [
         {
-          "id": "necromancy",
+          "id": "raise_dead",
           "name_ko": "강령술",
-          "name_en": null,
-          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "name_en": "Raise Dead",
           "fatigue_cost": 1,
           "text_ko": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
           "text_ko_card": "[행동]: 당신의 되살아난 자 사역마 토큰을 당신에 인접한 칸에 놓는다. 당신은 한번에 1 개의 되살아난 자 만 조종할 수 있다. 당신은 당신의 턴 중 어떤 때라도 되살아난 자 토큰을 버릴 수 있다.",
-          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)"
+          "note": "피로 비용 1은 사용자 확인 2026-12-14 (기술 카드 오른쪽 아래 숫자 = 피로 비용)",
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명)"
         }
       ],
       "familiars": [
@@ -479,10 +479,9 @@
       "status": "ready",
       "starting_equipment": [
         {
-          "id": "arcane_arrow",
+          "id": "arcane_bolt",
           "name_ko": "신비한 화살",
-          "name_en": null,
-          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "name_en": "Arcane Bolt",
           "type": "rune",
           "type_ko": "룬",
           "traits": [
@@ -503,19 +502,20 @@
               "text_ko": "[서지]: 관통 2"
             }
           ],
-          "note": "요청 표기 magic/rune: type rune, traits [magic]. type_ko '룬'은 키 대응 표기. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)"
+          "note": "요청 표기 magic/rune: type rune, traits [magic]. type_ko '룬'은 키 대응 표기. 공격 유형은 무기 아이콘 색으로 판단 (빨간=근접, 초록=원거리, 사용자 확인 2026-12-14)",
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명)"
         }
       ],
       "starting_skills": [
         {
-          "id": "rune_lore",
+          "id": "runic_knowledge",
           "name_ko": "룬 지식",
-          "name_en": null,
-          "name_en_note": "u1.txt·en_quest.ocr.txt에서 영문명 확인 못 해 null. id는 임시 영문 키",
+          "name_en": "Runic Knowledge",
           "fatigue_cost": 0,
           "text_ko": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
           "text_ko_card": "당신이 룬 이나 마법 무기를 장착하고 있는 동안에 당신은 매 공격마다 다음을 얻는다: [서지]: 1[피로]를 받고 +2[체력]를 얻는다.",
-          "note": "피로 비용 없음(카드에 숫자 없음), 사용자 확인 2026-12-14. fatigue_cost 0 = 피로 비용 없음"
+          "note": "피로 비용 없음(카드에 숫자 없음), 사용자 확인 2026-12-14. fatigue_cost 0 = 피로 비용 없음",
+          "name_en_source": "사용자 확인 2026-12-14 (실물 카드 영문명) (카드 표기 RUNIC KNOWLEDGE)"
         }
       ],
       "source": "실물 직업 카드 사진 2026-12-14"
