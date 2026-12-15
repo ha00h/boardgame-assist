@@ -16,6 +16,7 @@ import { heroNameKo, heroShortKo, type ReachableTarget } from "../lib/gameHelper
 import type { GameState, StaticCatalog } from "../lib/types";
 import { BoardGrid } from "./BoardGrid";
 import { ContextRuleChatDrawer } from "./ContextRuleChatDrawer";
+import { ITEM_KO } from "../lib/itemName";
 import { HeroActionPanel } from "./HeroActionPanel";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -124,7 +125,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
     return [...(myHero.search_cards ?? []), ...(myHero.shop_cards ?? [])].map((raw: any) => {
       const id = typeof raw === "string" ? raw : String(raw?.id ?? raw?.card_id ?? raw ?? "");
       const base = id.split("#")[0];
-      return { id, name: LOOT_KO_MAP[base] || base.replace(/_/g, " ") };
+      return { id, name: ITEM_KO[base] || LOOT_KO_MAP[base] || base.replace(/_/g, " ") };
     });
   }, [myHero]);
 
