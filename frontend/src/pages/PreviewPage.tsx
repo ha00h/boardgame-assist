@@ -42,7 +42,8 @@ type PreviewView =
   | "modal_setup"
   | "modal_qr"
   | "modal_gameover"
-  | "mobile_player";
+  | "mobile_player"
+  | "tablet_player";
 
 const MOCK_DATA = mockDataRaw as unknown as {
   catalog: StaticCatalog;
@@ -79,6 +80,7 @@ const VIEW_TABS: Array<{ id: PreviewView; label: string }> = [
   { id: "modal_qr", label: "6. 영웅별 QR (S1)" },
   { id: "modal_gameover", label: "7. 게임 종료 (S6)" },
   { id: "mobile_player", label: "8. 모바일 뷰 (390px)" },
+  { id: "tablet_player", label: "9. 태블릿 뷰 (1024px)" },
 ];
 
 function createInitialPreviewState(): GameState {
@@ -345,10 +347,6 @@ export const PreviewPage: React.FC = () => {
               state={state}
               sessionId={7}
               heroId={selectedHeroId}
-              onSelectHero={(id) => {
-                setSelectedHeroId(id);
-                setMovePath([]);
-              }}
               connected
               oneClickMove={oneClickMove}
               onToggleOneClickMove={() => setOneClickMove((v) => !v)}
@@ -361,13 +359,56 @@ export const PreviewPage: React.FC = () => {
               onAction={handleMockAction}
               busy={false}
               framed
+              layoutMode="mobile"
+              isPreview
+            />
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 9: 태블릿 플레이어 뷰 (1024px 아이패드 가로 프레임 시뮬레이션) */}
+      {view === "tablet_player" && (
+        <div className="flex-1 flex flex-col items-center justify-start py-5 px-3 gap-3">
+          <div className="text-xs text-amber-200/75 flex items-center gap-1.5">
+            <Smartphone className="w-4 h-4 text-amber-400 rotate-90" />
+            태블릿 QR 플레이어 뷰 미리보기 (1024×740 가로 · 내 영웅 전용)
+          </div>
+          <div className="w-[1040px] max-w-full rounded-[28px] border-4 border-amber-900/60 overflow-hidden shadow-2xl">
+            <MobilePlayerView
+              catalog={catalog}
+              state={{
+                ...state,
+                heroes: {
+                  ...state.heroes,
+                  [selectedHeroId]: {
+                    ...state.heroes[selectedHeroId],
+                    search_cards: ["health_potion"],
+                  },
+                },
+              }}
+              sessionId={7}
+              heroId={selectedHeroId}
+              connected
+              oneClickMove={oneClickMove}
+              onToggleOneClickMove={() => setOneClickMove((v) => !v)}
+              reachableCells={reachableCells}
+              movePath={movePath}
+              onClearPath={() => setMovePath([])}
+              selectedTargetId={selectedTargetId}
+              onSelectTarget={setSelectedTargetId}
+              onCellClick={handleBoardCellClick}
+              onAction={handleMockAction}
+              busy={false}
+              framed
+              layoutMode="tablet"
+              isPreview
             />
           </div>
         </div>
       )}
 
       {/* VIEW 2~7: 메인 보드 + 사이드 패널 + 모달들 */}
-      {view !== "lobby" && view !== "mobile_player" && (
+      {view !== "lobby" && view !== "mobile_player" && view !== "tablet_player" && (
         <>
           <header className="rpg-parchment-banner px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">

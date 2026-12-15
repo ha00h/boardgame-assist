@@ -76,10 +76,6 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
       state={snapshot.state}
       sessionId={sessionId}
       heroId={heroId}
-      onSelectHero={(id) => {
-        setHeroId(id);
-        setMovePath([]);
-      }}
       connected={connected}
       oneClickMove={oneClickMove}
       onToggleOneClickMove={() => {
