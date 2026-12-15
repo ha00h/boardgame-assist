@@ -1,0 +1,38 @@
+# PoC-6: Qwen3.5-4B (MLX 4-bit) Overlord LoRA 학습 설정 (16GB M1 Pro Metal 메모리 최적화)
+#
+# v2 변경 (이유와 판정 기준은 finetune/EXPERIMENT_LOG.md 참조):
+# - 데이터 확대(train 1,200건)에 맞춰 학습량을 약 3 에폭으로 늘림
+#   유효 배치 2(batch 1 × grad_accum 2) × iters 1,800 = 3,600 샘플
+#   (batch 2/max_seq 1024, 8개 층 설정은 16GB에서 Metal OOM이 나서
+#    v1에서 동작한 batch 1, max_seq 768, 4개 층으로 조정)
+# - 중간 체크포인트를 300 iter마다 저장해, 평가 후 가장 좋은 지점을 고를 수 있게 함
+#   (체크포인트 비교: poc/poc6_base_vs_lora_eval.py --adapter <체크포인트 경로> --skip-base)
+# - rank 4→8로 표현력을 늘리고, 형식 붕괴를 막기 위해 학습률은 2e-4→1e-4로 낮춤
+model: "mlx-community/Qwen3.5-4B-MLX-4bit"
+train: true
+fine_tune_type: lora
+data: "finetune/data"
+adapter_path: "finetune/adapters/qwen35_4b_overlord"
+
+seed: 42
+iters: 1800
+batch_size: 1
+grad_accumulation_steps: 2
+num_layers: 4
+learning_rate: 1.0e-4
+steps_per_report: 10
+steps_per_eval: 300
+val_batches: 20
+save_every: 300
+max_seq_length: 768
+grad_checkpoint: true
+mask_prompt: true
+
+lora_parameters:
+  rank: 8
+  dropout: 0.05
+  scale: 2.0
+  keys:
+    - "self_attn.q_proj"
+    - "self_attn.v_proj"
+    - "self_attn.o_proj"
