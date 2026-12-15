@@ -600,10 +600,16 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
     return candidates
 
 
-def adjusted_score(candidate: Candidate, personality_name: str | None = None) -> float:
+def adjusted_score(candidate: Candidate, personality_name: str | None = None,
+                   round_no: int = 1) -> float:
     preset = personality(personality_name)
     mult = (preset.get("multipliers") or {}).get(candidate.kind, 1.0)
-    return candidate.score_hint * mult
+    score = candidate.score_hint * mult
+    # 튜토리얼 난이도: 초반 라운드에는 탈출을 서두르지 않는다
+    delay = preset.get("escape_delay_rounds", 0)
+    if candidate.kind in ("escape", "move_exit") and round_no <= delay:
+        score -= 80.0
+    return score
 
 
 def heuristic_choice(
@@ -611,6 +617,7 @@ def heuristic_choice(
     personality_name: str | None = None,
     temperature: float | None = None,
     rng: random.Random | None = None,
+    round_no: int = 1,
 ) -> Candidate:
     """성향 프리셋과 온도를 적용해 후보를 고른다.
 
@@ -621,7 +628,7 @@ def heuristic_choice(
         raise RuleError("선택할 후보가 없습니다.")
     preset = personality(personality_name)
     temp = preset.get("temperature", 0.0) if temperature is None else temperature
-    scored = [(adjusted_score(c, personality_name), c) for c in candidates]
+    scored = [(adjusted_score(c, personality_name, round_no), c) for c in candidates]
     if not temp or temp <= 0:
         return max(scored, key=lambda x: (x[0], x[1].candidate_id))[1]
     rng = rng or random.Random()

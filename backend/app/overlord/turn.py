@@ -86,7 +86,7 @@ class HeuristicSelector:
         monster_id: str,
         candidates: list[Candidate],
     ) -> Decision:
-        picked = heuristic_choice(candidates, self.personality_name, self.temperature, self.rng)
+        picked = heuristic_choice(candidates, self.personality_name, self.temperature, self.rng, round_no=state.round)
         return Decision(
             monster_id=monster_id,
             candidate_id=picked.candidate_id,

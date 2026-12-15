@@ -1,1 +1,63 @@
-{"aggressor":{"label_ko":"공격형","multipliers":{"attack":1.5,"move_attack":1.5,"move_exit":0.8},"temperature":0.3,"weak_target_multiplier":2.0},"balanced":{"label_ko":"균형형","multipliers":{},"temperature":0.3},"chaotic":{"label_ko":"변덕형","multipliers":{},"temperature":1.2},"runner":{"label_ko":"탈출형","multipliers":{"attack":0.6,"escape":1.5,"move_attack":0.6,"move_exit":1.5},"temperature":0.2},"tactician":{"ko_multiplier":2.0,"label_ko":"지략형","multipliers":{"move_exit":1.2,"move_hero":1.3},"temperature":0.2}}
+{
+  "aggressor": {
+    "label_ko": "공격형",
+    "multipliers": {
+      "attack": 1.5,
+      "move_attack": 1.5,
+      "move_exit": 0.8
+    },
+    "temperature": 0.3,
+    "weak_target_multiplier": 2.0
+  },
+  "balanced": {
+    "label_ko": "균형형",
+    "multipliers": {},
+    "temperature": 0.3
+  },
+  "chaotic": {
+    "label_ko": "변덕형",
+    "multipliers": {},
+    "temperature": 1.2
+  },
+  "runner": {
+    "label_ko": "탈출형",
+    "multipliers": {
+      "attack": 0.6,
+      "escape": 1.5,
+      "move_attack": 0.6,
+      "move_exit": 1.5
+    },
+    "temperature": 0.2
+  },
+  "tactician": {
+    "ko_multiplier": 2.0,
+    "label_ko": "지략형",
+    "multipliers": {
+      "move_exit": 1.2,
+      "move_hero": 1.3
+    },
+    "temperature": 0.2
+  },
+  "tutorial": {
+    "label_ko": "튜토리얼",
+    "multipliers": {
+      "escape": 0.7,
+      "move_exit": 0.6,
+      "attack": 0.9,
+      "move_attack": 0.9
+    },
+    "temperature": 0.8,
+    "escape_delay_rounds": 4
+  },
+  "gentle": {
+    "label_ko": "온화형",
+    "multipliers": {
+      "escape": 0.85,
+      "move_exit": 0.65,
+      "attack": 0.9,
+      "move_attack": 0.9
+    },
+    "temperature": 0.6,
+    "escape_delay_rounds": 1
+  }
+}

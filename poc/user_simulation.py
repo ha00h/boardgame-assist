@@ -241,7 +241,7 @@ def main(personality: str | None = None, seed: int = 20261215) -> dict:
             if not st.get("winner") and st["phase"] == "overlord_turn":
                 t_ov = time.perf_counter()
                 ov = client.post(f"/api/sessions/{sid}/overlord-turn",
-                                 json={"seed": 42, "mode": "heuristic"})
+                                 json={"seed": 42})
                 overlord_s = round(time.perf_counter() - t_ov, 3)
                 decisions = len(ov.json()["decisions"])
             st = client.get(f"/api/sessions/{sid}").json()["state"]
