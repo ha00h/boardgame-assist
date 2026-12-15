@@ -200,9 +200,45 @@ def run_overlord_turn(
     applied: list[dict[str, Any]] = []
     decisions: list[Decision] = []
 
+    # 턴 시작 카드: 고통의 말
+    for card in list(current.overlord_hand):
+        if card.split("#", 1)[0] == "word_of_pain":
+            try:
+                current, ev = engine.apply(
+                    current, {"type": "play_overlord_card", "card": card})
+                events.extend(ev)
+                applied.append({"type": "play_overlord_card", "card": card})
+            except RuleError:
+                pass
+            break
+
     while current.phase == "overlord_turn":
         monster_id = next_monster_to_activate(engine, current)
         if monster_id is None:
+            break
+
+        # 활성화 카드: 질주(탈출 몬스터 우선) / 광분(공격 몬스터)
+        monster = current.monsters.get(monster_id)
+        for card in list(current.overlord_hand):
+            name = card.split("#", 1)[0]
+            want = (
+                (name == "dash" and monster is not None
+                 and monster.group in engine.quest.escape_groups)
+                or (name == "frenzy" and monster is not None
+                    and monster.group not in engine.quest.escape_groups)
+            )
+            if not want:
+                continue
+            try:
+                current, ev = engine.apply(
+                    current,
+                    {"type": "play_overlord_card", "card": card, "target": monster_id},
+                )
+                events.extend(ev)
+                applied.append({"type": "play_overlord_card", "card": card,
+                                "target": monster_id})
+            except RuleError:
+                pass
             break
 
         tests = activation_tests_fn(current, monster_id) if activation_tests_fn else None

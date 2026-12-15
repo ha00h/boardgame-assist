@@ -230,6 +230,9 @@ class SimulatedPlayer:
                     if not card.get("flipped") and self.act(
                             {"type": "use_search_card", "hero": self.hero_id, "card": card["id"]}):
                         break
+            # 수색으로 얻은 무기 장착 시도
+            for iid in hero_now.get("equipment", []):
+                self.act({"type": "equip", "hero": self.hero_id, "item": iid})
             # 시작 기술 사용 시도 (조건이 안 맞으면 서버가 거절하고 넘어간다)
             hero_cls = state["heroes"][self.hero_id].get("class_id")
             cls = next((c for c in self.catalog.get("classes", []) if c["id"] == hero_cls), {})
