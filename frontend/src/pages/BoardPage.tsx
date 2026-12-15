@@ -127,7 +127,7 @@ export const BoardPage: React.FC = () => {
     }
     const movedEv = [...(msg.recent_events ?? [])].reverse().find((e: any) => e.type === "moved" && e.data?.path?.length > 1);
     if (movedEv) {
-      setOverlordBanner({ dialogue: movedEv.text, summary: `이동 경로 ${movedEv.data.path.length}칸` });
+      setOverlordBanner({ dialogue: movedEv.text || "이동", summary: `이동 경로 ${(movedEv.data as any).path.length}칸` });
     }
     const attackEv = [...(msg.recent_events ?? [])].reverse().find(
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
