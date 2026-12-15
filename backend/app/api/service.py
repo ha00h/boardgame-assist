@@ -109,7 +109,12 @@ class GameService:
 
         n = len(heroes)
         mn_g, ms_g = self.static.group_limit("goblin_archer", n)
-        wg = sorted(self.qmap.region("wild_garden"))
+        # 튜토리얼 난이도: 고블린을 입구·출구에서 먼 구석부터 배치해 오버로드가 불리하게 시작
+        exit_cells = sorted(self.qmap.region("exit"))
+        def _far(cell):
+            pts = entrance + exit_cells
+            return -min(abs(cell[0]-x)+abs(cell[1]-y) for x, y in pts) if pts else 0
+        wg = sorted(self.qmap.region("wild_garden"), key=_far)
         monsters = [
             {"group": "goblin_archer", "rank": "minion", "position": wg[i]}
             for i in range(mn_g)
