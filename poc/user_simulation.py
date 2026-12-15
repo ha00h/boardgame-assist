@@ -218,6 +218,18 @@ class SimulatedPlayer:
                             break
                 else:
                     pass
+            hero_now = state["heroes"][self.hero_id]
+            # 상태 이상 버리기 (기절·이동불가)
+            if any(c in hero_now.get("conditions", []) for c in ("stunned", "immobilized")):
+                if self.act({"type": "discard_condition", "actor": self.hero_id}):
+                    continue
+            # 수색 카드(포션) 사용: 체력이 절반 이하일 때
+            hp_left = hero_now.get("max_health", 0) - hero_now.get("damage", 0)
+            if hp_left * 2 <= hero_now.get("max_health", 0):
+                for card in hero_now.get("search_cards", []):
+                    if not card.get("flipped") and self.act(
+                            {"type": "use_search_card", "hero": self.hero_id, "card": card["id"]}):
+                        break
             # 시작 기술 사용 시도 (조건이 안 맞으면 서버가 거절하고 넘어간다)
             hero_cls = state["heroes"][self.hero_id].get("class_id")
             cls = next((c for c in self.catalog.get("classes", []) if c["id"] == hero_cls), {})
@@ -236,6 +248,10 @@ class SimulatedPlayer:
             path = self.bfs_path(state, tuple(hero["position"]), targets,
                                  state.get("movement_points", 0) or hero.get("speed", 4))
             if not path:
+                # 피로가 가득하면 휴식으로 회복
+                if hero.get("fatigue", 0) >= hero.get("stamina", 0) and \
+                        self.act({"type": "rest", "hero": self.hero_id}):
+                    continue
                 # 피로를 써서라도 마울러에게 붙는다
                 if hero.get("fatigue", 0) < hero.get("stamina", 0) and \
                         self.act({"type": "gain_movement", "actor": self.hero_id, "fatigue": 1}):
