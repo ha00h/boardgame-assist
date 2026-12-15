@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from .api.service import GameService, detect_lan_ip
 from .engine import RuleError
-from .playlog import build_play_log, finalize_play_log, ollama_polish, upload_play_log_to_notion
+from .playlog import build_play_log, finalize_play_log, finalize_play_log_v2, upload_play_log_to_notion
 from .ws.manager import ConnectionManager
 
 # 프로젝트 루트 .env 로드 (커밋 제외)
@@ -111,7 +111,7 @@ def create_app(service: GameService | None = None) -> FastAPI:
         except KeyError as err:
             raise HTTPException(status_code=404, detail=str(err)) from err
         # LLM 윤문은 선택 기능이다. 연결이 없으면 템플릿 완성본을 반환한다.
-        result = finalize_play_log(session["state"], llm_client=ollama_polish)
+        result = finalize_play_log_v2(session["state"])
         from datetime import date
         title = f"플레이 일지 — First Blood ({date.today().isoformat()})"
         result["notion"] = upload_play_log_to_notion(title, result["markdown"])

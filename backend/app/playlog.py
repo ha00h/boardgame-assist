@@ -218,3 +218,60 @@ def ollama_polish(markdown: str) -> str:
         headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=180) as res:
         return json.loads(res.read()).get("response", "").strip()
+
+
+def round_facts(state: dict) -> list[dict[str, Any]]:
+    """라운드별 사실 목록. LLM이 여행기로 새로 쓸 재료다."""
+    rounds: list[dict[str, Any]] = []
+    current = None
+    for event in state.get("log", []):
+        if event.get("type") == "round_started":
+            current = {"round": (event.get("data") or {}).get("round", len(rounds) + 1),
+                       "facts": []}
+            rounds.append(current)
+            continue
+        sentence = _sentence(state, event)
+        if sentence and current is not None and sentence not in current["facts"]:
+            current["facts"].append(sentence)
+    return rounds
+
+
+def ollama_write_round(round_no: int, facts: list[str]) -> str:
+    """한 라운드의 사실 목록을 여행기 문단으로 쓴다."""
+    base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    prompt = (
+        f"보드게임 {round_no}라운드의 사실 목록이다. 소설 같은 여행기 문단으로 써라.\n"
+        "규칙: 등장인물 이름은 목록 그대로 쓴다. 없는 사건을 만들지 않는다. "
+        "2~4문장으로 쓰고, 행동 사이에는 자연스러운 연결을 넣는다.\n\n"
+        + "\n".join(f"- {f}" for f in facts)
+    )
+    body = {"model": "qwen3.5:4b", "prompt": prompt, "stream": False,
+            "think": False, "options": {"temperature": 0.7}}
+    req = urllib.request.Request(
+        base + "/api/generate", data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=120) as res:
+        return json.loads(res.read()).get("response", "").strip()
+
+
+def finalize_play_log_v2(state: dict) -> dict[str, Any]:
+    """라운드별 사실 목록으로 LLM이 여행기를 새로 쓴다. 실패한 라운드는 템플릿으로."""
+    base = build_play_log(state)
+    lines = base["markdown"].split("## ")[0].rstrip().splitlines()
+    polished_any = False
+    for r in round_facts(state):
+        lines.append(f"## {r['round']}라운드")
+        lines.append("")
+        try:
+            text = ollama_write_round(r["round"], r["facts"]) if r["facts"] else ""
+        except Exception:
+            text = ""
+        if text and len(text) > 30:
+            lines.append(text)
+            polished_any = True
+        elif r["facts"]:
+            lines.append(" ".join(r["facts"]))
+        else:
+            lines.append("조용한 라운드였다. 그러나 폭풍은 가까워지고 있었다.")
+        lines.append("")
+    return {**base, "markdown": "\n".join(lines), "polished": polished_any}
