@@ -241,14 +241,21 @@ export const PreviewPage: React.FC = () => {
   const maulerHp = mauler ? Math.max(0, mauler.max_health - mauler.damage) : 0;
   const maulerMax = mauler ? mauler.max_health : 0;
 
-  const endedState: GameState = useMemo(
-    () => ({
-      ...state,
-      phase: "ended",
-      winner: "heroes",
-    }),
-    [state]
-  );
+  const endedState: GameState = useMemo(() => {
+    const cloned: GameState = JSON.parse(JSON.stringify(state));
+    cloned.phase = "ended";
+    cloned.winner = "heroes";
+    if (cloned.heroes.grisban_the_thirsty) {
+      cloned.heroes.grisban_the_thirsty.search_cards = ["health_potion"];
+    }
+    if (cloned.heroes.jain_fairwood) {
+      cloned.heroes.jain_fairwood.search_cards = ["treasure_chest"];
+    }
+    if (cloned.heroes.avric_albright) {
+      cloned.heroes.avric_albright.search_cards = ["stamina_potion"];
+    }
+    return cloned;
+  }, [state]);
 
   const sideTab: "hero" | "overlord" | "rag" =
     view === "board_overlord" ? "overlord" : view === "board_rag" ? "rag" : "hero";
@@ -603,7 +610,12 @@ export const PreviewPage: React.FC = () => {
         <GameOverModal
           catalog={catalog}
           state={endedState}
-          events={MOCK_DATA.snapshot.recent_events}
+          events={[
+            ...MOCK_DATA.snapshot.recent_events,
+            { type: "attack", text: "제인 페어우드가 고블린 궁수 부하를 원거리 사격으로 쓰러뜨렸습니다." },
+            { type: "move", text: "아브릭 올브라이트가 굶주린 그리스반의 상처를 치유했습니다 (+3 HP)." },
+            { type: "attack", text: "굶주린 그리스반이 최후의 일격으로 에틴 마울러를 처치했습니다!" },
+          ]}
           onGoLobby={() => setView("lobby")}
           onDismiss={() => setView("board_hero")}
         />

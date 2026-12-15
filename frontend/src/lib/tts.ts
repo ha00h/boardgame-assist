@@ -10,6 +10,10 @@ const OFFLINE_SAMPLES: Record<string, string> = {
     "/assets/audio/overlord_sample.mp3",
   "화살 비를 퍼부어라! 한 놈도 보내지 마라!":
     "/assets/audio/overlord_sample_2.mp3",
+  "마울러가 쓰러지고 숲의 안개가 걷혔다. 아린의 성문이 영웅들을 맞이한다.":
+    "/assets/audio/epilogue_victory.mp3",
+  "고블린들이 어둠 속으로 사라졌다. 아린을 향한 그림자가 한층 짙어진다.":
+    "/assets/audio/epilogue_defeat.mp3",
 };
 
 const blobUrlCache = new Map<string, string>();

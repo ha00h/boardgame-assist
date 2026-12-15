@@ -25,7 +25,7 @@ const CHECKLIST_ITEMS = [
   {
     id: "heroes",
     group: "4. 영웅 · 카드 준비",
-    text: "영웅 피규어를 입구 칸에 놓고, 오버로드 기본 덱 15장·수색 덱 12장을 섞어 준비합니다.",
+    text: "영웅 피규어를 입구 칸에 놓고, 어둠의 군주 기본 덱 15장·수색 덱 12장을 섞어 준비합니다.",
   },
 ];
 
@@ -49,21 +49,21 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
-        <div className="flex items-start justify-between">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="rpg-panel border border-amber-500/50 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-bold text-lg text-white flex items-center gap-2">
-              <ClipboardCheck className="w-5 h-5 text-emerald-400" /> 초기 세팅 가이드 (첫 피 · {heroCount}인)
+            <h3 className="font-bold text-lg text-amber-50 font-fantasy flex items-center gap-2">
+              <ClipboardCheck className="w-5 h-5 text-amber-400" /> 초기 세팅 가이드 (첫 피 · {heroCount}인)
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              실물 보드 배치를 빠짐없이 확인하세요. 디지털 전용 테스트라면 바로 건너뛸 수 있습니다.
+            <p className="text-xs text-stone-400 mt-0.5">
+              실물 보드 배치를 차례대로 확인하세요. 바로 시작하려면 건너뛸 수 있습니다.
             </p>
           </div>
           <button
             type="button"
             onClick={onComplete}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400"
+            className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-amber-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -72,14 +72,14 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({
         {/* 진행률 바 */}
         <div className="space-y-1">
           <div className="flex justify-between text-xs">
-            <span className="text-slate-400">세팅 진행률</span>
-            <span className="font-bold text-emerald-300">
+            <span className="text-stone-400">세팅 진행률</span>
+            <span className="font-bold text-amber-300 font-mono">
               {doneCount} / {CHECKLIST_ITEMS.length}
             </span>
           </div>
-          <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div className="h-2 bg-stone-950 border border-amber-900/40 rounded-full overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all"
+              className="h-full bg-gradient-to-r from-amber-600 to-emerald-400 transition-all"
               style={{ width: `${(doneCount / CHECKLIST_ITEMS.length) * 100}%` }}
             />
           </div>
@@ -96,29 +96,33 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({
                 onClick={() => toggle(item.id)}
                 className={`w-full text-left rounded-xl border p-3 flex items-start gap-3 transition ${
                   isChecked
-                    ? "bg-emerald-950/40 border-emerald-700/80"
-                    : "bg-slate-800/70 border-slate-700 hover:bg-slate-800"
+                    ? "bg-emerald-950/45 border-emerald-500/60"
+                    : "rpg-card hover:border-amber-600/60"
                 }`}
               >
                 {isChecked ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 ) : (
-                  <Circle className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                  <Circle className="w-5 h-5 text-stone-500 shrink-0 mt-0.5" />
                 )}
                 <div>
-                  <div className="text-xs font-bold text-white">{item.group}</div>
-                  <div className="text-xs text-slate-300 mt-0.5 leading-relaxed">{item.text}</div>
+                  <div className="text-xs font-bold text-amber-100 font-fantasy">
+                    {item.group}
+                  </div>
+                  <div className="text-xs text-stone-300 mt-0.5 leading-relaxed">
+                    {item.text}
+                  </div>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-900/35">
           <button
             type="button"
             onClick={checkAll}
-            className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300"
+            className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-300 hover:text-amber-100"
           >
             전체 체크
           </button>
@@ -126,20 +130,20 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({
             <button
               type="button"
               onClick={onComplete}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300"
+              className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-300 hover:text-amber-100"
             >
               건너뛰기
             </button>
             <button
               type="button"
               onClick={onComplete}
-              className={`px-4 py-2 rounded-xl text-xs font-bold ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold border shadow font-fantasy transition ${
                 allDone
-                  ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                  : "bg-indigo-600 hover:bg-indigo-500 text-white"
+                  ? "bg-gradient-to-b from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 border-emerald-400/60 text-white"
+                  : "bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border-amber-400/60 text-amber-50"
               }`}
             >
-              세팅 완료 → 게임 시작
+              세팅 완료 → 모험 시작
             </button>
           </div>
         </div>
