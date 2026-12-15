@@ -5,10 +5,13 @@
 """
 from __future__ import annotations
 
+import random
+
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Protocol
 
 from ..engine import Engine, GameState, RuleError
+from .dialogue import DialogueDedup
 from .candidates import (
     Candidate,
     DiceRoller,
@@ -65,7 +68,17 @@ class TurnResult:
 
 
 class HeuristicSelector:
-    """결정론적 기준선 선택기: score_hint가 가장 높은 후보를 고른다."""
+    """성향 프리셋과 온도를 적용하는 휴리스틱 선택기."""
+
+    def __init__(
+        self,
+        personality_name: str | None = None,
+        temperature: float | None = None,
+        seed: int | None = None,
+    ):
+        self.personality_name = personality_name
+        self.temperature = temperature
+        self.rng = random.Random(seed)
 
     def __call__(
         self,
@@ -74,7 +87,7 @@ class HeuristicSelector:
         monster_id: str,
         candidates: list[Candidate],
     ) -> Decision:
-        picked = heuristic_choice(candidates)
+        picked = heuristic_choice(candidates, self.personality_name, self.temperature, self.rng, round_no=state.round)
         return Decision(
             monster_id=monster_id,
             candidate_id=picked.candidate_id,
@@ -187,10 +200,47 @@ def run_overlord_turn(
     events: list[dict[str, Any]] = []
     applied: list[dict[str, Any]] = []
     decisions: list[Decision] = []
+    dedup = DialogueDedup()
+
+    # 턴 시작 카드: 고통의 말
+    for card in list(current.overlord_hand):
+        if card.split("#", 1)[0] == "word_of_pain":
+            try:
+                current, ev = engine.apply(
+                    current, {"type": "play_overlord_card", "card": card})
+                events.extend(ev)
+                applied.append({"type": "play_overlord_card", "card": card})
+            except RuleError:
+                pass
+            break
 
     while current.phase == "overlord_turn":
         monster_id = next_monster_to_activate(engine, current)
         if monster_id is None:
+            break
+
+        # 활성화 카드: 질주(탈출 몬스터 우선) / 광분(공격 몬스터)
+        monster = current.monsters.get(monster_id)
+        for card in list(current.overlord_hand):
+            name = card.split("#", 1)[0]
+            want = (
+                (name == "dash" and monster is not None
+                 and monster.group in engine.quest.escape_groups)
+                or (name == "frenzy" and monster is not None
+                    and monster.group not in engine.quest.escape_groups)
+            )
+            if not want:
+                continue
+            try:
+                current, ev = engine.apply(
+                    current,
+                    {"type": "play_overlord_card", "card": card, "target": monster_id},
+                )
+                events.extend(ev)
+                applied.append({"type": "play_overlord_card", "card": card,
+                                "target": monster_id})
+            except RuleError:
+                pass
             break
 
         tests = activation_tests_fn(current, monster_id) if activation_tests_fn else None
@@ -246,6 +296,11 @@ def run_overlord_turn(
 
         events.extend(new_events)
         applied.extend(new_applied)
+        # 대사 반복 가드레일: 중복일 때만 같은 종류 풀에서 교체
+        new_dialogue, replaced = dedup.apply(chosen.kind, decision.dialogue)
+        if replaced:
+            decision.raw_output = (decision.raw_output or "") + f" [대사 교체: {decision.dialogue} -> {new_dialogue}]"
+            decision.dialogue = new_dialogue
         decisions.append(decision)
 
     if end_turn and current.phase == "overlord_turn":

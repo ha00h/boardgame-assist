@@ -14,6 +14,10 @@ LLM은 좌표나 행동 JSON을 만들지 않는다. 엔진이 현재 상태에�
 from __future__ import annotations
 
 import heapq
+import json
+import math
+import random
+from pathlib import Path
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
 
@@ -22,6 +26,43 @@ from ..engine.grid import chebyshev
 from ..engine.state import Monster, occupied
 
 Pos = tuple[int, int]
+
+DEFAULT_WEIGHTS = {
+    "escape": 100.0, "attack": 60.0, "move_attack": 55.0,
+    "move_exit": 30.0, "move_hero": 20.0, "discard_stun": 10.0, "wait": 0.0,
+}
+_PERSONALITIES = json.loads(
+    (Path(__file__).parent / "personalities.json").read_text(encoding="utf-8")
+)
+
+
+def personality(name: str | None) -> dict:
+    return _PERSONALITIES.get(name or "balanced", _PERSONALITIES["balanced"])
+
+
+def _policy(engine: Engine) -> dict:
+    return getattr(engine.quest, "overlord_policy", {}) or {}
+
+
+def _weight(engine: Engine, kind: str) -> float:
+    weights = _policy(engine).get("weights") or {}
+    return float(weights.get(kind, DEFAULT_WEIGHTS[kind]))
+
+
+def _attack_score(engine: Engine, kind: str, hero) -> float:
+    policy = _policy(engine)
+    hp_left = hero.max_health - hero.damage
+    score = _weight(engine, kind) - float(policy.get("weak_target_bonus", 1.0)) * hp_left
+    if hp_left <= 3:
+        score += float(policy.get("ko_bonus", 0))
+    return score
+
+
+def _exit_score(engine: Engine, state: GameState, gained: int) -> float:
+    policy = _policy(engine)
+    urgency = max(0, state.round - 4) * 2.0
+    return _weight(engine, "move_exit") + float(policy.get("progress_bonus", 1.0)) * gained + urgency
+
 DiceRoller = Callable[[list[str]], list[dict]]
 
 
@@ -431,7 +472,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
             kind="escape",
             summary_ko=f"{monster.name}이(가) 출구로 탈출해 오버로드 피로 토큰을 얻는다",
             movement_cost=cost,
-            score_hint=100.0,
+            score_hint=_weight(engine, "escape"),
             features={"gains_token": True, "tokens_after": state.overlord_fatigue_tokens + 1},
             actions=tuple(actions),
         ))
@@ -451,7 +492,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
                     target_id=hero.id,
                     destination=list(monster.position),
                     distance_to_target=dist_now,
-                    score_hint=60.0 - (hero.max_health - hero.damage),
+                    score_hint=_attack_score(engine, "attack", hero),
                     features={"target_health_left": hero.max_health - hero.damage},
                     actions=(attack,),
                 ))
@@ -478,7 +519,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
                 destination=list(dest["anchor"]),
                 movement_cost=dest["cost"],
                 distance_to_target=dist,
-                score_hint=55.0 - (hero.max_health - hero.damage),
+                score_hint=_attack_score(engine, "move_attack", hero),
                 features={"target_health_left": hero.max_health - hero.damage},
                 actions=actions,
             ))
@@ -504,7 +545,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
                 destination=list(dest["anchor"]),
                 movement_cost=dest["cost"],
                 distance_to_target=dist,
-                score_hint=30.0 + (current_dist - dist),
+                score_hint=_exit_score(engine, state, current_dist - dist),
                 features={"exit_distance_before": current_dist, "exit_distance_after": dist},
                 actions=tuple(dest["actions"]),
             )):
@@ -531,7 +572,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
                 destination=list(dest["anchor"]),
                 movement_cost=dest["cost"],
                 distance_to_target=dist,
-                score_hint=20.0 + (current_dist - dist),
+                score_hint=_weight(engine, "move_hero") + (current_dist - dist),
                 features={"target_health_left": hero.max_health - hero.damage},
                 actions=tuple(dest["actions"]),
             )):
@@ -544,7 +585,7 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
             monster_id=monster_id,
             kind="discard_stun",
             summary_ko=f"{monster.name}이(가) 행동을 써서 기절을 버린다",
-            score_hint=10.0,
+            score_hint=_weight(engine, "discard_stun"),
             actions=({"type": "discard_condition", "actor": monster_id},),
         ))
     add(Candidate(
@@ -553,17 +594,49 @@ def generate_candidates(engine: Engine, state: GameState, monster_id: str,
         kind="wait",
         summary_ko=f"{monster.name}이(가) 아무것도 하지 않고 활성화를 마친다",
         destination=list(monster.position),
-        score_hint=0.0,
+        score_hint=_weight(engine, "wait"),
         actions=(),
     ))
     return candidates
 
 
-def heuristic_choice(candidates: list[Candidate]) -> Candidate:
-    """기준선/ fallback 선택: score_hint가 가장 높은 후보."""
+def adjusted_score(candidate: Candidate, personality_name: str | None = None,
+                   round_no: int = 1) -> float:
+    preset = personality(personality_name)
+    mult = (preset.get("multipliers") or {}).get(candidate.kind, 1.0)
+    score = candidate.score_hint * mult
+    # 튜토리얼 난이도: 초반 라운드에는 탈출을 서두르지 않는다
+    delay = preset.get("escape_delay_rounds", 0)
+    if candidate.kind in ("escape", "move_exit") and round_no <= delay:
+        score -= 80.0
+    return score
+
+
+def heuristic_choice(
+    candidates: list[Candidate],
+    personality_name: str | None = None,
+    temperature: float | None = None,
+    rng: random.Random | None = None,
+    round_no: int = 1,
+) -> Candidate:
+    """성향 프리셋과 온도를 적용해 후보를 고른다.
+
+    온도 0이면 최고 점수, 높을수록 하위 후보도 확률적으로 뽑힌다.
+    합법 후보만 대상이므로 어떤 선택도 규칙을 어기지 않는다.
+    """
     if not candidates:
         raise RuleError("선택할 후보가 없습니다.")
-    return max(candidates, key=lambda c: (c.score_hint, c.candidate_id))
+    preset = personality(personality_name)
+    temp = preset.get("temperature", 0.0) if temperature is None else temperature
+    scored = [(adjusted_score(c, personality_name, round_no), c) for c in candidates]
+    if not temp or temp <= 0:
+        return max(scored, key=lambda x: (x[0], x[1].candidate_id))[1]
+    rng = rng or random.Random()
+    # 점수 스케일이 크므로 온도를 점수 단위로 환산한다 (온도 0.3 ≈ 점수차 3에서 약 10배 차이)
+    scale = max(temp * 10.0, 0.1)
+    top = max(s for s, _ in scored)
+    weights = [math.exp((s - top) / scale) for s, _ in scored]
+    return rng.choices([c for _, c in scored], weights=weights, k=1)[0]
 
 
 # --------------------------------------------------------------------- 후보 실행

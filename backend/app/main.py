@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from .api.service import GameService, detect_lan_ip
 from .engine import RuleError
+from .playlog import build_play_log, finalize_play_log, finalize_play_log_v2, upload_play_log_to_notion
 from .tts import DEFAULT_VOICE, OVERLORD_PITCH, OVERLORD_RATE, synthesize_korean_mp3
 from .ws.manager import ConnectionManager
 
@@ -103,6 +104,27 @@ def create_app(service: GameService | None = None) -> FastAPI:
             return svc.get_session(session_id)
         except KeyError as err:
             raise HTTPException(status_code=404, detail=str(err)) from err
+
+    @app.get("/api/sessions/{session_id}/play-log")
+    def get_play_log(session_id: int) -> dict[str, Any]:
+        try:
+            session = svc.get_session(session_id)
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        return build_play_log(session["state"])
+
+    @app.post("/api/sessions/{session_id}/play-log/finalize")
+    def finalize_session_play_log(session_id: int) -> dict[str, Any]:
+        try:
+            session = svc.get_session(session_id)
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        # LLM 윤문은 선택 기능이다. 연결이 없으면 템플릿 완성본을 반환한다.
+        result = finalize_play_log_v2(session["state"])
+        from datetime import date
+        title = f"플레이 일지 — First Blood ({date.today().isoformat()})"
+        result["notion"] = upload_play_log_to_notion(title, result["markdown"])
+        return result
 
     @app.post("/api/sessions/{session_id}/actions")
     async def post_action(session_id: int, req: ActionRequest) -> dict[str, Any]:

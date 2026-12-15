@@ -213,6 +213,13 @@ def _(s, d):
     s.heroes[d["hero"]].exhausted = []   # 턴 시작: 눕힌 카드 회복
 
 
+@reducer("heroic_feat_used")
+def _(s, d):
+    s.heroes[d["hero"]].heroic_feat_used = True
+    s.actions_left += d.get("bonus_actions", 0)
+    s.movement_points += d.get("bonus_movement", 0)
+
+
 @reducer("action_spent")
 def _(s, d):
     s.actions_left -= 1

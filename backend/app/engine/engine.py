@@ -80,7 +80,7 @@ class Engine:
             "end_activation": self._end_activation, "end_overlord_turn": self._end_overlord_turn,
             "play_overlord_card": self._play_overlord_card, "use_search_card": self._use_search_card,
             "attribute_test": self._attribute_test_action,
-            "equip": self._equip, "unequip": self._unequip,
+            "equip": self._equip, "unequip": self._unequip, "use_heroic_feat": self._use_heroic_feat,
             "control_hero": self._control_hero, "end_control": self._end_control,
         }
 
@@ -1219,6 +1219,45 @@ class Engine:
                 r.emit("damage_changed", f"{att.name}: 몬스터를 쓰러뜨려 [체력] {heal} 회복", target=att.id, delta=-heal)
 
     # --- 그 밖의 영웅 행동 ---
+    def _use_heroic_feat(self, r: _Run, a: dict) -> None:
+        """영웅 위업: 퀘스트당 한 번, 자기 턴에 사용한다.
+
+        지원 범위: 추가 행동형(그리스반), 이동+공격형(제인: 이동 점수+추가 행동),
+        회복형(아브릭: 빨간 주사위 2개만큼 3칸 내 영웅 회복).
+        그 외 영웅은 추가 행동 1개로 처리한다.
+        """
+        s = r.s
+        h = r.hero(a["hero"])
+        self._need_phase(s, "hero_turn")
+        self._need_active(s, h.id)
+        if h.knocked_out:
+            raise RuleError("쓰러진 영웅은 위업을 쓸 수 없습니다.")
+        if h.heroic_feat_used:
+            raise RuleError("영웅 위업은 이미 사용했습니다.")
+        if h.id == "avric_albright":
+            dice = a.get("dice") or []
+            if len(dice) != 2:
+                raise RuleError("아브릭의 위업에는 빨간 파워 주사위 2개의 결과가 필요합니다.")
+            heal = 0
+            for d in dice:
+                face = next((f for f in self.static.dice["red"]["faces"]
+                             if f["face"] == d.get("face")), None)
+                if face is None:
+                    raise RuleError("주사위 눈이 잘못되었습니다.")
+                heal += face.get("damage", 0)
+            r.emit("heroic_feat_used", f"{h.name} 영웅 위업: 주변 영웅 회복 {heal}",
+                   hero=h.id, bonus_actions=0, bonus_movement=0)
+            for ally in list(s.heroes.values()):
+                if ally.knocked_out or not ally.position or not h.position:
+                    continue
+                if chebyshev(h.position, ally.position) <= 3 and ally.damage > 0:
+                    r.emit("damage_changed", f"{ally.name} 체력 {heal} 회복",
+                           target=ally.id, delta=-min(heal, ally.damage))
+            return
+        bonus_movement = h.speed if h.id == "jain_fairwood" else 0
+        r.emit("heroic_feat_used", f"{h.name} 영웅 위업: 추가 행동",
+               hero=h.id, bonus_actions=1, bonus_movement=bonus_movement)
+
     def _rest(self, r: _Run, a: dict) -> None:
         self._need_phase(r.s, "hero_turn")
         h = r.hero(a["hero"])
