@@ -9,6 +9,7 @@ import {
   Crosshair,
   Database,
   Flame,
+  Footprints,
   Heart,
   Map as MapIcon,
   Plus,
@@ -18,13 +19,13 @@ import {
   Sparkles,
   Swords,
   Users,
-  Wind,
   X,
   Zap,
 } from "lucide-react";
 import { heroNameKo, heroShortKo } from "../lib/gameHelpers";
 import type { HealthInfo, SessionListItem, StaticCatalog } from "../lib/types";
 import { CAMPAIGN_NODES, CampaignMap } from "./CampaignMap";
+import { HeroPortrait } from "./HeroPortrait";
 
 export interface PartySlot {
   hero_id: string;
@@ -97,47 +98,13 @@ const HERO_FLAVOR: Record<string, { title: string; classId: string }> = {
   leoric_of_the_book: { title: "고대 룬의 현자", classId: "runemaster" },
 };
 
-function HeroCrestArtwork({ heroId, archId }: { heroId: string; archId: ArchetypeId }) {
-  const ringColors: Record<ArchetypeId, string> = {
-    warrior: "from-rose-800/80 via-stone-900 to-stone-950 border-rose-400/70",
-    scout: "from-emerald-800/80 via-stone-900 to-stone-950 border-emerald-400/70",
-    healer: "from-indigo-800/80 via-stone-900 to-stone-950 border-indigo-400/70",
-    mage: "from-amber-700/80 via-stone-900 to-stone-950 border-amber-300/70",
-  };
-
-  const renderIcon = () => {
-    switch (heroId) {
-      case "grisban_the_thirsty":
-        return <Swords className="w-11 h-11 text-rose-200 drop-shadow-[0_0_12px_rgba(251,113,133,0.6)]" />;
-      case "syndrael":
-        return <Shield className="w-11 h-11 text-rose-100 drop-shadow-[0_0_12px_rgba(251,113,133,0.6)]" />;
-      case "jain_fairwood":
-        return <Crosshair className="w-11 h-11 text-emerald-200 drop-shadow-[0_0_12px_rgba(52,211,153,0.6)]" />;
-      case "tomble_burrowell":
-        return <Wind className="w-11 h-11 text-emerald-100 drop-shadow-[0_0_12px_rgba(52,211,153,0.6)]" />;
-      case "avric_albright":
-        return <Heart className="w-11 h-11 text-indigo-200 drop-shadow-[0_0_12px_rgba(129,140,248,0.6)]" />;
-      case "ashrian":
-        return <Sparkles className="w-11 h-11 text-sky-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]" />;
-      case "widow_tarha":
-        return <Skull className="w-11 h-11 text-amber-200 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]" />;
-      case "leoric_of_the_book":
-        return <BookOpen className="w-11 h-11 text-amber-100 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]" />;
-      default:
-        return <Shield className="w-11 h-11 text-amber-200" />;
-    }
-  };
-
+function HeroCrestArtwork({ heroId }: { heroId: string; archId: ArchetypeId }) {
   return (
-    <div className="relative flex items-center justify-center my-2">
-      {/* 뒤쪽 은은한 마법진 링 */}
-      <div className="w-28 h-28 rounded-full border border-dashed border-amber-400/20 flex items-center justify-center">
-        <div
-          className={`w-24 h-24 rounded-full bg-gradient-to-b border-2 flex items-center justify-center shadow-2xl ${ringColors[archId]}`}
-        >
-          {renderIcon()}
-        </div>
-      </div>
+    <div className="relative flex items-center justify-center my-1">
+      <HeroPortrait
+        heroId={heroId}
+        className="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_8px_18px_rgba(0,0,0,0.85)]"
+      />
     </div>
   );
 }
@@ -492,7 +459,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                     <div
                       key={arch.id}
                       style={{ backgroundImage: isActive ? arch.spotlight : undefined }}
-                      className={`relative rounded-2xl border p-4 flex flex-col justify-between min-h-[340px] transition-all duration-200 ${
+                      className={`relative rounded-2xl border p-4 flex flex-col justify-between min-h-[388px] transition-all duration-200 ${
                         isActive
                           ? `bg-stone-950/90 ${arch.borderActive}`
                           : "bg-stone-950/55 border-stone-800/90 opacity-65 hover:opacity-90"
@@ -570,52 +537,67 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                           </button>
                         </div>
 
-                        {/* 영웅 이름 · 직업 · 부제 */}
+                        {/* 영웅 이름 · 직업 · 부제 (더 크고 또렷하게) */}
                         {previewHero && (
-                          <div className="space-y-0.5 mt-1">
-                            <div className="font-bold text-base font-fantasy text-amber-50 leading-snug">
+                          <div className="space-y-1 mt-1.5">
+                            <div className="font-bold text-lg font-fantasy text-amber-50 leading-snug">
                               {heroNameKo(catalog, { id: previewHero.id })}
                             </div>
-                            <div className="flex items-center justify-center gap-1.5 text-[11px]">
+                            <div className="flex items-center justify-center gap-1.5 text-xs">
                               {clsMeta && (
                                 <span className={`font-bold ${arch.accentText}`}>
                                   {clsMeta.name_ko}
                                 </span>
                               )}
                               {flavor && (
-                                <span className="text-stone-400">· {flavor.title}</span>
+                                <span className="text-stone-300/80">· {flavor.title}</span>
                               )}
                             </div>
                           </div>
                         )}
                       </div>
 
-                      {/* 하단: 활성 시 아케이드 스탯 HUD / 비활성 시 PUSH TO JOIN 버튼 */}
+                      {/* 하단: 활성 시 큼직한 3칸 스탯 HUD / 비활성 시 원정대 합류 버튼 */}
                       {isActive && previewHero ? (
-                        <div className="pt-3 border-t border-amber-900/35 space-y-2">
-                          <div className="h-1.5 w-full rounded-full bg-stone-900 overflow-hidden border border-stone-800">
+                        <div className="pt-3 border-t border-amber-900/40 space-y-2.5">
+                          <div className="h-2 w-full rounded-full bg-stone-900 overflow-hidden border border-stone-800">
                             <div
                               className={`h-full bg-gradient-to-r ${arch.barColor}`}
                               style={{ width: `${Math.min(100, (previewHero.health / 14) * 100)}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between font-mono text-[11px] text-stone-200">
-                            <span className="flex items-center gap-1 text-rose-300" title="체력">
-                              <Heart className="w-3 h-3" /> {previewHero.health}
-                            </span>
-                            <span className="flex items-center gap-1 text-amber-300" title="기력">
-                              <Zap className="w-3 h-3" /> {previewHero.stamina}
-                            </span>
-                            <span className="flex items-center gap-1 text-emerald-300" title="속도">
-                              <Wind className="w-3 h-3" /> {previewHero.speed}
-                            </span>
+                          <div className="grid grid-cols-3 gap-1.5 text-center">
+                            <div className="rounded-lg bg-stone-900/90 border border-rose-900/50 py-1.5 px-1">
+                              <div className="text-[10px] text-rose-300/90 font-semibold flex items-center justify-center gap-0.5">
+                                <Heart className="w-3 h-3" /> 체력
+                              </div>
+                              <div className="text-base font-extrabold font-mono text-amber-50 leading-tight mt-0.5">
+                                {previewHero.health}
+                              </div>
+                            </div>
+                            <div className="rounded-lg bg-stone-900/90 border border-amber-900/50 py-1.5 px-1">
+                              <div className="text-[10px] text-amber-300/90 font-semibold flex items-center justify-center gap-0.5">
+                                <Zap className="w-3 h-3" /> 기력
+                              </div>
+                              <div className="text-base font-extrabold font-mono text-amber-50 leading-tight mt-0.5">
+                                {previewHero.stamina}
+                              </div>
+                            </div>
+                            <div className="rounded-lg bg-stone-900/90 border border-emerald-900/50 py-1.5 px-1">
+                              <div className="text-[10px] text-emerald-300/90 font-semibold flex items-center justify-center gap-0.5">
+                                <Footprints className="w-3 h-3" /> 이동
+                              </div>
+                              <div className="text-base font-extrabold font-mono text-amber-50 leading-tight mt-0.5">
+                                {previewHero.speed}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleToggleArchetype(arch.id)}
-                          className="mt-2 w-full py-2.5 rounded-xl bg-stone-900/95 hover:bg-stone-800 border-2 border-stone-600/80 hover:border-amber-400/70 text-xs font-extrabold tracking-wider text-stone-200 hover:text-amber-100 flex items-center justify-center gap-1.5 shadow-inner transition font-fantasy"
+                          className="mt-2 w-full py-3.5 rounded-xl bg-stone-900/95 hover:bg-stone-800 border-2 border-stone-600/80 hover:border-amber-400/70 text-sm font-extrabold tracking-wider text-stone-200 hover:text-amber-100 flex items-center justify-center gap-1.5 shadow-inner transition font-fantasy"
                         >
                           <Plus className="w-4 h-4 text-amber-400" />
                           원정대 합류
