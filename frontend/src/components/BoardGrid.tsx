@@ -766,8 +766,9 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
 
             {/* 영웅 토큰 */}
             {Object.values(state.heroes).map((h) => {
-              if (!h.position) return null;
-              const [hx, hy] = h.position;
+              const pos = h.position || (h as any).token_pos;
+              if (!pos) return null;
+              const [hx, hy] = pos;
               const isActive = state.active === h.id;
               const isInspected =
                 inspectedUnit?.kind === "hero" && inspectedUnit.id === h.id;
