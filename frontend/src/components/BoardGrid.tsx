@@ -744,10 +744,8 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       </>
                     ) : (
                       <>
-                        <Skull
-                          className={`${isLarge ? "w-4 h-4" : "w-2.5 h-2.5"} text-amber-300/85`}
-                        />
-                        <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
+                        <img src="/assets/monsters/goblin_archer.jpg" alt={monsterShortKo(m)} draggable={false} className="absolute inset-0 w-full h-full object-cover" />
+                        <span className="relative z-10 text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow bg-black/60 px-1 rounded">
                           {monsterShortKo(m)}
                         </span>
                         {!compact && (
