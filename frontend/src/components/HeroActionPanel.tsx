@@ -583,6 +583,9 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             </button>
           </div>
 
+          <div className="text-[11px] text-amber-200/90 bg-stone-950/70 border border-amber-900/40 rounded-lg px-2 py-1.5">
+            {(hero as any).actions_left === 0 ? "남은 행동이 없어. 턴을 종료해줘." : "공격·이동·수색·아이템 사용 중 하나를 골라줘. 수색은 토큰 옆에서 가능해."}
+          </div>
           {/* 보조 행동 + 턴 종료 */}
           <div className="grid grid-cols-2 gap-2">
             <button
