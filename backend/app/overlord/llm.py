@@ -1,7 +1,8 @@
 """Ollama Qwen3.5-4B 기반 오버로드 후보 선택기 (PoC-4).
 
-엔진이 생성한 합법 후보 목록(decision_view)을 입력으로 받아
-candidate_id, 선택 이유(reason), 오버로드 대사(dialogue)를 JSON으로 생성한다.
+엔진이 생성한 합법 후보 목록을 압축 텍스트 프롬프트(compact_decision_prompt)로 받아
+candidate_id, 오버로드 대사(dialogue), 선택 이유(reason)를 JSON으로 생성한다.
+입력·출력 형식은 PoC-6 LoRA 학습 데이터와 동일하게 유지한다 (finetune/EXPERIMENT_LOG.md 참조).
 파싱 실패·없는 후보 ID·시간 초과 시 재시도하고, 그래도 실패하면
 heuristic_choice로 자동 fallback해 게임 턴이 멈추지 않게 한다.
 """
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from ..engine import Engine, GameState
-from .candidates import Candidate, decision_view, heuristic_choice
+from .candidates import Candidate, compact_decision_prompt, heuristic_choice
 from .turn import Decision
 
 DEFAULT_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -27,10 +28,10 @@ BASE_SYSTEM_PROMPT = (
     "공통 규칙:\n"
     "1. 반드시 제공된 candidates 목록에 있는 candidate_id 중 정확히 하나만 고른다.\n"
     "2. 아래 시나리오의 승리 조건과 특별 규칙을 최우선으로 고려해 전략적으로 선택한다.\n"
-    "3. reason은 선택한 전략적 이유를 한국어 1문장으로 간결하게 쓴다.\n"
-    "4. dialogue는 오버로드다운 위엄 있고 위협적인 한국어 대사 1~2문장으로 쓴다. "
+    "3. dialogue는 오버로드다운 위엄 있고 위협적인 한국어 대사 1~2문장으로 쓴다. "
     "좌표, 주사위 수치, 체력 숫자, 게임 규칙 메타 용어(토큰·턴·게임 등), 비속어는 쓰지 마라.\n"
-    "5. 반드시 지정된 JSON 객체 하나만 출력하라."
+    "4. reason은 선택한 전략적 이유를 한국어 1문장으로 간결하게 쓴다.\n"
+    "5. 반드시 지정된 JSON 객체 하나만 출력하라. 필드 순서는 candidate_id, dialogue, reason이다."
 )
 
 
@@ -74,8 +75,8 @@ def build_decision_schema(
         "type": "object",
         "properties": {
             "candidate_id": candidate_prop,
-            "reason": {"type": "string"},
-            "dialogue": {"type": "string"},
+            "dialogue": {"type": "string", "maxLength": 80},
+            "reason": {"type": "string", "maxLength": 80},
         },
         "required": ["candidate_id", "reason", "dialogue"],
     }
@@ -155,6 +156,67 @@ class OllamaClient:
             prompt_tokens=payload.get("prompt_eval_count"),
             completion_tokens=payload.get("eval_count"),
             done_reason=payload.get("done_reason"),
+        )
+
+class KapitsaClient:
+    """Kapitsa OpenAI 호환 /v1/chat/completions 클라이언트.
+
+    게이트 실험(2026-12-14, finetune/EXPERIMENT_LOG.md 5절) 통과 후 추가.
+    - response_format JSON Schema를 토큰 마스킹으로 강제해 candidate_id enum과
+      문자열 길이 제한(maxLength)을 구조적으로 보장한다.
+    - Chat Completions는 thinking이 기본 켜짐이라 reasoning_effort="none"을 항상 보낸다.
+    - 서버는 kapitsa serve --private 로 로컬에만 띄우는 것을 전제한다.
+    """
+
+    def __init__(self, base_url: str = "http://127.0.0.1:8000"):
+        self.base_url = base_url.rstrip("/")
+
+    def chat(
+        self,
+        *,
+        model: str,
+        messages: list[dict[str, str]],
+        fmt: dict[str, Any] | None,
+        think: bool = False,
+        num_predict: int = 256,
+        temperature: float = 0.2,
+        timeout_s: float = 30.0,
+        keep_alive: str = "30m",
+    ) -> OllamaResponse:
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "stream": False,
+            "temperature": temperature,
+            "max_tokens": num_predict,
+            "reasoning_effort": "none" if not think else "medium",
+        }
+        if fmt is not None:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "overlord_decision", "schema": fmt, "strict": True},
+            }
+
+        req = urllib.request.Request(
+            f"{self.base_url}/v1/chat/completions",
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        t0 = time.perf_counter()
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+
+        choices = payload.get("choices") or [{}]
+        msg = choices[0].get("message") or {}
+        usage = payload.get("usage") or {}
+        return OllamaResponse(
+            content=str(msg.get("content") or ""),
+            latency_ms=latency_ms,
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
+            done_reason=choices[0].get("finish_reason"),
         )
 
 
@@ -240,7 +302,7 @@ class OllamaOverlordSelector:
         monster_id: str,
         candidates: list[Candidate],
     ) -> Decision:
-        view = decision_view(state, monster_id, candidates)
+        prompt_text = compact_decision_prompt(state, monster_id, candidates)
         valid_ids = [c.candidate_id for c in candidates]
         valid_set = set(valid_ids)
         schema = build_decision_schema(
@@ -251,15 +313,14 @@ class OllamaOverlordSelector:
             f"R{state.round} {monster_id} (후보 {len(candidates)}개, "
             f"토큰 {state.overlord_fatigue_tokens}/5)"
         )
-        user_payload = json.dumps(view, ensure_ascii=False)
         system_prompt = build_system_prompt(engine)
         messages: list[dict[str, str]] = [
             {"role": "system", "content": system_prompt},
             {
                 "role": "user",
                 "content": (
-                    "아래 현재 상태와 합법 행동 후보를 보고 최선의 후보 하나를 골라 JSON으로 답하라.\n"
-                    f"{user_payload}"
+                    "아래 상태와 합법 후보 중 최선의 하나를 골라 JSON으로 답하라.\n"
+                    f"{prompt_text}"
                 ),
             },
         ]
@@ -356,3 +417,23 @@ class OllamaOverlordSelector:
             prompt_tokens=last_prompt_tokens,
             completion_tokens=last_completion_tokens,
         )
+
+def make_overlord_selector() -> OllamaOverlordSelector:
+    """환경변수로 추론 백엔드를 고른다. 기본값은 기존 Ollama 경로다.
+
+    - OVERLORD_LLM_BACKEND=kapitsa : Kapitsa 서버 (기본 http://127.0.0.1:8000,
+      모델 기본 qwen35_4b_overlord_fused). KAPITSA_BASE_URL / KAPITSA_MODEL로 조정.
+    - 그 외(기본): Ollama. OLLAMA_BASE_URL / OLLAMA_MODEL로 조정.
+    어느 쪽이든 실패 시 휴리스틱 fallback은 선택기 내부에서 동작한다.
+    """
+    backend = os.environ.get("OVERLORD_LLM_BACKEND", "ollama").strip().lower()
+    if backend == "kapitsa":
+        return OllamaOverlordSelector(
+            model=os.environ.get("KAPITSA_MODEL", "qwen35_4b_overlord_fused"),
+            base_url=os.environ.get("KAPITSA_BASE_URL", "http://127.0.0.1:8000"),
+            client=KapitsaClient(
+                base_url=os.environ.get("KAPITSA_BASE_URL", "http://127.0.0.1:8000")
+            ),
+            adapter="kapitsa-fused",
+        )
+    return OllamaOverlordSelector()

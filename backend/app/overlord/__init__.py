@@ -10,11 +10,13 @@ from .candidates import (
 )
 from .llm import (
     BASE_SYSTEM_PROMPT,
+    KapitsaClient,
     OllamaClient,
     OllamaOverlordSelector,
     OllamaResponse,
     build_decision_schema,
     build_system_prompt,
+    make_overlord_selector,
 )
 from .turn import (
     CandidateSelector,
@@ -32,6 +34,7 @@ __all__ = [
     "CandidateSelector",
     "Decision",
     "HeuristicSelector",
+    "KapitsaClient",
     "OllamaClient",
     "OllamaOverlordSelector",
     "OllamaResponse",
@@ -44,6 +47,7 @@ __all__ = [
     "execute_candidate",
     "generate_candidates",
     "heuristic_choice",
+    "make_overlord_selector",
     "next_monster_to_activate",
     "run_overlord_turn",
     "state_view",
