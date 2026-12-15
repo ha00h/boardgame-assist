@@ -133,7 +133,7 @@ export const BoardPage: React.FC = () => {
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
     );
     if (attackEv && catalog && msg.state) {
-      setOverlordBanner({ dialogue: attackEv.text || "전투", summary: "전투 발생" });
+      setOverlordBanner({ dialogue: attackEv.text || "전투", summary: `주사위 공격 ${(attackEv.data as any)?.damage_total ?? ""} 방어 ${(attackEv.data as any)?.shields ?? ""}` });
     }
     if (msg.decisions && msg.decisions.length > 0) {
       applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
