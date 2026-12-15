@@ -72,12 +72,12 @@ export const BoardPage: React.FC = () => {
   const [showGameOver, setShowGameOver] = useState(false);
   const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!error) return;
     const t = setTimeout(() => setError(null), 3500);
     return () => clearTimeout(t);
   }, [error]);
-  const [error, setError] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async () => {
     try {
