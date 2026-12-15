@@ -402,6 +402,10 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
                     className="px-2 py-0.5 rounded-lg bg-amber-950/85 border border-amber-500/60 text-[11px] font-semibold text-amber-200 flex items-center gap-1"
                   >
                     <Backpack className="w-3 h-3 text-amber-300" /> {item.name}
+                    {myHero && isMyTurn && (
+                      <button type="button" onClick={() => onAction({ type: "use_search_card", hero: myHero.id, card: item.id })}
+                        className="ml-1 px-1.5 py-0.5 rounded bg-amber-700 hover:bg-amber-600 text-[10px] font-bold text-amber-50">사용</button>
+                    )}
                   </span>
                 ))
               ) : (
