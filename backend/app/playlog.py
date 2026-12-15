@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 import json
 import os
+import re
 import urllib.request
 
 HERO_EPITHET = {
@@ -31,10 +32,26 @@ def _name(state: dict, actor_id: str | None) -> str:
     return actor_id
 
 
+NAME_FIX = {
+    "Grisban the Thirsty": "굶주린 그리스반",
+    "Jain Fairwood": "바람 같은 제인",
+    "Avric Albright": "빛의 사제 아브릭",
+}
+
+
+def _fix_names(text: str) -> str:
+    for en, ko in NAME_FIX.items():
+        text = text.replace(en, ko)
+    text = re.sub(r"\((?:goblin_archer|ettin)_\d+\)", "", text)
+    text = re.sub(r"(?:goblin_archer|ettin)_\d+", "고블린 궁수", text)
+    text = text.replace("몬스터 공격 선언 ", "")
+    return text
+
+
 def _sentence(state: dict, event: dict) -> str | None:
     t = event.get("type")
     d = event.get("data") or {}
-    text = event.get("text", "")
+    text = _fix_names(event.get("text", ""))
     if t == "moved":
         who = _name(state, d.get("actor"))
         return f"{who}이(가) 몸을 던져 앞으로 나아갔다."
@@ -187,7 +204,7 @@ def ollama_polish(markdown: str) -> str:
     base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     prompt = (
         "다음 보드게임 플레이 일지를 소설 같은 여행기로 다듬어라. "
-        "사건, 결과, 라운드 구분은 바꾸지 마라. "
+        "사건, 결과, 라운드 구분은 바꾸지 마라. 등장인물 이름은 원문 그대로 써라. "
         "숫자 기록은 문장으로 풀어 쓰고, 영웅들의 행동에 생동감을 더하라. "
         "마크다운 형식은 유지하라.\n\n" + markdown
     )
