@@ -46,7 +46,8 @@ def test_goblin_candidates_include_move_attack_and_exit():
     assert "move_exit" in kinds
     assert kinds[-1] == "wait"
     assert len({c.candidate_id for c in candidates}) == len(candidates)
-    assert heuristic_choice(candidates).kind == "move_attack"
+    # 퀘스트 정책상 탈출 가능한 고블린은 출구 이동을 공격보다 우선한다
+    assert heuristic_choice(candidates, temperature=0).kind == "move_exit"
 
 
 def test_decision_view_is_json_and_hides_execution_paths():

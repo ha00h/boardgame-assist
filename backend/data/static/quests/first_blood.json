@@ -1458,5 +1458,20 @@
       ]
     },
     "user_confirmed": "사용자 확인 2026-12-14"
+  },
+  "overlord_policy": {
+    "goal_text": "고블린 궁수를 출구로 탈출시켜 피로 토큰 5개를 모아라. 에틴은 영웅을 막아 시간을 벌어라.",
+    "weights": {
+      "escape": 100,
+      "attack": 40,
+      "move_attack": 35,
+      "move_exit": 55,
+      "move_hero": 20,
+      "discard_stun": 10,
+      "wait": 0
+    },
+    "weak_target_bonus": 1.0,
+    "progress_bonus": 3.0,
+    "ko_bonus": 25
   }
 }

@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import random
+
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Protocol
 
@@ -65,7 +67,17 @@ class TurnResult:
 
 
 class HeuristicSelector:
-    """결정론적 기준선 선택기: score_hint가 가장 높은 후보를 고른다."""
+    """성향 프리셋과 온도를 적용하는 휴리스틱 선택기."""
+
+    def __init__(
+        self,
+        personality_name: str | None = None,
+        temperature: float | None = None,
+        seed: int | None = None,
+    ):
+        self.personality_name = personality_name
+        self.temperature = temperature
+        self.rng = random.Random(seed)
 
     def __call__(
         self,
@@ -74,7 +86,7 @@ class HeuristicSelector:
         monster_id: str,
         candidates: list[Candidate],
     ) -> Decision:
-        picked = heuristic_choice(candidates)
+        picked = heuristic_choice(candidates, self.personality_name, self.temperature, self.rng)
         return Decision(
             monster_id=monster_id,
             candidate_id=picked.candidate_id,

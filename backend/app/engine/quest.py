@@ -20,6 +20,7 @@ class QuestRules:
     reinforce_max: int | None = None
     hero_min: int = 2
     hero_max: int = 4
+    overlord_policy: dict = field(default_factory=dict)
 
     @staticmethod
     def from_json(data: dict) -> "QuestRules":
@@ -44,4 +45,5 @@ class QuestRules:
             reinforce_max=rein.get("count_max"),
             hero_min=q["hero_count"]["min"],
             hero_max=q["hero_count"]["max"],
+            overlord_policy=data.get("overlord_policy") or {},
         )

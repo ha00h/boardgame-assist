@@ -202,7 +202,13 @@ class GameService:
             or os.environ.get("OVERLORD_LLM_BACKEND", "ollama")
         ).lower()
         if chosen_mode == "heuristic":
-            return HeuristicSelector()
+            return HeuristicSelector(
+                personality_name=os.environ.get("OVERLORD_PERSONALITY"),
+                temperature=float(os.environ["OVERLORD_TEMPERATURE"])
+                if os.environ.get("OVERLORD_TEMPERATURE") else None,
+                seed=int(os.environ["OVERLORD_SEED"])
+                if os.environ.get("OVERLORD_SEED") else None,
+            )
         if chosen_mode == "kapitsa":
             return make_overlord_selector(backend="kapitsa")
         # 기본: Ollama qwen3.5:4b + candidate_id enum 제약 (JSON 100%, Fallback 보장)
