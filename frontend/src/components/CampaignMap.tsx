@@ -249,7 +249,6 @@ const ARHYNN_ACT1_ROUTES = [
 const MAP_ROUTES: Array<[string, string]> = [
   ["castle_daerion", "interlude"],
   ["castle_daerion", "dawnblade"],
-  ["castle_daerion", "death_on_the_wing"],
   ["death_on_the_wing", "frozen_spire"],
   ["frozen_spire", "monsters_hoard"],
   ["monsters_hoard", "enduring_elements"],
