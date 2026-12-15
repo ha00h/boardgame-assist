@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   Compass,
@@ -40,10 +40,14 @@ const MAP_H = 680;
 const DEFAULT_ZOOM = 1.6;
 const DEFAULT_CENTER = { x: 405, y: 225 }; // 아린(Arhynn)과 1막 5곳 중심
 
-function clampCamera(cx: number, cy: number, zoom: number) {
+function clampCamera(cx: number, cy: number, zoom: number, aspectRatio: number) {
   const z = Math.max(1, Math.min(2.6, zoom));
+  if (z <= 1.01) {
+    return { zoom: 1, cx: MAP_W / 2, cy: MAP_H / 2, vw: MAP_W, vh: MAP_H };
+  }
   const vw = MAP_W / z;
-  const vh = MAP_H / z;
+  // 실제 컨테이너 비율에 맞춘 가시 높이(vh)로 클램프해야 상하 끝까지 이동 가능
+  const vh = Math.min(MAP_H, vw / Math.max(0.5, aspectRatio));
   const minX = vw / 2;
   const maxX = MAP_W - vw / 2;
   const minY = vh / 2;
@@ -52,6 +56,8 @@ function clampCamera(cx: number, cy: number, zoom: number) {
     zoom: z,
     cx: Math.max(minX, Math.min(maxX, cx)),
     cy: Math.max(minY, Math.min(maxY, cy)),
+    vw,
+    vh,
   };
 }
 
@@ -314,9 +320,28 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const [simClearedIntro, setSimClearedIntro] = useState(false);
   const [mapImgFailed, setMapImgFailed] = useState(false);
 
+  // 컨테이너 실제 가로/세로 비율 추적 (상하좌우 끝까지 정확히 이동)
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [aspect, setAspect] = useState(2.2);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        setAspect(r.width / r.height);
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // 아린 중심 기본 줌 카메라 상태 + 드래그 이동
   const [cam, setCam] = useState(() =>
-    clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM)
+    clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM, 2.2)
   );
   const [dragging, setDragging] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -328,21 +353,22 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
     moved: boolean;
   } | null>(null);
 
-  const vw = MAP_W / cam.zoom;
-  const vh = MAP_H / cam.zoom;
-  const vx = cam.cx - vw / 2;
-  const vy = cam.cy - vh / 2;
+  const clamped = clampCamera(cam.cx, cam.cy, cam.zoom, aspect);
+  const vw = clamped.vw;
+  const vh = clamped.vh;
+  const vx = clamped.cx - vw / 2;
+  const vy = clamped.cy - vh / 2;
 
   const zoomBy = (delta: number) => {
-    setCam((prev) => clampCamera(prev.cx, prev.cy, prev.zoom + delta));
+    setCam((prev) => clampCamera(prev.cx, prev.cy, prev.zoom + delta, aspect));
   };
 
   const resetToArhynn = () => {
-    setCam(clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM));
+    setCam(clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM, aspect));
   };
 
   const fitWholeMap = () => {
-    setCam(clampCamera(MAP_W / 2, MAP_H / 2, 1));
+    setCam(clampCamera(MAP_W / 2, MAP_H / 2, 1, aspect));
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -350,8 +376,8 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      startCx: cam.cx,
-      startCy: cam.cy,
+      startCx: clamped.cx,
+      startCy: clamped.cy,
       moved: false,
     };
     setDragging(true);
@@ -370,7 +396,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
     const scaleX = vw / rect.width;
     const scaleY = vh / rect.height;
     setCam((prev) =>
-      clampCamera(d.startCx - dx * scaleX, d.startCy - dy * scaleY, prev.zoom)
+      clampCamera(d.startCx - dx * scaleX, d.startCy - dy * scaleY, prev.zoom, aspect)
     );
   };
 
@@ -446,8 +472,11 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         </div>
       </div>
 
-      {/* 오리지널 판타지 양피지 월드맵 SVG (아린 기본 줌 + 드래그 이동 + 확대/축소) */}
-      <div className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden border border-amber-700/50 shadow-2xl bg-[#16130e] flex items-center justify-center">
+      {/* 오리지널 판타지 양피지 월드맵 SVG (아린 기본 줌 + 상하좌우 끝까지 드래그 이동) */}
+      <div
+        ref={containerRef}
+        className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden border border-amber-700/50 shadow-2xl bg-[#16130e] flex items-center justify-center"
+      >
         <svg
           ref={svgRef}
           viewBox={`${vx} ${vy} ${vw} ${vh}`}
@@ -459,7 +488,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
           className={`w-full h-full block select-none touch-none ${
             simClearedIntro ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
           }`}
-          preserveAspectRatio={cam.zoom <= 1.02 ? "xMidYMid meet" : "xMidYMid slice"}
+          preserveAspectRatio="xMidYMid meet"
         >
           <defs>
             <radialGradient id="cm-parchment" cx="50%" cy="45%" r="65%">
