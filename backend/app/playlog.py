@@ -76,8 +76,8 @@ def _sentence(state: dict, event: dict) -> str | None:
     d = event.get("data") or {}
     text = _fix_names(event.get("text", ""))
     if t == "moved":
-        who = _name(state, d.get("actor"))
-        return f"{who}이(가) 어둠을 헤치고 앞으로 나아갔다."
+        # 이동은 일지에 남기지 않는다. 쓸데없는 서술이 많아진다.
+        return None
     if t in ("attack_resolved", "monster_attack_declared"):
         return _attack_fact(text)
     if t == "search_card_drawn":
