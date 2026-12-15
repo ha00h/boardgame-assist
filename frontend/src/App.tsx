@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { BoardPage } from "./pages/BoardPage";
 import { PlayerPage } from "./pages/PlayerPage";
 import { PreviewPage } from "./pages/PreviewPage";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 type Route =
   | { mode: "board" }
@@ -30,12 +31,12 @@ export const App: React.FC = () => {
   }, []);
 
   if (route.mode === "preview") {
-    return <PreviewPage />;
+    return <ErrorBoundary><PreviewPage /></ErrorBoundary>;
   }
   if (route.mode === "player") {
-    return <PlayerPage sessionId={route.sessionId} initialHeroId={route.heroId} />;
+    return <ErrorBoundary><PlayerPage sessionId={route.sessionId} initialHeroId={route.heroId} /></ErrorBoundary>;
   }
-  return <BoardPage />;
+  return <ErrorBoundary><BoardPage /></ErrorBoundary>;
 };
 
 export default App;
