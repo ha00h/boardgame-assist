@@ -28,7 +28,10 @@ export function heroNameKo(
 }
 
 /** 보드 말 위에 짧게 표시할 영웅 한글 이름 (예: "굶주린 그리스반" -> "그리스반") */
-export function heroShortKo(catalog: StaticCatalog, hero: HeroState): string {
+export function heroShortKo(
+  catalog: StaticCatalog,
+  hero: Pick<HeroState, "id"> & Partial<Pick<HeroState, "name">>
+): string {
   const mapped = HERO_KO_MAP[hero.id];
   if (mapped) return mapped.short;
   const full = heroNameKo(catalog, hero);
