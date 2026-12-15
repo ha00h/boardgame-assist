@@ -340,6 +340,9 @@ def main(personality: str | None = None, seed: int = 20261215) -> dict:
         msg = ws.receive_json()
     report["reconnect_ok"] = msg["state"] == before
     final = client.get(f"/api/sessions/{sid}").json()["state"]
+    # 종료 시 플레이 일지 완성본을 만들어 노션에 올린다
+    fin = client.post(f"/api/sessions/{sid}/play-log/finalize")
+    report["play_log"] = fin.json().get("notion") if fin.status_code == 200 else {"uploaded": False}
     report["winner"] = final.get("winner")
     report["final_round"] = final["round"]
     report["players"] = [
