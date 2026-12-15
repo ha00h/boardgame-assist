@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Protocol
 
 from ..engine import Engine, GameState, RuleError
+from .dialogue import DialogueDedup
 from .candidates import (
     Candidate,
     DiceRoller,
@@ -199,6 +200,7 @@ def run_overlord_turn(
     events: list[dict[str, Any]] = []
     applied: list[dict[str, Any]] = []
     decisions: list[Decision] = []
+    dedup = DialogueDedup()
 
     # 턴 시작 카드: 고통의 말
     for card in list(current.overlord_hand):
@@ -294,6 +296,11 @@ def run_overlord_turn(
 
         events.extend(new_events)
         applied.extend(new_applied)
+        # 대사 반복 가드레일: 중복일 때만 같은 종류 풀에서 교체
+        new_dialogue, replaced = dedup.apply(chosen.kind, decision.dialogue)
+        if replaced:
+            decision.raw_output = (decision.raw_output or "") + f" [대사 교체: {decision.dialogue} -> {new_dialogue}]"
+            decision.dialogue = new_dialogue
         decisions.append(decision)
 
     if end_turn and current.phase == "overlord_turn":
