@@ -118,3 +118,17 @@
 - `frontend/src/pages/`: `BoardPage.tsx`(공용 보드·로비·세션 불러오기) + `PlayerPage.tsx`(모바일 QR 플레이어 뷰, `#/play/:sessionId/:heroId`).
 - 검증: `cd frontend && npm run build` (`tsc -b && vite build`) 통과.
 - 다음 할 일: 로컬에서 백엔드(8000) + 프론트엔드(5173) 동시 실행해 E2E 1라운드 실플레이 시연 및 STEP 5 기능 구현 기록 정리.
+
+## 2026-12-14 (8) — STEP 5 Build 마무리: UX 고도화 · 다크 판타지 RPG 테마 · 저작권 안전 배틀맵
+- **UX 고도화 & S1/S2/S6 정합성** (`b3ad75f`, `d2cda31`):
+  - Dijkstra 최단 경로 1클릭 이동 가능 칸 하이라이트·이동 비용 배지(`gameHelpers.ts`), 영웅 8명·몬스터·상태·무기 완전 한글화(`HERO_KO_MAP`), HP/피로도 시각 바.
+  - 랜덤 주사위 굴리기·합계 미리보기·서지 체크박스 선택, 오버로드 상단 대사·요약 배너 + TTS 다시 듣기.
+  - S1 영웅별 3-QR 모달(`QrJoinModal`), S2 First Blood 세팅 체크리스트(`SetupGuideModal`), S6 게임 종료 요약(`GameOverModal`).
+  - 로컬 8000 포트 충돌 회피를 위해 백엔드를 **8001 포트**로 분리하고 `vite.config.ts` 프록시를 `127.0.0.1:8001`로 변경.
+- **다크 판타지 RPG 테마 & 저작권 안전 오리지널 배틀맵** (`b18afe8`, `cd66b80`, `ec7eaab`, `4d120ff`, `0e594bc`, `e405e2c`):
+  - 실물 보드 사진 오버레이 검증 후 저작권 문제를 근본 제거하기 위해 Google Flow로 생성한 100% 오리지널 회화풍 배틀맵(`frontend/public/assets/first_blood_battlemap.jpg`) 적용.
+  - `FantasyBattlemap.tsx`: 87칸 정밀 `clipPath` + 바깥 숲 안개(Fog of War) + 엔진 기준 물(이동 2) 8칸 수면 텍스처 정렬 및 푸른 수면 테두리.
+  - 어두운 가죽·양피지·금박 테두리·명조 서체(`Gowun Batang`/`Cinzel`)·횃불 헤더·퀘스트 긴장감 HUD(`마울러 HP`, `탈출 0/5`) + 원형 엔틱 메달리온 & 2×2 통합 마울러 토큰.
+- **검증**: `cd frontend && npm run build` 통과, 브라우저 E2E(Tailscale MySQL 실연동 세션 #7, `1280×900` 2단 레이아웃, 물 8칸 일치, 콘솔 오류 0건) 완료.
+- **Notion 정리(2026-12-15)**: `STEP 5 Build` 기능 #3·#4 기록, `AI 활용 기록` 추가, `작업 · 산출물` DB STEP 5 항목(`#22~#28`) 전체 `완료` 처리.
+- **다음 할 일**: STEP 6 Evaluate(AI 평가 데이터셋 20+ · 예외 테스트 · 실패 사례/개선 전후 비교) → STEP 7 Deploy(외부 시연 환경 · README/운영 가이드) → STEP 8 Improve & 최종 제출물(발표자료·시연 영상·포트폴리오). (추가 UI 개선은 여유 시간 진행)
