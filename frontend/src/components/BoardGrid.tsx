@@ -788,7 +788,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     width: `${(1 / width) * 100}%`,
                     height: `${(1 / height) * 100}%`,
                   }}
-                  className="pointer-events-auto absolute p-0.5 flex items-center justify-center group focus:outline-none cursor-pointer transition-all duration-500 ease-in-out"
+                  className="pointer-events-auto absolute p-0.5 flex items-center justify-center group focus:outline-none cursor-pointer transition-all duration-1000 ease-in-out"
                 >
                   <div
                     className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center transition-transform group-hover:scale-105 ${
