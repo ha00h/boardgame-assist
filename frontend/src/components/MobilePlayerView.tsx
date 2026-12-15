@@ -121,10 +121,11 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
 
   const myLoot = useMemo(() => {
     if (!myHero) return [];
-    return [...(myHero.search_cards ?? []), ...(myHero.shop_cards ?? [])].map((id) => ({
-      id,
-      name: LOOT_KO_MAP[id] || id.replace(/_/g, " "),
-    }));
+    return [...(myHero.search_cards ?? []), ...(myHero.shop_cards ?? [])].map((raw: any) => {
+      const id = typeof raw === "string" ? raw : String(raw?.id ?? raw?.card_id ?? raw ?? "");
+      const base = id.split("#")[0];
+      return { id, name: LOOT_KO_MAP[base] || base.replace(/_/g, " ") };
+    });
   }, [myHero]);
 
   const phaseLabel =
