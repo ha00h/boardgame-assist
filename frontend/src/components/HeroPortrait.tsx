@@ -1,19 +1,49 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface HeroPortraitProps {
   heroId: string;
   className?: string;
 }
 
+const PAINTED_PORTRAITS = new Set<string>([
+  "grisban_the_thirsty",
+  "syndrael",
+  "jain_fairwood",
+  "tomble_burrowell",
+  "avric_albright",
+  "ashrian",
+  "widow_tarha",
+  "leoric_of_the_book",
+]);
+
 /**
- * 8명 영웅 전원 오리지널 2D 판타지 캐릭터 초상화 (SVG 일러스트).
- * 각 영웅의 특징(드워프 수염·투구, 성기사 갑옷, 후드 궁수, 하플링 도적,
- * 성직자 성표, 영혼술사, 강령술사 후드, 룬마스터 현자)을 2D 화풍으로 표현한다.
+ * 8명 영웅 초상화:
+ * - /assets/heroes/{heroId}.jpg 회화풍 초상화가 있으면 자동 표시
+ * - 없으면 오리지널 2D SVG 일러스트로 자동 폴백
  */
 export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   heroId,
   className = "w-28 h-28",
 }) => {
+  const [failedId, setFailedId] = useState<string | null>(null);
+
+  if (PAINTED_PORTRAITS.has(heroId) && failedId !== heroId) {
+    return (
+      <div
+        className={`${className} rounded-full overflow-hidden border-2 border-amber-400/75 shadow-2xl bg-stone-950`}
+      >
+        <img
+          key={heroId}
+          src={`/assets/heroes/${heroId}.jpg`}
+          alt={heroId}
+          draggable={false}
+          onError={() => setFailedId(heroId)}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+
   return (
     <svg viewBox="0 0 160 160" className={className} aria-hidden="true">
       <defs>

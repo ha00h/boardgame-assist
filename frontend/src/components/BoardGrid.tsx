@@ -511,46 +511,61 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none"
                 >
                   <div
-                    className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center transition-transform group-hover:scale-105 px-1 ${
+                    className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center transition-transform group-hover:scale-105 ${
                       m.is_mauler
-                        ? "bg-gradient-to-b from-stone-800 via-purple-950 to-stone-950 text-amber-100 border-2 border-amber-300 shadow-[0_6px_18px_rgba(0,0,0,0.85),0_0_16px_rgba(245,158,11,0.3)]"
+                        ? "bg-stone-950 text-amber-100 border-2 border-amber-300 shadow-[0_6px_18px_rgba(0,0,0,0.85),0_0_16px_rgba(245,158,11,0.35)]"
                         : m.rank === "master"
-                          ? "bg-gradient-to-b from-red-900 via-red-950 to-stone-950 text-amber-100 border-2 border-amber-400/90 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
-                          : "bg-gradient-to-b from-amber-900 via-stone-900 to-stone-950 text-amber-100 border-2 border-amber-500/75 shadow-[0_4px_10px_rgba(0,0,0,0.8)]"
+                          ? "bg-gradient-to-b from-red-900 via-red-950 to-stone-950 text-amber-100 border-2 border-amber-400/90 shadow-[0_4px_12px_rgba(0,0,0,0.85)] justify-center px-1"
+                          : "bg-gradient-to-b from-amber-900 via-stone-900 to-stone-950 text-amber-100 border-2 border-amber-500/75 shadow-[0_4px_10px_rgba(0,0,0,0.8)] justify-center px-1"
                     } ${isTarget ? "ring-4 ring-rose-400/90 scale-105" : ""}`}
                   >
                     {m.is_mauler ? (
-                      <Crown
-                        className={`${isLarge ? "w-5 h-5 mb-0.5" : "w-3 h-3"} text-amber-300 drop-shadow`}
-                      />
-                    ) : (
-                      <Skull
-                        className={`${isLarge ? "w-4 h-4" : "w-2.5 h-2.5"} text-amber-300/85`}
-                      />
-                    )}
-                    <span
-                      className={`${
-                        isLarge ? "text-xs sm:text-sm" : "text-[8px] sm:text-[9px]"
-                      } font-extrabold leading-tight truncate max-w-full drop-shadow`}
-                    >
-                      {monsterShortKo(m)}
-                    </span>
-                    {isLarge && !compact && (
-                      <span className="text-[10px] text-amber-200/85 font-mono mt-0.5">
-                        HP {m.max_health - m.damage}/{m.max_health}
-                      </span>
-                    )}
-                    {!compact && (
-                      <div
-                        className={`${
-                          isLarge ? "w-3/4 h-1.5 mt-1" : "w-3/4 h-1 mt-0.5"
-                        } bg-black/70 rounded-full overflow-hidden border border-white/10`}
-                      >
-                        <div
-                          className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
-                          style={{ width: `${hpPct}%` }}
+                      <>
+                        <img
+                          src="/assets/monsters/ettin_mauler.jpg"
+                          alt="에틴 마울러"
+                          draggable={false}
+                          className="absolute inset-0 w-full h-full object-cover"
                         />
-                      </div>
+                        <div className="relative z-10 w-full bg-gradient-to-t from-black/90 via-black/65 to-transparent pt-3 pb-1.5 px-1.5 flex flex-col items-center">
+                          <div className="flex items-center gap-0.5">
+                            <Crown className="w-3.5 h-3.5 text-amber-300 drop-shadow" />
+                            <span className="text-[11px] sm:text-xs font-extrabold leading-tight drop-shadow">
+                              {monsterShortKo(m)}
+                            </span>
+                          </div>
+                          {!compact && (
+                            <>
+                              <span className="text-[9px] text-amber-200/90 font-mono">
+                                HP {m.max_health - m.damage}/{m.max_health}
+                              </span>
+                              <div className="w-4/5 h-1.5 mt-0.5 bg-black/75 rounded-full overflow-hidden border border-white/15">
+                                <div
+                                  className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
+                                  style={{ width: `${hpPct}%` }}
+                                />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Skull
+                          className={`${isLarge ? "w-4 h-4" : "w-2.5 h-2.5"} text-amber-300/85`}
+                        />
+                        <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
+                          {monsterShortKo(m)}
+                        </span>
+                        {!compact && (
+                          <div className="w-3/4 h-1 mt-0.5 bg-black/70 rounded-full overflow-hidden border border-white/10">
+                            <div
+                              className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
+                              style={{ width: `${hpPct}%` }}
+                            />
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </button>
@@ -578,26 +593,33 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   className="pointer-events-none absolute p-0.5 flex items-center justify-center"
                 >
                   <div
-                    className={`w-full h-full rounded-full flex flex-col items-center justify-center text-center px-0.5 ${
+                    className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center ${
                       h.knocked_out
-                        ? "bg-gradient-to-b from-stone-800 to-stone-950 text-stone-400 border-2 border-stone-500 shadow-md"
+                        ? "bg-stone-900 text-stone-400 border-2 border-stone-500 shadow-md grayscale"
                         : isActive
-                          ? "bg-gradient-to-b from-emerald-700 via-emerald-950 to-stone-950 text-amber-50 border-2 border-amber-300 ring-2 ring-emerald-400/80 shadow-[0_0_14px_rgba(52,211,153,0.45)]"
-                          : "bg-gradient-to-b from-slate-700 via-indigo-950 to-stone-950 text-amber-50 border-2 border-amber-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+                          ? "bg-stone-950 text-amber-50 border-2 border-amber-300 ring-2 ring-emerald-400/85 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
+                          : "bg-stone-950 text-amber-50 border-2 border-amber-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
                     }`}
                   >
-                    <HeroEmblem archetype={archetype} knockedOut={h.knocked_out} />
-                    <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
-                      {heroShortKo(catalog, h)}
-                    </span>
-                    {!compact && (
-                      <div className="w-3/4 h-1 bg-black/70 rounded-full overflow-hidden mt-0.5 border border-white/10">
-                        <div
-                          className="h-full bg-gradient-to-r from-emerald-400 to-lime-300"
-                          style={{ width: `${hpPct}%` }}
-                        />
-                      </div>
-                    )}
+                    <img
+                      src={`/assets/heroes/${h.id}.jpg`}
+                      alt={heroShortKo(catalog, h)}
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div className="relative z-10 w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-2 pb-0.5 px-0.5 flex flex-col items-center">
+                      <span className="text-[8px] sm:text-[9px] font-extrabold leading-tight truncate max-w-full drop-shadow">
+                        {heroShortKo(catalog, h)}
+                      </span>
+                      {!compact && (
+                        <div className="w-3/4 h-1 bg-black/75 rounded-full overflow-hidden mt-0.5">
+                          <div
+                            className="h-full bg-gradient-to-r from-emerald-400 to-lime-300"
+                            style={{ width: `${hpPct}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
