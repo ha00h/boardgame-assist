@@ -100,6 +100,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
 
   const [attackFaces, setAttackFaces] = useState<Record<number, number>>({});
   const [defenseFaces, setDefenseFaces] = useState<Record<number, number>>({});
+  const [manualDefense, setManualDefense] = useState(false);
   const [selectedSurges, setSelectedSurges] = useState<string[]>([]);
 
   if (!hero) return null;
@@ -145,12 +146,14 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
     attackDiceColors.forEach((_, idx) => {
       nextAtk[idx] = Math.floor(Math.random() * 6) + 1;
     });
-    const nextDef: Record<number, number> = {};
-    defenseDiceColors.forEach((_, idx) => {
-      nextDef[idx] = Math.floor(Math.random() * 6) + 1;
-    });
     setAttackFaces(nextAtk);
-    setDefenseFaces(nextDef);
+    if (manualDefense) {
+      const nextDef: Record<number, number> = {};
+      defenseDiceColors.forEach((_, idx) => {
+        nextDef[idx] = Math.floor(Math.random() * 6) + 1;
+      });
+      setDefenseFaces(nextDef);
+    }
     setSelectedSurges([]);
   };
 
@@ -168,9 +171,10 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
       die,
       face: attackFaces[idx] || (die === "blue" ? 4 : 6),
     }));
+    // 기본값: AI 군주가 방어 주사위를 자동 굴림 (직접 입력 토글 시 플레이어 입력값 사용)
     const defense = defenseDiceColors.map((die, idx) => ({
       die,
-      face: defenseFaces[idx] || 1,
+      face: manualDefense ? defenseFaces[idx] || 1 : Math.floor(Math.random() * 6) + 1,
     }));
     const payload: Record<string, unknown> = {
       type: "attack",
@@ -246,7 +250,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
 
         {/* 체력 / 피로 프로그레스 바 */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="bg-slate-900/90 rounded-lg p-2 space-y-1">
+          <div className="bg-stone-950/90 border border-amber-900/30 rounded-lg p-2 space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-rose-400 flex items-center gap-1 font-semibold">
                 <Heart className="w-3.5 h-3.5" /> 체력
@@ -255,14 +259,14 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                 {hpLeft} / {hero.max_health}
               </span>
             </div>
-            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-rose-500 transition-all"
                 style={{ width: `${(hpLeft / hero.max_health) * 100}%` }}
               />
             </div>
           </div>
-          <div className="bg-slate-900/90 rounded-lg p-2 space-y-1">
+          <div className="bg-stone-950/90 border border-amber-900/30 rounded-lg p-2 space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-amber-400 flex items-center gap-1 font-semibold">
                 <Zap className="w-3.5 h-3.5" /> 피로
@@ -271,7 +275,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                 {hero.fatigue} / {hero.stamina}
               </span>
             </div>
-            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-amber-400 transition-all"
                 style={{ width: `${(hero.fatigue / hero.stamina) * 100}%` }}
@@ -460,41 +464,58 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               })}
             </div>
 
-            {/* 대상 방어 주사위 */}
+            {/* 대상 방어 주사위: 기본은 AI 군주가 공용 화면에서 자동 굴림 */}
             {defenseDiceColors.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] text-slate-400">방어 주사위 눈 선택</div>
-                {defenseDiceColors.map((color, idx) => {
-                  const faces = catalog.dice[color]?.faces || [];
-                  const picked = defenseFaces[idx] || 1;
-                  return (
-                    <div key={`def-${color}-${idx}`} className="space-y-1">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                          DIE_COLOR_BADGE[color] || "bg-slate-600"
-                        }`}
-                      >
-                        {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
-                      </span>
-                      <div className="grid grid-cols-3 gap-1">
-                        {faces.map((f) => (
-                          <button
-                            key={f.face}
-                            type="button"
-                            onClick={() => setDefenseFaces((prev) => ({ ...prev, [idx]: f.face }))}
-                            className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
-                              picked === f.face
-                                ? "bg-gradient-to-b from-amber-700 to-stone-900 border-amber-300/80 text-amber-50 font-bold shadow"
-                                : "bg-stone-950/90 border-stone-800 text-stone-300 hover:border-amber-700/60"
-                            }`}
-                          >
-                            {faceLabel(f)}
-                          </button>
-                        ))}
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-purple-950/40 border border-purple-500/35 px-2.5 py-1.5 text-[11px]">
+                  <span className="text-purple-200 font-semibold">
+                    {manualDefense
+                      ? "방어 주사위 직접 입력 중"
+                      : "방어 주사위: AI 군주가 공용 화면에서 자동 굴림"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setManualDefense((v) => !v)}
+                    className="shrink-0 px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-amber-800/60 text-[10px] text-amber-200 font-semibold"
+                  >
+                    {manualDefense ? "AI 자동 굴림" : "직접 입력"}
+                  </button>
+                </div>
+
+                {manualDefense &&
+                  defenseDiceColors.map((color, idx) => {
+                    const faces = catalog.dice[color]?.faces || [];
+                    const picked = defenseFaces[idx] || 1;
+                    return (
+                      <div key={`def-${color}-${idx}`} className="space-y-1">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                            DIE_COLOR_BADGE[color] || "bg-slate-600"
+                          }`}
+                        >
+                          {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
+                        </span>
+                        <div className="grid grid-cols-3 gap-1">
+                          {faces.map((f) => (
+                            <button
+                              key={f.face}
+                              type="button"
+                              onClick={() =>
+                                setDefenseFaces((prev) => ({ ...prev, [idx]: f.face }))
+                              }
+                              className={`py-1 px-1.5 rounded-lg text-[11px] border transition ${
+                                picked === f.face
+                                  ? "bg-gradient-to-b from-amber-700 to-stone-900 border-amber-300/80 text-amber-50 font-bold shadow"
+                                  : "bg-stone-950/90 border-stone-800 text-stone-300 hover:border-amber-700/60"
+                              }`}
+                            >
+                              {faceLabel(f)}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             )}
 
@@ -503,10 +524,17 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               {rollPreview.miss ? (
                 <span className="text-rose-400 font-bold">X 눈 — 공격 빗나감!</span>
               ) : (
-                <span className="text-slate-200">
-                  합계: <b className="text-rose-300">♥{rollPreview.dmg}</b> · 사거리{" "}
-                  <b>{rollPreview.rng}</b> · <b className="text-amber-300">⚡{rollPreview.surge}</b> vs{" "}
-                  <b className="text-indigo-300">🛡{rollPreview.shield}</b>
+                <span className="text-stone-200">
+                  내 공격: <b className="text-rose-300">♥{rollPreview.dmg}</b> · 사거리{" "}
+                  <b>{rollPreview.rng}</b> · <b className="text-amber-300">⚡{rollPreview.surge}</b>
+                  {manualDefense ? (
+                    <>
+                      {" "}
+                      vs <b className="text-sky-300">🛡{rollPreview.shield}</b>
+                    </>
+                  ) : (
+                    <span className="text-purple-300 ml-1">· 방어는 AI 굴림</span>
+                  )}
                 </span>
               )}
             </div>

@@ -15,6 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { BoardGrid } from "../components/BoardGrid";
+import {
+  buildCombatClashFromAction,
+  CombatClashModal,
+  type CombatClashData,
+} from "../components/CombatClashModal";
 import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { LobbyView, type PartySlot } from "../components/LobbyView";
@@ -116,6 +121,7 @@ export const PreviewPage: React.FC = () => {
   );
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [directControlOpen, setDirectControlOpen] = useState(false);
+  const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
   const [overlordBusy, setOverlordBusy] = useState(false);
   const [previewDecisions, setPreviewDecisions] = useState<OverlordDecision[]>(SAMPLE_DECISIONS);
   const [bannerInfo, setBannerInfo] = useState({
@@ -226,6 +232,23 @@ export const PreviewPage: React.FC = () => {
       }));
       showToast(`미리보기 이동 적용: (${dest[0]}, ${dest[1]})`);
       return;
+    }
+    if (type === "attack") {
+      const clash = buildCombatClashFromAction(catalog, state, action, true);
+      if (clash) {
+        setCombatClash(clash);
+        if (!clash.miss && clash.finalDamage > 0) {
+          setState((prev) => {
+            const next: GameState = JSON.parse(JSON.stringify(prev));
+            const target = next.monsters[clash.targetId];
+            if (target) {
+              target.damage = Math.min(target.max_health, target.damage + clash.finalDamage);
+            }
+            return next;
+          });
+        }
+        return;
+      }
     }
     showToast(`미리보기 모드입니다 (${type} 동작 시뮬레이션)`);
   };
@@ -632,6 +655,10 @@ export const PreviewPage: React.FC = () => {
             </aside>
           </main>
         </>
+      )}
+
+      {combatClash && (
+        <CombatClashModal clash={combatClash} onClose={() => setCombatClash(null)} />
       )}
 
       {/* 모달 미리보기들 */}

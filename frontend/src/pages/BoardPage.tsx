@@ -15,6 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { BoardGrid } from "../components/BoardGrid";
+import {
+  buildCombatClashFromAction,
+  CombatClashModal,
+  type CombatClashData,
+} from "../components/CombatClashModal";
 import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { LobbyView } from "../components/LobbyView";
@@ -65,6 +70,7 @@ export const BoardPage: React.FC = () => {
   const [showQr, setShowQr] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
   const [showGameOver, setShowGameOver] = useState(false);
+  const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -190,12 +196,19 @@ export const BoardPage: React.FC = () => {
   };
 
   const handleAction = async (action: Record<string, unknown>) => {
-    if (!snapshot) return;
+    if (!snapshot || !catalog) return;
     setBusy(true);
     setError(null);
+    const clashPreview =
+      action.type === "attack"
+        ? buildCombatClashFromAction(catalog, snapshot.state, action, true)
+        : null;
     try {
       const res = await api.applyAction(snapshot.session_id, action);
       setSnapshot(res);
+      if (clashPreview) {
+        setCombatClash(clashPreview);
+      }
       if (res.state.phase === "overlord_turn") {
         setTab("overlord");
       } else if (res.state.phase === "ended") {
@@ -561,6 +574,10 @@ export const BoardPage: React.FC = () => {
           heroCount={Object.keys(state.heroes).length}
           onComplete={() => setShowSetupGuide(false)}
         />
+      )}
+
+      {combatClash && (
+        <CombatClashModal clash={combatClash} onClose={() => setCombatClash(null)} />
       )}
 
       {showGameOver && state.phase === "ended" && (
