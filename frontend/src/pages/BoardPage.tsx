@@ -19,6 +19,7 @@ import {
 import { BoardGrid } from "../components/BoardGrid";
 import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
+import { LobbyView } from "../components/LobbyView";
 import { OverlordFeed } from "../components/OverlordFeed";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
@@ -223,180 +224,18 @@ export const BoardPage: React.FC = () => {
   // ------------------------- 로비 (S1 모험 준비 화면)
   if (!snapshot || !catalog) {
     return (
-      <div className="min-h-screen rpg-bg text-amber-50 p-6">
-        <div className="max-w-4xl mx-auto space-y-6">
-          <header className="rpg-panel rounded-2xl p-6 space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-amber-700/80 to-stone-900 border border-amber-400/50 flex items-center justify-center shrink-0">
-                  <Flame className="w-6 h-6 text-amber-300 torch-glow" />
-                </div>
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.22em] text-amber-400/80 font-fantasy">
-                    Descent · Journeys in the Dark
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-50 font-fantasy">
-                    첫 피 — 어둠의 숲길
-                  </h1>
-                  <p className="text-xs sm:text-sm text-amber-200/70 mt-1">
-                    “에틴 마울러와 고블린 무리가 길목을 막았다. 탈출을 저지하고 숲을 지켜라.”
-                  </p>
-                </div>
-              </div>
-              {health && (
-                <div className="flex items-center gap-2 text-[11px]">
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 flex items-center gap-1">
-                    <Database className="w-3 h-3" /> {health.db_backend}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-stone-900 border border-amber-900/50 text-amber-200/75 font-mono">
-                    {health.lan_ip}
-                  </span>
-                </div>
-              )}
-            </div>
-          </header>
-
-          {error && (
-            <div className="rounded-xl bg-rose-950/80 border border-rose-700/70 p-3 text-sm text-rose-200 flex flex-wrap items-center justify-between gap-2">
-              <span>{error}</span>
-              <a
-                href="#/preview"
-                className="px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold"
-              >
-                백엔드 없이 UI 미리보기 열기 →
-              </a>
-            </div>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <section className="rpg-panel rounded-2xl p-5 space-y-4">
-              <div className="flex items-center gap-2">
-                <Compass className="w-5 h-5 text-amber-400" />
-                <h2 className="font-bold text-lg font-fantasy text-amber-100">
-                  원정대 편성 (새 모험)
-                </h2>
-              </div>
-              <div className="rpg-divider" />
-
-              {catalog && (
-                <div className="space-y-2.5">
-                  {party.map((slot, idx) => {
-                    const heroMeta = catalog.heroes.find((h) => h.id === slot.hero_id);
-                    const matchingClasses = catalog.classes.filter(
-                      (c) => !heroMeta || c.archetype === heroMeta.archetype
-                    );
-                    return (
-                      <div key={idx} className="grid grid-cols-2 gap-2">
-                        <select
-                          value={slot.hero_id}
-                          onChange={(e) => {
-                            const nextHero = catalog.heroes.find((h) => h.id === e.target.value);
-                            const nextCls = catalog.classes.find(
-                              (c) => c.archetype === nextHero?.archetype
-                            );
-                            setParty((prev) =>
-                              prev.map((p, i) =>
-                                i === idx
-                                  ? {
-                                      hero_id: e.target.value,
-                                      class_id: nextCls?.id || p.class_id,
-                                    }
-                                  : p
-                              )
-                            );
-                          }}
-                          className="bg-stone-900/90 border border-amber-900/50 rounded-lg px-2.5 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-500"
-                        >
-                          {catalog.heroes.map((h) => (
-                            <option key={h.id} value={h.id}>
-                              {h.name_ko || h.name_en} ({h.archetype_ko})
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          value={slot.class_id}
-                          onChange={(e) =>
-                            setParty((prev) =>
-                              prev.map((p, i) =>
-                                i === idx ? { ...p, class_id: e.target.value } : p
-                              )
-                            )
-                          }
-                          className="bg-stone-900/90 border border-amber-900/50 rounded-lg px-2.5 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-500"
-                        >
-                          {matchingClasses.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name_ko}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <button
-                type="button"
-                disabled={busy || !catalog}
-                onClick={startNewGame}
-                className="w-full py-3 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/60 disabled:opacity-40 font-bold text-sm text-amber-50 shadow-[0_4px_14px_rgba(217,119,6,0.3)] font-fantasy tracking-wide transition"
-              >
-                {busy ? "모험을 여는 중..." : "⚔️ 첫 피 모험 시작하기 (3인 원정대)"}
-              </button>
-            </section>
-
-            <section className="rpg-panel rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold text-lg font-fantasy text-amber-100 flex items-center gap-2">
-                  <ScrollText className="w-5 h-5 text-amber-400" /> 모험 일지 이어하기
-                </h2>
-                <button
-                  type="button"
-                  onClick={loadBootstrap}
-                  className="text-xs text-amber-300/70 hover:text-amber-200"
-                >
-                  새로고침
-                </button>
-              </div>
-              <div className="rpg-divider" />
-              {sessions.length === 0 ? (
-                <p className="text-xs text-stone-400">아직 기록된 모험이 없습니다.</p>
-              ) : (
-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {sessions.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => openSession(s.id)}
-                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl rpg-card hover:border-amber-500/60 text-left text-xs transition"
-                    >
-                      <div>
-                        <div className="font-bold text-amber-100 font-fantasy">
-                          모험 #{s.id} · 첫 피 (First Blood)
-                        </div>
-                        <div className="text-stone-400 mt-0.5">
-                          제 {s.current_round} 라운드 ·{" "}
-                          {s.active_side === "heroes" ? "영웅들의 차례" : "어둠의 군주 차례"} ·{" "}
-                          {s.status}
-                        </div>
-                      </div>
-                      <span className="text-amber-300 font-semibold">이어하기 →</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
-
-          <section className="rpg-panel rounded-2xl p-5 space-y-3">
-            <h2 className="font-bold text-base font-fantasy text-amber-100 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-amber-400" /> 고대의 룰 서적 (Rule Master RAG)
-            </h2>
-            <RuleMasterPanel />
-          </section>
-        </div>
-      </div>
+      <LobbyView
+        catalog={catalog}
+        health={health}
+        party={party}
+        onChangeParty={setParty}
+        sessions={sessions}
+        busy={busy}
+        error={error}
+        onStartNewGame={startNewGame}
+        onOpenSession={openSession}
+        onRefresh={loadBootstrap}
+      />
     );
   }
 

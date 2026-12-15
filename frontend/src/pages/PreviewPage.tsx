@@ -19,6 +19,7 @@ import {
 import { BoardGrid } from "../components/BoardGrid";
 import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
+import { LobbyView, type PartySlot } from "../components/LobbyView";
 import { OverlordFeed } from "../components/OverlordFeed";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
@@ -82,7 +83,12 @@ const VIEW_TABS: Array<{ id: PreviewView; label: string }> = [
 
 export const PreviewPage: React.FC = () => {
   const catalog = MOCK_DATA.catalog;
-  const [view, setView] = useState<PreviewView>("board_hero");
+  const [view, setView] = useState<PreviewView>("lobby");
+  const [party, setParty] = useState<PartySlot[]>([
+    { hero_id: "grisban_the_thirsty", class_id: "berserker" },
+    { hero_id: "jain_fairwood", class_id: "wildlander" },
+    { hero_id: "avric_albright", class_id: "disciple" },
+  ]);
   const [state, setState] = useState<GameState>(() => {
     const cloned: GameState = JSON.parse(JSON.stringify(MOCK_DATA.snapshot.state));
     // 데모 몰입감을 위해 약간 전투가 진행된 상태로 설정
@@ -201,109 +207,39 @@ export const PreviewPage: React.FC = () => {
         </div>
       )}
 
-      {/* VIEW 1: 로비 (S1) */}
+      {/* VIEW 1: 로비 (S1) — 실제 BoardPage와 동일한 공유 컴포넌트 */}
       {view === "lobby" && (
-        <div className="flex-1 p-6">
-          <div className="max-w-4xl mx-auto space-y-6">
-            <header className="rpg-panel rounded-2xl p-6 space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-amber-700/80 to-stone-900 border border-amber-400/50 flex items-center justify-center shrink-0">
-                    <Flame className="w-6 h-6 text-amber-300 torch-glow" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.22em] text-amber-400/80 font-fantasy">
-                      Descent · Journeys in the Dark
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-50 font-fantasy">
-                      첫 피 — 어둠의 숲길
-                    </h1>
-                    <p className="text-xs sm:text-sm text-amber-200/70 mt-1">
-                      “에틴 마울러와 고블린 무리가 길목을 막았다. 탈출을 저지하고 숲을 지켜라.”
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-[11px]">
-                  <span className="px-2.5 py-1 rounded-full bg-amber-950/80 border border-amber-600/70 text-amber-200">
-                    UI Mock Data
-                  </span>
-                </div>
-              </div>
-            </header>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <section className="rpg-panel rounded-2xl p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-amber-400" />
-                  <h2 className="font-bold text-lg font-fantasy text-amber-100">
-                    원정대 편성 (새 모험)
-                  </h2>
-                </div>
-                <div className="rpg-divider" />
-                <div className="space-y-2.5">
-                  {[
-                    { hero: "굶주린 그리스반 (전사)", cls: "광전사" },
-                    { hero: "제인 페어우드 (궁수)", cls: "와일드랜더" },
-                    { hero: "아브릭 알브라이트 (치유사)", cls: "디사이플" },
-                  ].map((row, idx) => (
-                    <div key={idx} className="grid grid-cols-2 gap-2">
-                      <div className="bg-stone-900/90 border border-amber-900/50 rounded-lg px-2.5 py-2 text-xs text-amber-50">
-                        {row.hero}
-                      </div>
-                      <div className="bg-stone-900/90 border border-amber-900/50 rounded-lg px-2.5 py-2 text-xs text-amber-50">
-                        {row.cls}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setView("board_hero")}
-                  className="w-full py-3 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/60 font-bold text-sm text-amber-50 shadow font-fantasy"
-                >
-                  ⚔️ 첫 피 모험 시작하기 (3인 원정대)
-                </button>
-              </section>
-
-              <section className="rpg-panel rounded-2xl p-5 space-y-4">
-                <h2 className="font-bold text-lg font-fantasy text-amber-100 flex items-center gap-2">
-                  <ScrollText className="w-5 h-5 text-amber-400" /> 모험 일지 이어하기
-                </h2>
-                <div className="rpg-divider" />
-                <div className="space-y-2">
-                  {[
-                    { id: 7, round: 2, side: "영웅들의 차례", status: "진행 중" },
-                    { id: 6, round: 4, side: "어둠의 군주 차례", status: "진행 중" },
-                  ].map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setView("board_hero")}
-                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl rpg-card hover:border-amber-500/60 text-left text-xs transition"
-                    >
-                      <div>
-                        <div className="font-bold text-amber-100 font-fantasy">
-                          모험 #{s.id} · 첫 피 (First Blood)
-                        </div>
-                        <div className="text-stone-400 mt-0.5">
-                          제 {s.round} 라운드 · {s.side} · {s.status}
-                        </div>
-                      </div>
-                      <span className="text-amber-300 font-semibold">이어하기 →</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-
-            <section className="rpg-panel rounded-2xl p-5 space-y-3">
-              <h2 className="font-bold text-base font-fantasy text-amber-100 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-amber-400" /> 고대의 룰 서적 (Rule Master RAG)
-              </h2>
-              <RuleMasterPanel />
-            </section>
-          </div>
-        </div>
+        <LobbyView
+          catalog={catalog}
+          party={party}
+          onChangeParty={setParty}
+          sessions={[
+            {
+              id: 7,
+              quest_id: "first_blood",
+              status: "in_progress",
+              current_round: 2,
+              active_side: "heroes",
+              created_at: "2026-12-14",
+              updated_at: "2026-12-14",
+            },
+            {
+              id: 6,
+              quest_id: "first_blood",
+              status: "in_progress",
+              current_round: 4,
+              active_side: "overlord",
+              created_at: "2026-12-14",
+              updated_at: "2026-12-14",
+            },
+          ]}
+          isPreview
+          onStartNewGame={() => {
+            showToast(`${party.length}인 원정대로 보드 미리보기를 엽니다.`);
+            setView("board_hero");
+          }}
+          onOpenSession={() => setView("board_hero")}
+        />
       )}
 
       {/* VIEW 8: 모바일 플레이어 뷰 (390px 스마트폰 프레임 시뮬레이션) */}

@@ -17,11 +17,14 @@ const HERO_KO_MAP: Record<string, { full: string; short: string }> = {
 };
 
 /** 영웅 한글 전체 이름 */
-export function heroNameKo(catalog: StaticCatalog, hero: HeroState): string {
+export function heroNameKo(
+  catalog: StaticCatalog,
+  hero: Pick<HeroState, "id"> & Partial<Pick<HeroState, "name">>
+): string {
   const mapped = HERO_KO_MAP[hero.id];
   if (mapped) return mapped.full;
   const found = catalog.heroes.find((h) => h.id === hero.id);
-  return found?.name_ko || hero.name;
+  return found?.name_ko || found?.name_en || hero.name || hero.id;
 }
 
 /** 보드 말 위에 짧게 표시할 영웅 한글 이름 (예: "굶주린 그리스반" -> "그리스반") */
