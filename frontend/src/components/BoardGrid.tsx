@@ -682,8 +682,9 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => {
-                    toggleInspectUnit({ kind: "monster", id: m.id });
+                    // 타겟 선택 시 이동 범위 표시가 거슬리지 않게 inspect는 켜지 않는다
                     if (onMonsterClick) onMonsterClick(m);
+                    else toggleInspectUnit({ kind: "monster", id: m.id });
                   }}
                   title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health} · 클릭하여 범위/시야선 보기·해제)`}
                   style={{

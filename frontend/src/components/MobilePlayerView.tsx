@@ -370,7 +370,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
           </div>
 
           {/* 태블릿 전용 1: 내 장비 · 서지 능력 · 보유 아이템 */}
-          <div className={`${showTabletExtrasClass} rpg-panel rounded-2xl p-3 space-y-2`}>
+          <div className="rpg-panel rounded-2xl p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-amber-200 font-fantasy flex items-center gap-1.5">
                 <Swords className="w-3.5 h-3.5 text-amber-400" /> 내 장비 · 보유 아이템
