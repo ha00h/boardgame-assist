@@ -663,7 +663,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           {/* 3) 통합 다크-판타지 메달리온 토큰 레이어 */}
           <div className="pointer-events-none absolute inset-0 z-20">
             {/* 몬스터 토큰 */}
-            {Object.values(state.monsters).map((m) => {
+            {Object.values(state.monsters).map((m, monsterIdx) => {
               const occupied = m.cells?.length ? m.cells : [m.position];
               const minX = Math.min(...occupied.map((p) => p[0]));
               const maxX = Math.max(...occupied.map((p) => p[0]));
@@ -691,6 +691,8 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     top: `${(minY / height) * 100}%`,
                     width: `${(spanX / width) * 100}%`,
                     height: `${(spanY / height) * 100}%`,
+                    // 오버로드 턴에 몬스터가 한 마리씩 순서대로 움직이도록 지연
+                    transitionDelay: `${monsterIdx * 350}ms`,
                   }}
                   className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none cursor-pointer transition-all duration-700 ease-in-out"
                 >

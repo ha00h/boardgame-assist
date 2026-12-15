@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { MobilePlayerView } from "../components/MobilePlayerView";
+import {
+  CombatClashModal,
+  buildCombatClashFromAction,
+  type CombatClashData,
+} from "../components/CombatClashModal";
 import { api } from "../lib/api";
 import { computeReachableCells } from "../lib/gameHelpers";
 import type { SessionSnapshot, StaticCatalog } from "../lib/types";
@@ -19,6 +24,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
 
   useEffect(() => {
     Promise.all([api.getStatic(), api.getSession(sessionId)])
@@ -52,9 +58,16 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
   const handleAction = async (action: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
+    const clashPreview =
+      action.type === "attack" && snapshot && catalog
+        ? buildCombatClashFromAction(catalog, snapshot.state, action, true)
+        : null;
     try {
       const res = await api.applyAction(sessionId, action);
       setSnapshot(res);
+      if (clashPreview) {
+        setCombatClash(clashPreview);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "행동 적용 실패");
     } finally {
@@ -71,6 +84,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
   }
 
   return (
+    <>
     <MobilePlayerView
       catalog={catalog}
       state={snapshot.state}
@@ -104,5 +118,9 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
       busy={busy}
       error={error}
     />
+    {combatClash && (
+      <CombatClashModal clash={combatClash} onClose={() => setCombatClash(null)} />
+    )}
+    </>
   );
 };
