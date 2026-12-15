@@ -59,7 +59,14 @@ class SimulatedPlayer:
         return False
 
     def weapon(self, hero: dict) -> tuple[str, dict] | None:
-        items = {i["id"]: i for i in self.catalog.get("equipment", [])}
+        items = {}
+        for cls in self.catalog.get("classes", []):
+            for i in cls.get("starting_equipment", []):
+                if isinstance(i, dict) and i.get("id"):
+                    items[i["id"]] = i
+        for i in self.catalog.get("equipment", []):
+            if isinstance(i, dict) and i.get("id"):
+                items[i["id"]] = i
         for iid in hero.get("equipment", []):
             item = items.get(iid)
             if item and item.get("attack_type") in ("melee", "ranged"):
@@ -139,8 +146,29 @@ class SimulatedPlayer:
                     for c in item.get("attack", ["blue"])]
             defense = [{"die": c, "face": self.rng.randint(1, DIE_FACES.get(c, 6))}
                        for c in m.get("defense", [])]
-            if self.act({"type": "attack", "actor": self.hero_id, "target": m["id"],
-                         "weapon": iid, "dice": dice, "defense": defense}):
+            # 굴린 서지를 무기 서지 능력에 쓴다 (피해 우선, 남으면 피로 회복)
+            surge_total = 0
+            miss = False
+            for d in dice:
+                face = next((f for f in self.catalog["dice"][d["die"]]["faces"]
+                             if f["face"] == d["face"]), {})
+                surge_total += face.get("surge", 0)
+                miss = miss or bool(face.get("miss"))
+            surges = []
+            if not miss and surge_total:
+                abilities = [a for a in item.get("abilities", [])
+                             if (a.get("effects") or {}).get("trigger") == "on_surge"]
+                for idx, a in enumerate(abilities):
+                    if len(surges) >= surge_total:
+                        break
+                    surges.append(a.get("id") or f"{iid}:surge:{idx}")
+                while len(surges) < surge_total:
+                    surges.append("recover_fatigue")
+            action = {"type": "attack", "actor": self.hero_id, "target": m["id"],
+                      "weapon": iid, "dice": dice, "defense": defense}
+            if surges:
+                action["surges"] = surges
+            if self.act(action):
                 return True
         return False
 
@@ -180,6 +208,23 @@ class SimulatedPlayer:
             if ko_ally and self.act({"type": "revive", "hero": self.hero_id, "target": ko_ally["id"],
                                      "dice": [{"die": "red", "face": self.rng.randint(1, 6)} for _ in range(2)]}):
                 continue
+            hero_now = state["heroes"][self.hero_id]
+            if hero_now.get("position"):
+                for token in state.get("search_tokens", []):
+                    pos = token.get("pos") or token.get("position")
+                    if pos and max(abs(pos[0]-hero_now["position"][0]),
+                                   abs(pos[1]-hero_now["position"][1])) <= 1:
+                        if self.act({"type": "search", "hero": self.hero_id, "pos": list(pos)}):
+                            break
+                else:
+                    pass
+            # 시작 기술 사용 시도 (조건이 안 맞으면 서버가 거절하고 넘어간다)
+            hero_cls = state["heroes"][self.hero_id].get("class_id")
+            cls = next((c for c in self.catalog.get("classes", []) if c["id"] == hero_cls), {})
+            for skill in cls.get("starting_skills", []):
+                sid = skill.get("id") if isinstance(skill, dict) else skill
+                if sid and self.act({"type": "use_skill", "hero": self.hero_id, "skill_id": sid}):
+                    break
             if self.try_attack(state):
                 continue
             if self.role == "blocker":
