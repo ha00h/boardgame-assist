@@ -292,11 +292,8 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
     return false;
   };
 
-  // 현재 선택한 노드의 분기 하이라이트 대상
+  // 현재 선택한 노드만 하이라이트 (다음 분기 스포일러 제거)
   const highlightedIds = new Set<string>([inspected.id]);
-  if (inspected.heroWinNext) highlightedIds.add(inspected.heroWinNext);
-  if (inspected.overlordWinNext) highlightedIds.add(inspected.overlordWinNext);
-  if (inspected.parentId) highlightedIds.add(inspected.parentId);
 
   return (
     <div className="space-y-3">
@@ -457,9 +454,6 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
               const a = nodeById.get(aId);
               const b = nodeById.get(bId);
               if (!a || !b) return null;
-              const isFocus =
-                (inspected.id === aId && highlightedIds.has(bId)) ||
-                (inspected.id === bId && highlightedIds.has(aId));
               const isUnlockedRoute =
                 isNodeUnlocked(a) && isNodeUnlocked(b);
               return (
@@ -469,77 +463,26 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke={
-                    isFocus
-                      ? "#fbbf24"
-                      : isUnlockedRoute
-                        ? "#34d399"
-                        : "#a8a29e"
-                  }
-                  strokeOpacity={isFocus ? 0.9 : isUnlockedRoute ? 0.65 : 0.28}
-                  strokeWidth={isFocus ? 3 : 2}
+                  stroke={isUnlockedRoute ? "#34d399" : "#a8a29e"}
+                  strokeOpacity={isUnlockedRoute ? 0.65 : 0.25}
+                  strokeWidth={2}
                   strokeDasharray="5 6"
                 />
               );
             })}
-
-            {/* 1막 선택 시 2막 승패 분기 화살표 선 (영웅 승=에메랄드, 군주 승=로즈) */}
-            {inspected.heroWinNext && (() => {
-              const t = nodeById.get(inspected.heroWinNext!);
-              if (!t) return null;
-              return (
-                <line
-                  x1={inspected.x}
-                  y1={inspected.y}
-                  x2={t.x}
-                  y2={t.y}
-                  stroke="#34d399"
-                  strokeWidth={3}
-                  strokeDasharray="6 4"
-                  opacity="0.9"
-                />
-              );
-            })()}
-            {inspected.overlordWinNext && (() => {
-              const t = nodeById.get(inspected.overlordWinNext!);
-              if (!t) return null;
-              return (
-                <line
-                  x1={inspected.x}
-                  y1={inspected.y}
-                  x2={t.x}
-                  y2={t.y}
-                  stroke="#f43f5e"
-                  strokeWidth={3}
-                  strokeDasharray="6 4"
-                  opacity="0.9"
-                />
-              );
-            })()}
           </g>
 
           {/* 퀘스트 노드 핀 */}
           {CAMPAIGN_NODES.map((n) => {
             const unlocked = isNodeUnlocked(n);
             const isSelected = n.id === inspectId;
-            const isHeroBranch = inspected.heroWinNext === n.id;
-            const isOverlordBranch = inspected.overlordWinNext === n.id;
-            const radius = n.act === "intro" ? 19 : n.act === "act1" ? 15 : 12;
+            const radius = n.act === "act1" ? 15 : 12;
 
             let fill = "#1c1917";
             let stroke = "#57534e";
-            if (n.id === "first_blood") {
-              fill = "#b45309";
-              stroke = "#fde047";
-            } else if (unlocked) {
+            if (unlocked) {
               fill = "#065f46";
               stroke = "#6ee7b7";
-            } else if (isHeroBranch) {
-              fill = "#064e3b";
-              stroke = "#34d399";
-            } else if (isOverlordBranch) {
-              fill = "#4c0519";
-              stroke = "#fb7185";
             }
 
             return (
@@ -551,15 +494,14 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                 }}
                 className="cursor-pointer"
               >
-                {/* 활성 글로우 링 */}
-                {(isSelected || n.id === "first_blood") && (
+                {isSelected && (
                   <circle
                     cx={n.x}
                     cy={n.y}
                     r={radius + 7}
                     fill="none"
-                    stroke={n.id === "first_blood" ? "#fbbf24" : "#f59e0b"}
-                    strokeOpacity={isSelected ? 0.9 : 0.45}
+                    stroke="#f59e0b"
+                    strokeOpacity={0.9}
                     strokeWidth={2}
                   />
                 )}
@@ -573,24 +515,22 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                   strokeWidth={isSelected ? 3 : 2}
                 />
 
-                {/* 막 번호 / 아이콘 표기 */}
+                {/* 막 번호 표기 */}
                 <text
                   x={n.x}
                   y={n.y + 4}
                   textAnchor="middle"
-                  fontSize={n.act === "intro" ? "11" : "9.5"}
+                  fontSize="9.5"
                   fontWeight="800"
-                  fill={unlocked || isHeroBranch || isOverlordBranch ? "#fef3c7" : "#a8a29e"}
+                  fill={unlocked ? "#fef3c7" : "#a8a29e"}
                 >
-                  {n.act === "intro"
-                    ? "입문"
-                    : n.act === "act1"
-                      ? "I"
-                      : n.act === "act2"
-                        ? "II"
-                        : n.act === "interlude"
-                          ? "막간"
-                          : "최종"}
+                  {n.act === "act1"
+                    ? "I"
+                    : n.act === "act2"
+                      ? "II"
+                      : n.act === "interlude"
+                        ? "막간"
+                        : "최종"}
                 </text>
 
                 {/* 노드 한글 이름 배지 */}
@@ -603,17 +543,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                     rx={5}
                     fill="#0c0a09"
                     fillOpacity={isSelected || unlocked ? 0.92 : 0.72}
-                    stroke={
-                      isSelected
-                        ? "#fbbf24"
-                        : isHeroBranch
-                          ? "#34d399"
-                          : isOverlordBranch
-                            ? "#fb7185"
-                            : unlocked
-                              ? "#6ee7b7"
-                              : "#44403c"
-                    }
+                    stroke={isSelected ? "#fbbf24" : unlocked ? "#6ee7b7" : "#44403c"}
                     strokeWidth={1}
                   />
                   <text
@@ -622,17 +552,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight={isSelected || unlocked ? "700" : "500"}
-                    fill={
-                      isSelected
-                        ? "#fef08a"
-                        : unlocked
-                          ? "#ecfdf5"
-                          : isHeroBranch
-                            ? "#a7f3d0"
-                            : isOverlordBranch
-                              ? "#fecdd3"
-                              : "#a8a29e"
-                    }
+                    fill={isSelected ? "#fef08a" : unlocked ? "#ecfdf5" : "#a8a29e"}
                   >
                     {n.titleKo.length > 10 ? `${n.titleKo.slice(0, 9)}…` : n.titleKo}
                   </text>
@@ -770,48 +690,10 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
 
         <p className="text-stone-300 leading-relaxed">{inspected.description}</p>
 
-        {/* 1막 퀘스트인 경우 2막 승패 분기 표시 */}
-        {inspected.heroWinNext && inspected.overlordWinNext && (
-          <div className="grid sm:grid-cols-2 gap-2 pt-1 border-t border-amber-900/40">
-            <button
-              type="button"
-              onClick={() => setInspectId(inspected.heroWinNext!)}
-              className="rounded-lg bg-emerald-950/50 hover:bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1.5 text-left flex items-center gap-2 transition"
-            >
-              <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <div>
-                <div className="text-[10px] text-emerald-300 font-bold">영웅 승리 시 → 2막</div>
-                <div className="text-amber-100 font-semibold">
-                  {nodeById.get(inspected.heroWinNext)?.titleKo}
-                </div>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setInspectId(inspected.overlordWinNext!)}
-              className="rounded-lg bg-rose-950/50 hover:bg-rose-950/80 border border-rose-700/60 px-2.5 py-1.5 text-left flex items-center gap-2 transition"
-            >
-              <Crown className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-              <div>
-                <div className="text-[10px] text-rose-300 font-bold">군주 승리 시 → 2막</div>
-                <div className="text-amber-100 font-semibold">
-                  {nodeById.get(inspected.overlordWinNext)?.titleKo}
-                </div>
-              </div>
-            </button>
-          </div>
-        )}
-
         {/* 범례 */}
         <div className="flex flex-wrap gap-3 pt-1 text-[10px] text-stone-400 border-t border-stone-800/80">
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-600 border border-yellow-300 inline-block" /> 현재 플레이 가능
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-800 border border-emerald-300 inline-block" /> 해금된 다음 선택지 / 영웅 승리 분기
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-950 border border-rose-400 inline-block" /> 군주 승리 분기
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-800 border border-emerald-300 inline-block" /> 해금된 여정
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-stone-900 border border-stone-600 inline-block" /> 미해금
