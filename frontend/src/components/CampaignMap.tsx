@@ -1,5 +1,17 @@
-import React, { useState } from "react";
-import { CheckCircle2, Compass, Crown, Flame, Lock, Shield, Sparkles } from "lucide-react";
+import React, { useRef, useState } from "react";
+import {
+  CheckCircle2,
+  Compass,
+  Crown,
+  Flame,
+  Lock,
+  Maximize2,
+  Minus,
+  Plus,
+  RotateCcw,
+  Shield,
+  Sparkles,
+} from "lucide-react";
 
 export type QuestAct = "intro" | "act1" | "act2" | "interlude" | "finale";
 
@@ -23,6 +35,25 @@ export interface CampaignNode {
 }
 
 const ARHYNN_POS = { x: 365, y: 205 };
+const MAP_W = 1000;
+const MAP_H = 680;
+const DEFAULT_ZOOM = 1.6;
+const DEFAULT_CENTER = { x: 405, y: 225 }; // 아린(Arhynn)과 1막 5곳 중심
+
+function clampCamera(cx: number, cy: number, zoom: number) {
+  const z = Math.max(1, Math.min(2.6, zoom));
+  const vw = MAP_W / z;
+  const vh = MAP_H / z;
+  const minX = vw / 2;
+  const maxX = MAP_W - vw / 2;
+  const minY = vh / 2;
+  const maxY = MAP_H - vh / 2;
+  return {
+    zoom: z,
+    cx: Math.max(minX, Math.min(maxX, cx)),
+    cy: Math.max(minY, Math.min(maxY, cy)),
+  };
+}
 
 export const CAMPAIGN_NODES: CampaignNode[] = [
   // Act I (5개 — 아린(Arhynn)에서 출발해 영웅이 선택)
@@ -283,6 +314,87 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const [simClearedIntro, setSimClearedIntro] = useState(false);
   const [mapImgFailed, setMapImgFailed] = useState(false);
 
+  // 아린 중심 기본 줌 카메라 상태 + 드래그 이동
+  const [cam, setCam] = useState(() =>
+    clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM)
+  );
+  const [dragging, setDragging] = useState(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    startCx: number;
+    startCy: number;
+    moved: boolean;
+  } | null>(null);
+
+  const vw = MAP_W / cam.zoom;
+  const vh = MAP_H / cam.zoom;
+  const vx = cam.cx - vw / 2;
+  const vy = cam.cy - vh / 2;
+
+  const zoomBy = (delta: number) => {
+    setCam((prev) => clampCamera(prev.cx, prev.cy, prev.zoom + delta));
+  };
+
+  const resetToArhynn = () => {
+    setCam(clampCamera(DEFAULT_CENTER.x, DEFAULT_CENTER.y, DEFAULT_ZOOM));
+  };
+
+  const fitWholeMap = () => {
+    setCam(clampCamera(MAP_W / 2, MAP_H / 2, 1));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!simClearedIntro) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startCx: cam.cx,
+      startCy: cam.cy,
+      moved: false,
+    };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = dragRef.current;
+    const svg = svgRef.current;
+    if (!d || !svg) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (Math.hypot(dx, dy) > 4) d.moved = true;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const scaleX = vw / rect.width;
+    const scaleY = vh / rect.height;
+    setCam((prev) =>
+      clampCamera(d.startCx - dx * scaleX, d.startCy - dy * scaleY, prev.zoom)
+    );
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (dragRef.current) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
+    setDragging(false);
+    setTimeout(() => {
+      dragRef.current = null;
+    }, 0);
+  };
+
+  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
+    if (!simClearedIntro) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.2 : -0.2;
+    zoomBy(step);
+  };
+
   const nodeById = new Map(CAMPAIGN_NODES.map((n) => [n.id, n]));
   const inspected = nodeById.get(inspectId) || CAMPAIGN_NODES[0];
 
@@ -334,9 +446,21 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         </div>
       </div>
 
-      {/* 오리지널 판타지 양피지 월드맵 SVG (고정 스테이지 높이에 맞춰 깔끔하게 수납) */}
+      {/* 오리지널 판타지 양피지 월드맵 SVG (아린 기본 줌 + 드래그 이동 + 확대/축소) */}
       <div className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden border border-amber-700/50 shadow-2xl bg-[#16130e] flex items-center justify-center">
-        <svg viewBox="0 0 1000 680" className="w-full h-full block select-none" preserveAspectRatio="xMidYMid meet">
+        <svg
+          ref={svgRef}
+          viewBox={`${vx} ${vy} ${vw} ${vh}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onWheel={handleWheel}
+          className={`w-full h-full block select-none touch-none ${
+            simClearedIntro ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
+          }`}
+          preserveAspectRatio={cam.zoom <= 1.02 ? "xMidYMid meet" : "xMidYMid slice"}
+        >
           <defs>
             <radialGradient id="cm-parchment" cx="50%" cy="45%" r="65%">
               <stop offset="0%" stopColor="#2f2a1f" />
@@ -488,6 +612,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
               <g
                 key={n.id}
                 onClick={() => {
+                  if (dragRef.current?.moved) return;
                   setInspectId(n.id);
                   if (n.playableInMvp) onSelectQuest(n.id);
                 }}
@@ -586,6 +711,48 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </text>
           </g>
         </svg>
+
+        {/* 우하단 확대/축소/이동 툴바 (1막 대륙 지도 탐색 시 표시) */}
+        {simClearedIntro && (
+          <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 bg-stone-950/90 backdrop-blur border border-amber-800/60 rounded-xl p-1 shadow-xl text-[11px]">
+            <button
+              type="button"
+              onClick={() => zoomBy(0.3)}
+              title="확대"
+              className="p-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <span className="px-1.5 font-mono text-amber-200/85 min-w-[40px] text-center">
+              {Math.round(cam.zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => zoomBy(-0.3)}
+              title="축소"
+              className="p-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 transition"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <div className="w-px h-4 bg-amber-900/50 mx-0.5" />
+            <button
+              type="button"
+              onClick={resetToArhynn}
+              title="아린 중심으로 복귀"
+              className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 font-semibold flex items-center gap-1 transition"
+            >
+              <RotateCcw className="w-3 h-3" /> 아린
+            </button>
+            <button
+              type="button"
+              onClick={fitWholeMap}
+              title="대륙 전체 보기"
+              className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-amber-100 font-semibold flex items-center gap-1 transition"
+            >
+              <Maximize2 className="w-3 h-3" /> 전체
+            </button>
+          </div>
+        )}
 
         {/* 프롤로그(첫 피) 플로팅 윈도우 — 튜토리얼은 지도에 핀이 없으므로 지도 위 오버레이 카드로 연출 */}
         {!simClearedIntro && (
