@@ -180,3 +180,21 @@ def upload_play_log_to_notion(title: str, markdown: str) -> dict[str, Any]:
         return {"uploaded": True, "url": data.get("url"), "page_id": data.get("id")}
     except Exception as err:
         return {"uploaded": False, "reason": str(err)}
+
+
+def ollama_polish(markdown: str) -> str:
+    """Ollama qwen3.5:4b로 일지를 소설처럼 윤문한다."""
+    base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    prompt = (
+        "다음 보드게임 플레이 일지를 소설 같은 여행기로 다듬어라. "
+        "사건, 결과, 라운드 구분은 바꾸지 마라. "
+        "숫자 기록은 문장으로 풀어 쓰고, 영웅들의 행동에 생동감을 더하라. "
+        "마크다운 형식은 유지하라.\n\n" + markdown
+    )
+    body = {"model": "qwen3.5:4b", "prompt": prompt, "stream": False,
+            "think": False, "options": {"temperature": 0.7}}
+    req = urllib.request.Request(
+        base + "/api/generate", data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=180) as res:
+        return json.loads(res.read()).get("response", "").strip()
