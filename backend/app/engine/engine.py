@@ -1178,7 +1178,7 @@ class Engine:
                    + (f"빗나감 — {reason}" if reason else f"공격 {total_dmg}, 방어 {shields}, 관통 {ctx.pierce} → 피해 {net}"))
         r.emit("attack_resolved", summary, attacker=att.id, target=tgt.id, miss=bool(reason), reason=reason, damage_rolled=d_dmg,
                damage_total=total_dmg, range_total=total_rng, distance=dist, target_cell=list(tcell), shields=shields, pierce=ctx.pierce, net=net,
-               surges_spent=chosen, manual=ctx.manual, cards=card_notes)
+               surges_spent=chosen, manual=ctx.manual, cards=card_notes, attack_dice=a.get('dice') or [], defense_dice=a.get('defense') or [])
         if reason:
             return
         if is_hero and ctx.recover_fatigue_self:
