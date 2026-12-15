@@ -56,14 +56,16 @@ const ITEM_KO_MAP: Record<string, string> = {
   nothing: "빈 상자",
 };
 
-function resolveItemNameKo(catalog: StaticCatalog, itemId: string): string {
-  if (ITEM_KO_MAP[itemId]) return ITEM_KO_MAP[itemId];
+function resolveItemNameKo(catalog: StaticCatalog, raw: any): string {
+  const itemId = typeof raw === "string" ? raw : String(raw?.id ?? raw?.card_id ?? raw ?? "");
+  const base = itemId.split("#")[0];
+  if (ITEM_KO_MAP[base]) return ITEM_KO_MAP[base];
   for (const cls of catalog.classes) {
     for (const eq of cls.starting_equipment) {
-      if (eq.id === itemId && eq.name_ko) return eq.name_ko;
+      if (eq.id === base && eq.name_ko) return eq.name_ko;
     }
   }
-  return itemId.replace(/_/g, " ");
+  return base.replace(/_/g, " ");
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
