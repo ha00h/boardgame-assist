@@ -79,7 +79,7 @@ export const BoardPage: React.FC = () => {
       setCatalog(st);
       setSessions(ls.sessions);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "백엔드 연결 실패 (8001 포트를 확인하세요)");
+      setError(e instanceof Error ? e.message : "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     }
   }, []);
 
@@ -481,7 +481,6 @@ export const BoardPage: React.FC = () => {
                   key={idx}
                   className="rounded-lg rpg-card px-2.5 py-1.5"
                 >
-                  <span className="text-[10px] text-amber-400/60 font-mono mr-1.5">{ev.type}</span>
                   <span className="text-amber-50/90">{ev.text || JSON.stringify(ev.data)}</span>
                 </div>
               ))}

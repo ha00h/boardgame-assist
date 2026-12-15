@@ -122,7 +122,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       setQuestDrawerOpen(false);
     } else {
       setLockedNotice(
-        `‘${q.titleKo}’ 여정은 아직 봉인되어 있습니다. 현재 MVP에서는 ‘첫 피’ 퀘스트를 플레이할 수 있습니다.`
+        `‘${q.titleKo}’ 여정은 아직 봉인되어 있습니다. 선행 퀘스트를 완료하면 열립니다.`
       );
     }
   };
@@ -180,18 +180,13 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
                 {isPreview ? (
                   <span className="px-2.5 py-1 rounded-full bg-amber-950/80 border border-amber-600/70 text-amber-200 font-semibold">
-                    UI 미리보기 모드
+                    체험 모드
                   </span>
                 ) : (
                   health && (
-                    <>
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 flex items-center gap-1">
-                        <Database className="w-3 h-3" /> {health.db_backend}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-stone-900 border border-amber-900/50 text-amber-200/75 font-mono">
-                        {health.lan_ip}
-                      </span>
-                    </>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 flex items-center gap-1">
+                      <Database className="w-3 h-3" /> 저장소 연결됨
+                    </span>
                   )
                 )}
               </div>
@@ -242,7 +237,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               href="#/preview"
               className="px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold"
             >
-              백엔드 없이 UI 미리보기 열기 →
+              체험 모드로 둘러보기 →
             </a>
           </div>
         )}
@@ -425,7 +420,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
         {/* 고대의 룰 서적 */}
         <section className="rpg-panel rounded-2xl p-5 space-y-3">
           <h2 className="font-bold text-base font-fantasy text-amber-100 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-amber-400" /> 고대의 룰 서적 (Rule Master RAG)
+            <BookOpen className="w-4 h-4 text-amber-400" /> 고대의 룰 서적
           </h2>
           <RuleMasterPanel />
         </section>

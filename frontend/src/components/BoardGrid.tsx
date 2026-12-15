@@ -286,7 +286,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           </div>
 
           <span className="text-[11px] text-amber-200/50">
-            {hasCustomImage ? "커스텀 이미지 오버레이" : "오리지널 판타지 배틀맵 (First Blood)"}
+            {hasCustomImage ? "사용자 지도 적용 중" : "첫 피 · 전장 지도"}
           </span>
         </div>
       )}
@@ -426,8 +426,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
             </div>
           ) : (
             <p className="text-[11px] text-stone-400">
-              기본으로 저작권 안전한 오리지널 판타지 배틀맵이 적용되어 있습니다. 원할 때만 개인
-              이미지를 로컬로 덧댈 수 있습니다.
+              원하는 보드판 이미지를 불러와 격자 위치와 크기를 맞출 수 있습니다.
             </p>
           )}
         </div>

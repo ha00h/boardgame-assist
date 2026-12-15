@@ -69,7 +69,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
   if (!snapshot || !catalog) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-200 p-6 flex items-center justify-center text-sm">
-        {error || `세션 #${sessionId} 불러오는 중...`}
+        {error || `모험 #${sessionId} 불러오는 중...`}
       </div>
     );
   }
@@ -79,7 +79,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
       <header className="sticky top-0 z-20 bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
         <div>
           <div className="text-xs text-slate-400">
-            세션 #{sessionId} · 라운드 {snapshot.state.round}
+            모험 #{sessionId} · 제 {snapshot.state.round} 라운드
           </div>
           <div className="font-bold text-sm">
             {snapshot.state.phase === "hero_turn"
@@ -119,7 +119,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
               tab === "rag" ? "bg-cyan-700 text-white" : "text-slate-400"
             }`}
           >
-            <BookOpen className="w-4 h-4" /> 룰 질문 (RAG)
+            <BookOpen className="w-4 h-4" /> 룰 서적
           </button>
         </div>
 

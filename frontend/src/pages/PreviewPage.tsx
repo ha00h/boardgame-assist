@@ -252,7 +252,7 @@ export const PreviewPage: React.FC = () => {
           <div className="w-[390px] max-w-full rounded-[32px] border-4 border-stone-700 bg-slate-950 overflow-hidden shadow-2xl">
             <header className="bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
               <div>
-                <div className="text-xs text-slate-400">세션 #7 · 라운드 {state.round}</div>
+                <div className="text-xs text-slate-400">모험 #7 · 제 {state.round} 라운드</div>
                 <div className="font-bold text-sm text-white">내 영웅 차례!</div>
               </div>
               <span className="text-xs flex items-center gap-1 text-emerald-400">
@@ -278,7 +278,7 @@ export const PreviewPage: React.FC = () => {
                     mobileTab === "rag" ? "bg-cyan-700 text-white" : "text-slate-400"
                   }`}
                 >
-                  <BookOpen className="w-4 h-4" /> 룰 질문 (RAG)
+                  <BookOpen className="w-4 h-4" /> 룰 서적
                 </button>
               </div>
 

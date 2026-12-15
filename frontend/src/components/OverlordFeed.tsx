@@ -80,7 +80,7 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
                   : "bg-stone-950/80 border-stone-800 text-stone-400 hover:text-amber-100"
               }`}
             >
-              Qwen3.5-4B (AI)
+              AI 군주
             </button>
             <button
               type="button"
@@ -91,7 +91,7 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
                   : "bg-stone-950/80 border-stone-800 text-stone-400 hover:text-amber-100"
               }`}
             >
-              휴리스틱 (즉시)
+              빠른 진행
             </button>
           </div>
           <button
@@ -165,9 +165,6 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-700/60 text-amber-200 font-semibold">
                       {parseKind(d.candidate_id)}
-                    </span>
-                    <span className="text-[10px] text-stone-500">
-                      {d.source} · {(d.latency_ms / 1000).toFixed(1)}s
                     </span>
                   </div>
                 </div>

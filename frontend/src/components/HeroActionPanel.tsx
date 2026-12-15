@@ -44,6 +44,15 @@ const DIE_COLOR_BADGE: Record<string, string> = {
   black: "bg-slate-900 text-white border border-slate-500",
 };
 
+const DIE_COLOR_KO: Record<string, string> = {
+  blue: "파랑 주사위",
+  red: "빨강 주사위",
+  yellow: "노랑 주사위",
+  brown: "갈색 방어",
+  gray: "회색 방어",
+  black: "검정 방어",
+};
+
 function faceLabel(f: DiceFace): string {
   if (f.miss) return "X 빗나감";
   const parts: string[] = [];
@@ -428,7 +437,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                         DIE_COLOR_BADGE[color] || "bg-slate-600"
                       }`}
                     >
-                      {catalog.dice[color]?.name_ko || color}
+                      {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
                     </span>
                     <div className="grid grid-cols-3 gap-1">
                       {faces.map((f) => (
@@ -465,7 +474,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                           DIE_COLOR_BADGE[color] || "bg-slate-600"
                         }`}
                       >
-                        {catalog.dice[color]?.name_ko || color}
+                        {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
                       </span>
                       <div className="grid grid-cols-3 gap-1">
                         {faces.map((f) => (

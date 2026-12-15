@@ -326,7 +326,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                 : "bg-stone-900 border-stone-700 text-stone-400 hover:text-amber-100"
             }`}
           >
-            현재 상태 (프롤로그)
+            프롤로그
           </button>
           <button
             type="button"
@@ -337,7 +337,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                 : "bg-stone-900 border-stone-700 text-stone-400 hover:text-amber-100"
             }`}
           >
-            <Sparkles className="w-3 h-3" /> 첫 피 완료 후 (1막 5곳 해금 미리보기)
+            <Sparkles className="w-3 h-3" /> 1막 여정 보기
           </button>
         </div>
       </div>
@@ -658,7 +658,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </span>
           ) : isNodeUnlocked(inspected) ? (
             <span className="px-2.5 py-0.5 rounded-full bg-amber-950 border border-amber-500/70 text-[11px] font-bold text-amber-200">
-              1막 선택지 (확장 예정)
+              1막 선택지 · 준비 중
             </span>
           ) : (
             <span className="px-2.5 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[11px] text-stone-400">

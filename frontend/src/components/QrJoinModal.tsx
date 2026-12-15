@@ -28,7 +28,7 @@ export const QrJoinModal: React.FC<QrJoinModalProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-bold text-lg text-white flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-indigo-400" /> 영웅별 QR 접속 (세션 #{sessionId})
+              <Smartphone className="w-5 h-5 text-indigo-400" /> 영웅별 모바일 합류 (모험 #{sessionId})
             </h3>
             <p className="text-xs text-slate-400">
               같은 Wi-Fi에 연결된 스마트폰으로 본인 영웅의 QR 코드를 스캔하세요.

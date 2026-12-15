@@ -7,7 +7,7 @@ const SAMPLE_QUESTIONS = [
   "시야선(Line of Sight)이 막히는 기준이 뭐야?",
   "기절(Stunned) 상태는 어떻게 해제해?",
   "첫 피(First Blood) 승리 조건 알려줘",
-  "모노폴리 호텔 가격은 얼마야?",
+  "물 칸을 지날 때 이동 점수는 얼마나 들어?",
 ];
 
 export const RuleMasterPanel: React.FC = () => {
@@ -91,7 +91,7 @@ export const RuleMasterPanel: React.FC = () => {
             <div className="font-semibold text-amber-200 font-fantasy">Q. {item.question}</div>
             {item.abstained && (
               <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 text-[10px] font-bold">
-                <AlertTriangle className="w-3 h-3" /> 근거 부족 보류
+                <AlertTriangle className="w-3 h-3" /> 규칙서에서 찾지 못함
               </div>
             )}
             <p className="text-amber-50/90 leading-relaxed whitespace-pre-wrap">{item.answer}</p>
@@ -107,9 +107,6 @@ export const RuleMasterPanel: React.FC = () => {
                 ))}
               </div>
             )}
-            <div className="text-[10px] text-stone-500">
-              유사도 {item.top_dense_score.toFixed(3)} · {item.latency_ms}ms
-            </div>
           </div>
         ))}
       </div>
