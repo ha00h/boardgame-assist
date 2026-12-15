@@ -364,6 +364,11 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 </div>
               </div>
 
+              <div className="flex items-center gap-2" onClick={(e)=>e.stopPropagation()}>
+                <span className="text-xs text-amber-200 font-bold shrink-0">원정대 이름</span>
+                <input value={partyName} onChange={(e)=>setPartyName(e.target.value)} className="flex-1 px-3 py-1.5 rounded-lg bg-stone-950 border border-amber-900/60 text-amber-50 text-sm" />
+                <button type="button" onClick={(e)=>{e.stopPropagation(); setPartyName(randomPartyName());}} className="px-2 py-1.5 rounded-lg bg-stone-900 border border-amber-900/50 text-xs text-amber-200">다시 뽑기</button>
+              </div>
               <div className="rounded-xl rpg-card p-4 space-y-1.5 text-xs text-stone-300">
                 <div className="font-bold text-amber-200 font-fantasy">진행 순서</div>
                 <div>1단계 · 4개 계열(전사·궁수·치유사·마법사)에서 영웅 선택</div>
@@ -402,12 +407,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
-              <span className="text-xs text-amber-200 font-bold">원정대 이름</span>
-              <input value={partyName} onChange={(e)=>setPartyName(e.target.value)} className="flex-1 px-3 py-1.5 rounded-lg bg-stone-950 border border-amber-900/60 text-amber-50 text-sm" />
-              <button type="button" onClick={()=>setPartyName(randomPartyName())} className="px-2 py-1.5 rounded-lg bg-stone-900 border border-amber-900/50 text-xs text-amber-200">다시 뽑기</button>
-            </div>
-            <div className="rpg-divider" />
+                <div className="rpg-divider" />
 
                 {sessions.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center text-center text-xs text-stone-400">
