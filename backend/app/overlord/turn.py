@@ -1,4 +1,3 @@
-import os
 """오버로드 턴 전체 진행기 (PoC-4).
 
 몬스터 무리 활성화 순서, 후보 생성, 선택기(휴리스틱/LLM) 호출,
@@ -6,6 +5,7 @@ import os
 """
 from __future__ import annotations
 
+import os
 import random
 
 from dataclasses import asdict, dataclass, field
