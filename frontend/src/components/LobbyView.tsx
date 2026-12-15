@@ -130,6 +130,17 @@ interface LobbyViewProps {
   onRefresh?: () => void;
 }
 
+const PARTY_FIRST = ["새벽","황혼","그림자","바람","불꽃","서리","달빛","별빛","폭풍","심연"];
+const PARTY_SECOND = ["원정대","기사단","수호자","방랑자","추적자","파수꾼","맹세","등불","칼날","방패"];
+function randomPartyName() {
+  const a = PARTY_FIRST[Math.floor(Math.random()*PARTY_FIRST.length)];
+  const b = PARTY_SECOND[Math.floor(Math.random()*PARTY_SECOND.length)];
+  return `${a}의 ${b}`;
+}
+function partyNameOf(id: number): string {
+  try { return localStorage.getItem(`party-name-${id}`) || `모험 #${id}`; } catch { return `모험 #${id}`; }
+}
+
 export const LobbyView: React.FC<LobbyViewProps> = ({
   catalog,
   health,
@@ -145,6 +156,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 }) => {
   const [step, setStep] = useState<LobbyStep>("entry");
   const [selectedQuestId, setSelectedQuestId] = useState("first_blood");
+  const [partyName, setPartyName] = useState(() => randomPartyName());
 
   const activeQuest =
     CAMPAIGN_NODES.find((q) => q.id === selectedQuestId) || CAMPAIGN_NODES[0];
@@ -390,7 +402,12 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                     </button>
                   )}
                 </div>
-                <div className="rpg-divider" />
+                <div className="flex items-center gap-2">
+              <span className="text-xs text-amber-200 font-bold">원정대 이름</span>
+              <input value={partyName} onChange={(e)=>setPartyName(e.target.value)} className="flex-1 px-3 py-1.5 rounded-lg bg-stone-950 border border-amber-900/60 text-amber-50 text-sm" />
+              <button type="button" onClick={()=>setPartyName(randomPartyName())} className="px-2 py-1.5 rounded-lg bg-stone-900 border border-amber-900/50 text-xs text-amber-200">다시 뽑기</button>
+            </div>
+            <div className="rpg-divider" />
 
                 {sessions.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center text-center text-xs text-stone-400">
@@ -407,7 +424,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       >
                         <div>
                           <div className="font-bold text-sm text-amber-100 font-fantasy">
-                            모험 #{s.id} · 첫 피 (First Blood)
+                            {partyNameOf(s.id)} · 첫 피 (First Blood)
                           </div>
                           <div className="text-stone-400 mt-0.5">
                             제 {s.current_round} 라운드 ·{" "}
@@ -683,7 +700,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <CampaignMap
               selectedQuestId={selectedQuestId}
               onSelectQuest={(qid) => setSelectedQuestId(qid)}
-              onStartPrologue={onStartNewGame}
+              onStartPrologue={() => { try { localStorage.setItem("party-name-pending", partyName); } catch {} onStartNewGame(); }}
               partyCount={party.length}
               busy={busy}
             />
