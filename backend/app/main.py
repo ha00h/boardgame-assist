@@ -8,10 +8,12 @@ import urllib.error
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from .api.service import GameService, detect_lan_ip
 from .engine import RuleError
+from .tts import DEFAULT_VOICE, OVERLORD_PITCH, OVERLORD_RATE, synthesize_korean_mp3
 from .ws.manager import ConnectionManager
 
 # 프로젝트 루트 .env 로드 (커밋 제외)
@@ -41,6 +43,13 @@ class OverlordTurnRequest(BaseModel):
 
 class RuleChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=400)
+    voice: str = DEFAULT_VOICE
+    pitch: str = OVERLORD_PITCH
+    rate: str = OVERLORD_RATE
 
 
 def create_app(service: GameService | None = None) -> FastAPI:
@@ -138,6 +147,28 @@ def create_app(service: GameService | None = None) -> FastAPI:
                 status_code=503,
                 detail=f"Rule Master AI 서버(Ollama)에 연결할 수 없습니다: {err}",
             ) from err
+
+    @app.post("/api/tts")
+    async def post_tts(req: TtsRequest) -> Response:
+        try:
+            mp3 = await synthesize_korean_mp3(
+                req.text,
+                voice=req.voice,
+                pitch=req.pitch,
+                rate=req.rate,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except Exception as err:
+            raise HTTPException(
+                status_code=503,
+                detail=f"음성 합성(edge-tts)에 실패했습니다: {err}",
+            ) from err
+        return Response(
+            content=mp3,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
 
     @app.websocket("/ws/{session_id}")
     async def ws_session(websocket: WebSocket, session_id: int) -> None:

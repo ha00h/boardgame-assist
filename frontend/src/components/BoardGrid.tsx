@@ -1,21 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Crosshair,
   Crown,
-  Flame,
+  Eye,
   Grid3X3,
-  Heart,
   Image as ImageIcon,
   RotateCcw,
   Search,
-  Shield,
   Skull,
   SlidersHorizontal,
-  Swords,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
-import { heroShortKo, monsterNameKo, monsterShortKo, type ReachableTarget } from "../lib/gameHelpers";
+import {
+  computeAttackAndLos,
+  computeUnitReachableCells,
+  heroNameKo,
+  heroShortKo,
+  monsterNameKo,
+  monsterShortKo,
+  type InspectedUnit,
+  type ReachableTarget,
+} from "../lib/gameHelpers";
 import {
   detectLocalMapImage,
   fileToCompressedDataUrl,
@@ -37,23 +43,8 @@ interface BoardGridProps {
   selectedTargetId: string | null;
   onCellClick?: (x: number, y: number) => void;
   onMonsterClick?: (monster: MonsterState) => void;
+  onHeroClick?: (hero: HeroState) => void;
   compact?: boolean;
-}
-
-function HeroEmblem({ archetype, knockedOut }: { archetype?: string; knockedOut: boolean }) {
-  if (knockedOut) return <Skull className="w-3 h-3 text-stone-400" />;
-  switch (archetype) {
-    case "warrior":
-      return <Swords className="w-3 h-3 text-amber-200 drop-shadow" />;
-    case "scout":
-      return <Crosshair className="w-3 h-3 text-emerald-200 drop-shadow" />;
-    case "healer":
-      return <Heart className="w-3 h-3 text-amber-200 drop-shadow" />;
-    case "mage":
-      return <Flame className="w-3 h-3 text-sky-200 drop-shadow" />;
-    default:
-      return <Shield className="w-3 h-3 text-amber-200 drop-shadow" />;
-  }
 }
 
 export const BoardGrid: React.FC<BoardGridProps> = ({
@@ -67,12 +58,45 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   selectedTargetId,
   onCellClick,
   onMonsterClick,
+  onHeroClick,
   compact = false,
 }) => {
   const [overlay, setOverlay] = useState<MapOverlayConfig>(() => loadMapOverlay());
   const [showControls, setShowControls] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [inspectedUnit, setInspectedUnit] = useState<InspectedUnit | null>(() =>
+    state.phase === "hero_turn" && state.active
+      ? { kind: "hero", id: state.active }
+      : null
+  );
+
+  // 활성 영웅이 바뀌면 자동으로 새 활성 영웅을 포커스 (같은 캐릭터 클릭으로 해제 가능)
+  const prevActiveRef = useRef<string | null>(state.active);
+  useEffect(() => {
+    if (state.active !== prevActiveRef.current) {
+      prevActiveRef.current = state.active;
+      if (state.phase === "hero_turn" && state.active) {
+        setInspectedUnit({ kind: "hero", id: state.active });
+      }
+    }
+  }, [state.active, state.phase]);
+
+  // 선택된 유닛이 맵에서 사라졌으면 자동 해제
+  useEffect(() => {
+    if (!inspectedUnit) return;
+    if (inspectedUnit.kind === "hero" && !state.heroes[inspectedUnit.id]) {
+      setInspectedUnit(null);
+    } else if (inspectedUnit.kind === "monster" && !state.monsters[inspectedUnit.id]) {
+      setInspectedUnit(null);
+    }
+  }, [inspectedUnit, state.heroes, state.monsters]);
+
+  const toggleInspectUnit = (next: InspectedUnit) => {
+    setInspectedUnit((prev) =>
+      prev && prev.kind === next.kind && prev.id === next.id ? null : next
+    );
+  };
 
   // 저장된 업로드 이미지가 없으면 frontend/public/maps/first_blood.* 자동 탐지 (선택적)
   useEffect(() => {
@@ -121,12 +145,6 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
     return m;
   }, [cells]);
 
-  const heroArchetypeById = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const h of catalog.heroes) m.set(h.id, h.archetype);
-    return m;
-  }, [catalog.heroes]);
-
   const heroByPos = new Map<string, HeroState>();
   for (const h of Object.values(state.heroes)) {
     if (h.position) heroByPos.set(`${h.position[0]},${h.position[1]}`, h);
@@ -139,6 +157,46 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
       monsterByPos.set(`${cx},${cy}`, m);
     }
   }
+
+  const displayReachable = useMemo(() => {
+    if (!inspectedUnit) return new Map<string, ReachableTarget>();
+    if (
+      inspectedUnit.kind === "hero" &&
+      state.phase === "hero_turn" &&
+      state.active === inspectedUnit.id &&
+      reachableCells
+    ) {
+      return reachableCells;
+    }
+    return computeUnitReachableCells(cells, state, inspectedUnit);
+  }, [inspectedUnit, state, reachableCells, cells]);
+
+  const attackLos = useMemo(
+    () => computeAttackAndLos(catalog, state, cells, inspectedUnit),
+    [catalog, state, cells, inspectedUnit]
+  );
+
+  const inspectedLabel = useMemo(() => {
+    if (!inspectedUnit) return null;
+    if (inspectedUnit.kind === "hero") {
+      const h = state.heroes[inspectedUnit.id];
+      if (!h) return null;
+      return {
+        name: heroNameKo(catalog, h),
+        speed: h.speed,
+        kind: "hero" as const,
+      };
+    }
+    const m = state.monsters[inspectedUnit.id];
+    if (!m) return null;
+    return {
+      name: monsterNameKo(m),
+      speed: m.speed,
+      kind: "monster" as const,
+    };
+  }, [inspectedUnit, state.heroes, state.monsters, catalog]);
+
+  const isInspectingMonster = inspectedUnit?.kind === "monster";
 
   const tokenSet = new Set(state.search_tokens.map((t) => `${t.pos[0]},${t.pos[1]}`));
   const pathIndex = new Map<string, number>();
@@ -160,18 +218,35 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
       const monster = monsterByPos.get(key);
       const hasToken = tokenSet.has(key);
       const stepNo = pathIndex.get(key);
-      const reach = reachableCells?.get(key);
+      const reach = displayReachable.get(key);
+      const inAttackRange = attackLos?.attackableCells.has(key) ?? false;
 
       let cellClass = "bg-transparent hover:bg-amber-200/10";
       if (hasCustomImage && overlay.showGrid) {
         cellClass += " border border-amber-100/12";
       }
 
-      // 이동 가능 칸: 판타지 맵과 어우러지는 따뜻한 황금·에메랄드 룬 글로우
+      // 공격 가능 범위(사거리 + 시야선) 오버레이
+      if (inAttackRange && !hero && !monster) {
+        cellClass =
+          "bg-rose-500/18 hover:bg-rose-500/28 ring-1 ring-inset ring-rose-400/60 cursor-pointer";
+      }
+
+      // 이동 가능 칸: 영웅은 황금/하늘, 몬스터는 보라/하늘 룬 글로우
       if (reach && !hero && !monster) {
-        cellClass = cell.water
-          ? "bg-sky-400/25 hover:bg-sky-300/35 ring-1 ring-inset ring-sky-200/80 cursor-pointer"
-          : "bg-amber-300/20 hover:bg-amber-300/35 ring-1 ring-inset ring-amber-300/75 cursor-pointer";
+        if (isInspectingMonster) {
+          cellClass = cell.water
+            ? "bg-sky-400/25 hover:bg-sky-300/35 ring-1 ring-inset ring-sky-200/80 cursor-pointer"
+            : inAttackRange
+              ? "bg-purple-500/25 hover:bg-purple-400/35 ring-1 ring-inset ring-rose-400/80 cursor-pointer"
+              : "bg-purple-500/22 hover:bg-purple-400/32 ring-1 ring-inset ring-purple-300/75 cursor-pointer";
+        } else {
+          cellClass = cell.water
+            ? "bg-sky-400/25 hover:bg-sky-300/35 ring-1 ring-inset ring-sky-200/80 cursor-pointer"
+            : inAttackRange
+              ? "bg-amber-300/22 hover:bg-amber-300/35 ring-1 ring-inset ring-rose-400/85 cursor-pointer"
+              : "bg-amber-300/20 hover:bg-amber-300/35 ring-1 ring-inset ring-amber-300/75 cursor-pointer";
+        }
       }
       if (stepNo !== undefined) {
         cellClass = "bg-amber-400/45 ring-2 ring-inset ring-amber-200";
@@ -182,23 +257,34 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           key={key}
           type="button"
           onClick={() => {
-            if (monster && onMonsterClick) {
-              onMonsterClick(monster);
+            if (monster) {
+              toggleInspectUnit({ kind: "monster", id: monster.id });
+              if (onMonsterClick) onMonsterClick(monster);
+            } else if (hero) {
+              toggleInspectUnit({ kind: "hero", id: hero.id });
+              if (onHeroClick) onHeroClick(hero);
             } else if (onCellClick) {
               onCellClick(x, y);
             }
           }}
           title={`(${x}, ${y})${cell.water ? " · 물(이동2)" : ""}${cell.exit ? " · 출구" : ""}${
             reach ? ` · 이동 가능(비용 ${reach.cost})` : ""
-          }${hero ? ` · ${heroShortKo(catalog, hero)}` : ""}${
-            monster ? ` · ${monsterNameKo(monster)}` : ""
-          }`}
+          }${inAttackRange ? " · 공격 사정권(시야 확보)" : ""}${
+            hero ? ` · ${heroShortKo(catalog, hero)}` : ""
+          }${monster ? ` · ${monsterNameKo(monster)}` : ""}`}
           className={`relative w-full h-full transition-colors focus:outline-none ${cellClass}`}
         >
           {/* 좌표 (토글) */}
           {!compact && overlay.showCoords && (
             <span className="pointer-events-none absolute top-0.5 left-1 text-[8px] font-mono text-amber-100/65 drop-shadow select-none">
               {x},{y}
+            </span>
+          )}
+
+          {/* 공격 사정권(이동 불가하지만 사거리·시야 확보된 칸) 작은 조준점 */}
+          {inAttackRange && !reach && !hero && !monster && stepNo === undefined && (
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="w-2 h-2 rounded-full bg-rose-400/70 ring-2 ring-rose-300/40" />
             </span>
           )}
 
@@ -209,7 +295,9 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                 className={`w-5 h-5 rounded-full text-[10px] font-extrabold shadow-md flex items-center justify-center border ${
                   cell.water
                     ? "bg-slate-950/85 border-sky-300 text-sky-200"
-                    : "bg-stone-950/85 border-amber-300 text-amber-200"
+                    : isInspectingMonster
+                      ? "bg-purple-950/90 border-purple-300 text-purple-100"
+                      : "bg-stone-950/85 border-amber-300 text-amber-200"
                 }`}
               >
                 {reach.cost}
@@ -285,9 +373,40 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
             </button>
           </div>
 
-          <span className="text-[11px] text-amber-200/50">
-            {hasCustomImage ? "사용자 지도 적용 중" : "첫 피 · 전장 지도"}
-          </span>
+          {inspectedLabel && attackLos ? (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-900/95 border border-amber-500/50 text-[11px] text-amber-100">
+              <Eye className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              <span className="font-bold font-fantasy">{inspectedLabel.name}</span>
+              <span className="text-stone-400">·</span>
+              <span className="text-amber-300">이동 {inspectedLabel.speed}</span>
+              <span className="text-stone-400">·</span>
+              <span className="text-rose-300">
+                {attackLos.attackType === "ranged"
+                  ? `원거리 사거리 ${attackLos.maxRange}`
+                  : "근접 사거리 1"}
+              </span>
+              {attackLos.losLines.filter((l) => l.clear).length > 0 && (
+                <>
+                  <span className="text-stone-400">·</span>
+                  <span className="text-emerald-300 font-semibold">
+                    시야 {attackLos.losLines.filter((l) => l.clear).length}체
+                  </span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setInspectedUnit(null)}
+                className="ml-1 px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white flex items-center gap-0.5 text-[10px]"
+                title="선택 해제"
+              >
+                <X className="w-3 h-3" /> 해제
+              </button>
+            </div>
+          ) : (
+            <span className="text-[11px] text-amber-200/50">
+              캐릭터를 누르면 이동·공격 범위와 시야선을 확인합니다
+            </span>
+          )}
         </div>
       )}
 
@@ -481,6 +600,66 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
             {gridItems}
           </div>
 
+          {/* 2.5) 시야선 (Line of Sight) SVG 오버레이 */}
+          {attackLos && attackLos.losLines.length > 0 && (
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 z-30 w-full h-full overflow-visible"
+            >
+              {attackLos.losLines.map((line) => {
+                const mx = (line.from[0] + line.to[0]) / 2;
+                const my = (line.from[1] + line.to[1]) / 2;
+                return (
+                  <g key={line.targetId}>
+                    <line
+                      x1={line.from[0]}
+                      y1={line.from[1]}
+                      x2={line.to[0]}
+                      y2={line.to[1]}
+                      stroke={line.clear ? "#fb7185" : "#94a3b8"}
+                      strokeWidth={line.clear ? 0.09 : 0.06}
+                      strokeOpacity={line.clear ? 0.92 : 0.55}
+                      strokeDasharray={line.clear ? "0.22 0.12" : "0.1 0.14"}
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx={line.to[0]}
+                      cy={line.to[1]}
+                      r={line.clear ? 0.15 : 0.1}
+                      fill={line.clear ? "#fb7185" : "#64748b"}
+                      fillOpacity={0.9}
+                    />
+                    {!compact && (
+                      <g transform={`translate(${mx}, ${my})`}>
+                        <rect
+                          x={line.clear ? -0.46 : -0.58}
+                          y={-0.2}
+                          width={line.clear ? 0.92 : 1.16}
+                          height={0.4}
+                          rx={0.14}
+                          fill="#120d0a"
+                          fillOpacity={0.88}
+                          stroke={line.clear ? "#fb7185" : "#64748b"}
+                          strokeWidth={0.04}
+                        />
+                        <text
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={0.23}
+                          fontWeight={700}
+                          fill={line.clear ? "#fecdd3" : "#cbd5e1"}
+                        >
+                          {line.clear ? `거리 ${line.distance}` : "시야 차단"}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+
           {/* 3) 통합 다크-판타지 메달리온 토큰 레이어 */}
           <div className="pointer-events-none absolute inset-0 z-20">
             {/* 몬스터 토큰 */}
@@ -493,6 +672,8 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               const spanX = maxX - minX + 1;
               const spanY = maxY - minY + 1;
               const isLarge = spanX > 1 || spanY > 1;
+              const isInspected =
+                inspectedUnit?.kind === "monster" && inspectedUnit.id === m.id;
               const isTarget = m.id === selectedTargetId;
               const hpPct = Math.max(0, ((m.max_health - m.damage) / m.max_health) * 100);
 
@@ -500,15 +681,18 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => onMonsterClick && onMonsterClick(m)}
-                  title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health})`}
+                  onClick={() => {
+                    toggleInspectUnit({ kind: "monster", id: m.id });
+                    if (onMonsterClick) onMonsterClick(m);
+                  }}
+                  title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health} · 클릭하여 범위/시야선 보기·해제)`}
                   style={{
                     left: `${(minX / width) * 100}%`,
                     top: `${(minY / height) * 100}%`,
                     width: `${(spanX / width) * 100}%`,
                     height: `${(spanY / height) * 100}%`,
                   }}
-                  className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none"
+                  className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none cursor-pointer"
                 >
                   <div
                     className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center transition-transform group-hover:scale-105 ${
@@ -517,7 +701,13 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                         : m.rank === "master"
                           ? "bg-gradient-to-b from-red-900 via-red-950 to-stone-950 text-amber-100 border-2 border-amber-400/90 shadow-[0_4px_12px_rgba(0,0,0,0.85)] justify-center px-1"
                           : "bg-gradient-to-b from-amber-900 via-stone-900 to-stone-950 text-amber-100 border-2 border-amber-500/75 shadow-[0_4px_10px_rgba(0,0,0,0.8)] justify-center px-1"
-                    } ${isTarget ? "ring-4 ring-rose-400/90 scale-105" : ""}`}
+                    } ${
+                      isInspected
+                        ? "ring-4 ring-purple-400/95 scale-105"
+                        : isTarget
+                          ? "ring-2 ring-rose-400/80"
+                          : ""
+                    }`}
                   >
                     {m.is_mauler ? (
                       <>
@@ -577,28 +767,36 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               if (!h.position) return null;
               const [hx, hy] = h.position;
               const isActive = state.active === h.id;
+              const isInspected =
+                inspectedUnit?.kind === "hero" && inspectedUnit.id === h.id;
               const hpPct = Math.max(0, ((h.max_health - h.damage) / h.max_health) * 100);
-              const archetype = heroArchetypeById.get(h.id);
 
               return (
-                <div
+                <button
                   key={h.id}
-                  title={`${heroShortKo(catalog, h)} (HP ${h.max_health - h.damage}/${h.max_health})`}
+                  type="button"
+                  onClick={() => {
+                    toggleInspectUnit({ kind: "hero", id: h.id });
+                    if (onHeroClick) onHeroClick(h);
+                  }}
+                  title={`${heroShortKo(catalog, h)} (HP ${h.max_health - h.damage}/${h.max_health} · 클릭하여 범위/시야선 보기·해제)`}
                   style={{
                     left: `${(hx / width) * 100}%`,
                     top: `${(hy / height) * 100}%`,
                     width: `${(1 / width) * 100}%`,
                     height: `${(1 / height) * 100}%`,
                   }}
-                  className="pointer-events-none absolute p-0.5 flex items-center justify-center"
+                  className="pointer-events-auto absolute p-0.5 flex items-center justify-center group focus:outline-none cursor-pointer"
                 >
                   <div
-                    className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center ${
+                    className={`relative w-full h-full rounded-full overflow-hidden flex flex-col items-center justify-end text-center transition-transform group-hover:scale-105 ${
                       h.knocked_out
                         ? "bg-stone-900 text-stone-400 border-2 border-stone-500 shadow-md grayscale"
-                        : isActive
-                          ? "bg-stone-950 text-amber-50 border-2 border-amber-300 ring-2 ring-emerald-400/85 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
-                          : "bg-stone-950 text-amber-50 border-2 border-amber-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+                        : isInspected
+                          ? "bg-stone-950 text-amber-50 border-2 border-amber-200 ring-4 ring-amber-300/95 scale-105 shadow-[0_0_18px_rgba(251,191,36,0.65)]"
+                          : isActive
+                            ? "bg-stone-950 text-amber-50 border-2 border-amber-300 ring-2 ring-emerald-400/85 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
+                            : "bg-stone-950 text-amber-50 border-2 border-amber-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
                     }`}
                   >
                     <img
@@ -621,7 +819,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -631,19 +829,16 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
       {/* 범례 */}
       <div className="flex flex-wrap gap-3 text-[11px] text-stone-400 px-1">
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-amber-400/35 border border-amber-300 inline-block" /> 이동 가능(비용)
+          <span className="w-3 h-3 rounded-full bg-amber-400/35 border border-amber-300 inline-block" /> 영웅 이동
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-emerald-800 border border-amber-300 inline-block" /> 활성 영웅
+          <span className="w-3 h-3 rounded-full bg-purple-500/35 border border-purple-300 inline-block" /> 적 이동
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-purple-950 border border-amber-300 inline-block" /> 에틴 마울러(2×2)
+          <span className="w-3 h-3 rounded bg-rose-500/30 border border-rose-400 inline-block" /> 공격 사정권
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-red-950 border border-amber-400 inline-block" /> 두목
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded-full bg-amber-900 border border-amber-500 inline-block" /> 부하
+          <span className="w-4 border-t-2 border-dashed border-rose-400 inline-block" /> 시야선(LOS)
         </span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded bg-sky-800 border border-sky-400 inline-block" /> 물(이동 2)

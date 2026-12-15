@@ -2,31 +2,31 @@ import React, { useMemo, useState } from "react";
 import {
   BookOpen,
   ClipboardCheck,
-  Compass,
   Crown,
   Eye,
   Flame,
   History,
   QrCode,
-  ScrollText,
   Skull,
   Smartphone,
   Swords,
   Volume2,
-  Wifi,
+  VolumeX,
   X,
 } from "lucide-react";
 import { BoardGrid } from "../components/BoardGrid";
 import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { LobbyView, type PartySlot } from "../components/LobbyView";
+import { MobilePlayerView } from "../components/MobilePlayerView";
 import { OverlordFeed } from "../components/OverlordFeed";
+import { PartyOverviewPanel } from "../components/PartyOverviewPanel";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
 import { computeReachableCells } from "../lib/gameHelpers";
 import mockDataRaw from "../lib/mockPreviewData.json";
-import { speakKorean } from "../lib/tts";
+import { speakKorean, stopSpeaking } from "../lib/tts";
 import type {
   GameState,
   OverlordDecision,
@@ -111,8 +111,16 @@ export const PreviewPage: React.FC = () => {
     Object.keys(MOCK_DATA.snapshot.state.monsters)[0] || null
   );
   const [ttsEnabled, setTtsEnabled] = useState(true);
-  const [mobileTab, setMobileTab] = useState<"play" | "rag">("play");
+  const [directControlOpen, setDirectControlOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const toggleTts = () => {
+    setTtsEnabled((v) => {
+      const next = !v;
+      if (!next) stopSpeaking();
+      return next;
+    });
+  };
 
   const reachableCells = useMemo(() => {
     const activeHero = state.active ? state.heroes[state.active] : undefined;
@@ -249,77 +257,29 @@ export const PreviewPage: React.FC = () => {
             <Smartphone className="w-4 h-4 text-amber-400" />
             모바일 QR 플레이어 뷰 미리보기 (390px 아이폰 너비)
           </div>
-          <div className="w-[390px] max-w-full rounded-[32px] border-4 border-stone-700 bg-slate-950 overflow-hidden shadow-2xl">
-            <header className="bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-              <div>
-                <div className="text-xs text-slate-400">모험 #7 · 제 {state.round} 라운드</div>
-                <div className="font-bold text-sm text-white">내 영웅 차례!</div>
-              </div>
-              <span className="text-xs flex items-center gap-1 text-emerald-400">
-                <Wifi className="w-3.5 h-3.5" /> 동기화
-              </span>
-            </header>
-
-            <div className="p-3 space-y-3 max-h-[760px] overflow-y-auto">
-              <div className="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setMobileTab("play")}
-                  className={`py-2 rounded-lg flex items-center justify-center gap-1.5 ${
-                    mobileTab === "play" ? "bg-indigo-600 text-white" : "text-slate-400"
-                  }`}
-                >
-                  <Swords className="w-4 h-4" /> 내 영웅 조작
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileTab("rag")}
-                  className={`py-2 rounded-lg flex items-center justify-center gap-1.5 ${
-                    mobileTab === "rag" ? "bg-cyan-700 text-white" : "text-slate-400"
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4" /> 룰 서적
-                </button>
-              </div>
-
-              {mobileTab === "play" ? (
-                <>
-                  <HeroActionPanel
-                    catalog={catalog}
-                    state={state}
-                    selectedHeroId={selectedHeroId}
-                    oneClickMove={oneClickMove}
-                    onToggleOneClickMove={() => setOneClickMove((v) => !v)}
-                    reachableCount={reachableCells.size}
-                    movePath={movePath}
-                    onClearPath={() => setMovePath([])}
-                    selectedTargetId={selectedTargetId}
-                    onSelectTarget={setSelectedTargetId}
-                    onAction={handleMockAction}
-                    busy={false}
-                  />
-                  <div className="rounded-xl bg-slate-900 border border-slate-800 p-2">
-                    <BoardGrid
-                      catalog={catalog}
-                      width={catalog.map.width}
-                      height={catalog.map.height}
-                      cells={catalog.map.cells}
-                      state={state}
-                      reachableCells={reachableCells}
-                      movePath={movePath}
-                      selectedTargetId={selectedTargetId}
-                      onCellClick={handleBoardCellClick}
-                      onMonsterClick={(m) => setSelectedTargetId(m.id)}
-                      compact
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
-                  <RuleMasterPanel />
-                </div>
-              )}
-            </div>
+          <div className="w-[390px] max-w-full rounded-[32px] border-4 border-amber-900/60 overflow-hidden shadow-2xl">
+            <MobilePlayerView
+              catalog={catalog}
+              state={state}
+              sessionId={7}
+              heroId={selectedHeroId}
+              onSelectHero={(id) => {
+                setSelectedHeroId(id);
+                setMovePath([]);
+              }}
+              connected
+              oneClickMove={oneClickMove}
+              onToggleOneClickMove={() => setOneClickMove((v) => !v)}
+              reachableCells={reachableCells}
+              movePath={movePath}
+              onClearPath={() => setMovePath([])}
+              selectedTargetId={selectedTargetId}
+              onSelectTarget={setSelectedTargetId}
+              onCellClick={handleBoardCellClick}
+              onAction={handleMockAction}
+              busy={false}
+              framed
+            />
           </div>
         </div>
       )}
@@ -343,8 +303,14 @@ export const PreviewPage: React.FC = () => {
                 </span>
                 <span className="text-[11px] text-amber-300/50 font-mono">#7</span>
               </div>
-              <span className="px-3 py-0.5 rounded-full text-xs font-bold border bg-emerald-950/90 text-emerald-200 border-emerald-500/60">
-                ⚔️ 영웅들의 차례
+              <span
+                className={`px-3 py-0.5 rounded-full text-xs font-bold border ${
+                  view === "board_overlord"
+                    ? "bg-purple-950/90 text-purple-200 border-purple-500/60"
+                    : "bg-emerald-950/90 text-emerald-200 border-emerald-500/60"
+                }`}
+              >
+                {view === "board_overlord" ? "👑 어둠의 군주 차례" : "⚔️ 영웅들의 차례"}
               </span>
               <div className="hidden md:flex items-center gap-2 text-[11px] pl-2 border-l border-amber-900/50">
                 <span className="px-2 py-0.5 rounded-md bg-stone-900/80 border border-purple-800/60 text-purple-200 flex items-center gap-1">
@@ -359,6 +325,23 @@ export const PreviewPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={toggleTts}
+                title={ttsEnabled ? "어둠의 군주 음성 끄기" : "어둠의 군주 음성 켜기"}
+                className={`px-2.5 py-1.5 rounded-lg border font-semibold flex items-center gap-1 transition ${
+                  ttsEnabled
+                    ? "bg-purple-950/80 hover:bg-purple-900 border-purple-500/60 text-amber-100"
+                    : "bg-stone-900/90 hover:bg-stone-800 border-stone-700 text-stone-400"
+                }`}
+              >
+                {ttsEnabled ? (
+                  <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 text-stone-400" />
+                )}
+                {ttsEnabled ? "음성 ON" : "음성 OFF"}
+              </button>
               <button
                 type="button"
                 onClick={() => setView("modal_setup")}
@@ -412,7 +395,7 @@ export const PreviewPage: React.FC = () => {
             </div>
           )}
 
-          <main className="flex-1 grid lg:grid-cols-[1fr_420px] gap-4 p-4 max-w-[1600px] w-full mx-auto">
+          <main className="flex-1 grid lg:grid-cols-[1fr_360px] gap-4 p-3 sm:p-4 max-w-[1720px] w-full mx-auto">
             <section className="min-w-0">
               <BoardGrid
                 catalog={catalog}
@@ -425,13 +408,12 @@ export const PreviewPage: React.FC = () => {
                 selectedTargetId={selectedTargetId}
                 onCellClick={handleBoardCellClick}
                 onMonsterClick={(m) => {
-                  setSelectedTargetId(m.id);
-                  setView("board_hero");
+                  setSelectedTargetId((prev) => (prev === m.id ? null : m.id));
                 }}
               />
             </section>
 
-            <aside className="rpg-panel rounded-2xl p-4 flex flex-col gap-4 h-fit">
+            <aside className="rpg-panel rounded-2xl p-3.5 flex flex-col gap-3.5 h-fit">
               <div className="grid grid-cols-4 gap-1 bg-stone-950/90 border border-amber-900/40 p-1 rounded-xl text-xs font-bold">
                 <button
                   type="button"
@@ -476,24 +458,42 @@ export const PreviewPage: React.FC = () => {
               </div>
 
               {sideTab === "hero" && (
-                <HeroActionPanel
-                  catalog={catalog}
-                  state={state}
-                  selectedHeroId={selectedHeroId}
-                  onSelectHero={(id) => {
-                    setSelectedHeroId(id);
-                    setMovePath([]);
-                  }}
-                  oneClickMove={oneClickMove}
-                  onToggleOneClickMove={() => setOneClickMove((v) => !v)}
-                  reachableCount={reachableCells.size}
-                  movePath={movePath}
-                  onClearPath={() => setMovePath([])}
-                  selectedTargetId={selectedTargetId}
-                  onSelectTarget={setSelectedTargetId}
-                  onAction={handleMockAction}
-                  busy={false}
-                />
+                <div className="space-y-3">
+                  <PartyOverviewPanel
+                    catalog={catalog}
+                    state={state}
+                    directControlOpen={directControlOpen}
+                    onToggleDirectControl={() => setDirectControlOpen((v) => !v)}
+                    onSelectHeroForControl={(id) => {
+                      setSelectedHeroId(id);
+                      setMovePath([]);
+                    }}
+                    onOpenQr={() => setView("modal_qr")}
+                  />
+
+                  {directControlOpen && (
+                    <div className="pt-3 border-t border-amber-900/40">
+                      <HeroActionPanel
+                        catalog={catalog}
+                        state={state}
+                        selectedHeroId={selectedHeroId}
+                        onSelectHero={(id) => {
+                          setSelectedHeroId(id);
+                          setMovePath([]);
+                        }}
+                        oneClickMove={oneClickMove}
+                        onToggleOneClickMove={() => setOneClickMove((v) => !v)}
+                        reachableCount={reachableCells.size}
+                        movePath={movePath}
+                        onClearPath={() => setMovePath([])}
+                        selectedTargetId={selectedTargetId}
+                        onSelectTarget={setSelectedTargetId}
+                        onAction={handleMockAction}
+                        busy={false}
+                      />
+                    </div>
+                  )}
+                </div>
               )}
 
               {sideTab === "overlord" && (
@@ -501,8 +501,16 @@ export const PreviewPage: React.FC = () => {
                   state={{ ...state, phase: "overlord_turn" }}
                   decisions={SAMPLE_DECISIONS}
                   ttsEnabled={ttsEnabled}
-                  onToggleTts={() => setTtsEnabled((v) => !v)}
-                  onRunOverlord={async (mode) => showToast(`오버로드 미리보기 실행 (${mode})`)}
+                  onToggleTts={toggleTts}
+                  onRunOverlord={async (mode) => {
+                    const line = "어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!";
+                    if (ttsEnabled) speakKorean(line);
+                    showToast(
+                      mode === "ollama"
+                        ? "어둠의 군주가 대사를 낭독합니다."
+                        : "빠른 진행으로 어둠의 군주 턴을 시뮬레이션합니다."
+                    );
+                  }}
                   busy={false}
                 />
               )}

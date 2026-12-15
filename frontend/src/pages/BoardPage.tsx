@@ -2,16 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   ClipboardCheck,
-  Compass,
   Crown,
-  Database,
   Flame,
   History,
   QrCode,
-  ScrollText,
   Skull,
   Swords,
   Volume2,
+  VolumeX,
   Wifi,
   WifiOff,
   X,
@@ -21,12 +19,13 @@ import { GameOverModal } from "../components/GameOverModal";
 import { HeroActionPanel } from "../components/HeroActionPanel";
 import { LobbyView } from "../components/LobbyView";
 import { OverlordFeed } from "../components/OverlordFeed";
+import { PartyOverviewPanel } from "../components/PartyOverviewPanel";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
 import { api } from "../lib/api";
 import { computeReachableCells } from "../lib/gameHelpers";
-import { speakKorean } from "../lib/tts";
+import { speakKorean, stopSpeaking } from "../lib/tts";
 import type {
   HealthInfo,
   OverlordDecision,
@@ -61,6 +60,7 @@ export const BoardPage: React.FC = () => {
   const [movePath, setMovePath] = useState<[number, number][]>([]);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [tab, setTab] = useState<SideTab>("hero");
+  const [directControlOpen, setDirectControlOpen] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [showQr, setShowQr] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
@@ -118,6 +118,29 @@ export const BoardPage: React.FC = () => {
       applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
     }
   });
+
+  const toggleTts = useCallback(() => {
+    setTtsEnabled((v) => {
+      const next = !v;
+      if (!next) stopSpeaking();
+      return next;
+    });
+  }, []);
+
+  // 현재 순서(영웅 차례 / 군주 차례)에 맞춰 우측 패널과 활성 영웅 자동 전환
+  useEffect(() => {
+    if (!snapshot) return;
+    const { phase, active } = snapshot.state;
+    if (phase === "overlord_turn") {
+      setTab("overlord");
+    } else if (phase === "hero_turn") {
+      setTab("hero");
+      if (active) {
+        setSelectedHeroId(active);
+        setMovePath([]);
+      }
+    }
+  }, [snapshot?.state.phase, snapshot?.state.active]);
 
   const reachableCells = useMemo(() => {
     if (!snapshot || !catalog) return new Map();
@@ -313,6 +336,23 @@ export const BoardPage: React.FC = () => {
           </span>
           <button
             type="button"
+            onClick={toggleTts}
+            title={ttsEnabled ? "어둠의 군주 음성 끄기" : "어둠의 군주 음성 켜기"}
+            className={`px-2.5 py-1.5 rounded-lg border font-semibold flex items-center gap-1 transition ${
+              ttsEnabled
+                ? "bg-purple-950/80 hover:bg-purple-900 border-purple-500/60 text-amber-100"
+                : "bg-stone-900/90 hover:bg-stone-800 border-stone-700 text-stone-400"
+            }`}
+          >
+            {ttsEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-stone-400" />
+            )}
+            {ttsEnabled ? "음성 ON" : "음성 OFF"}
+          </button>
+          <button
+            type="button"
             onClick={() => setShowSetupGuide(true)}
             className="px-2.5 py-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-900/50 text-amber-100 font-semibold flex items-center gap-1"
           >
@@ -370,7 +410,7 @@ export const BoardPage: React.FC = () => {
         </div>
       )}
 
-      <main className="flex-1 grid lg:grid-cols-[1fr_420px] gap-4 p-4 max-w-[1600px] w-full mx-auto">
+      <main className="flex-1 grid lg:grid-cols-[1fr_360px] gap-4 p-3 sm:p-4 max-w-[1720px] w-full mx-auto">
         <section className="min-w-0">
           <BoardGrid
             catalog={catalog}
@@ -383,13 +423,12 @@ export const BoardPage: React.FC = () => {
             selectedTargetId={selectedTargetId}
             onCellClick={handleBoardCellClick}
             onMonsterClick={(m) => {
-              setSelectedTargetId(m.id);
-              setTab("hero");
+              setSelectedTargetId((prev) => (prev === m.id ? null : m.id));
             }}
           />
         </section>
 
-        <aside className="rpg-panel rounded-2xl p-4 flex flex-col gap-4 h-fit">
+        <aside className="rpg-panel rounded-2xl p-3.5 flex flex-col gap-3.5 h-fit">
           <div className="grid grid-cols-4 gap-1 bg-stone-950/90 border border-amber-900/40 p-1 rounded-xl text-xs font-bold">
             <button
               type="button"
@@ -438,27 +477,45 @@ export const BoardPage: React.FC = () => {
           </div>
 
           {tab === "hero" && (
-            <HeroActionPanel
-              catalog={catalog}
-              state={state}
-              selectedHeroId={selectedHeroId}
-              onSelectHero={(id) => {
-                setSelectedHeroId(id);
-                setMovePath([]);
-              }}
-              oneClickMove={oneClickMove}
-              onToggleOneClickMove={() => {
-                setOneClickMove((v) => !v);
-                setMovePath([]);
-              }}
-              reachableCount={reachableCells.size}
-              movePath={movePath}
-              onClearPath={() => setMovePath([])}
-              selectedTargetId={selectedTargetId}
-              onSelectTarget={setSelectedTargetId}
-              onAction={handleAction}
-              busy={busy}
-            />
+            <div className="space-y-3">
+              <PartyOverviewPanel
+                catalog={catalog}
+                state={state}
+                directControlOpen={directControlOpen}
+                onToggleDirectControl={() => setDirectControlOpen((v) => !v)}
+                onSelectHeroForControl={(id) => {
+                  setSelectedHeroId(id);
+                  setMovePath([]);
+                }}
+                onOpenQr={() => setShowQr(true)}
+              />
+
+              {directControlOpen && (
+                <div className="pt-3 border-t border-amber-900/40">
+                  <HeroActionPanel
+                    catalog={catalog}
+                    state={state}
+                    selectedHeroId={selectedHeroId}
+                    onSelectHero={(id) => {
+                      setSelectedHeroId(id);
+                      setMovePath([]);
+                    }}
+                    oneClickMove={oneClickMove}
+                    onToggleOneClickMove={() => {
+                      setOneClickMove((v) => !v);
+                      setMovePath([]);
+                    }}
+                    reachableCount={reachableCells.size}
+                    movePath={movePath}
+                    onClearPath={() => setMovePath([])}
+                    selectedTargetId={selectedTargetId}
+                    onSelectTarget={setSelectedTargetId}
+                    onAction={handleAction}
+                    busy={busy}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
           {tab === "overlord" && (
@@ -466,7 +523,7 @@ export const BoardPage: React.FC = () => {
               state={state}
               decisions={decisions}
               ttsEnabled={ttsEnabled}
-              onToggleTts={() => setTtsEnabled((v) => !v)}
+              onToggleTts={toggleTts}
               onRunOverlord={handleRunOverlord}
               busy={busy}
             />
