@@ -93,6 +93,7 @@ class GameState:
     overlord_fatigue_tokens: int = 0
     mauler_id: str | None = None
     winner: str | None = None              # heroes / overlord
+    defense_pending: dict | None = None    # 몬스터 공격 방어 주사위 대기 {attacker, target, attack_dice}
     # --- 카드 (덱 순서는 호출자가 입력: 엔진은 난수를 쓰지 않는다). *_on 이 False 면 해당 덱 기능 꺼짐
     overlord_on: bool = False
     overlord_deck: list[str] = field(default_factory=list)      # 맨 앞이 맨 위
