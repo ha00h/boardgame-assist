@@ -180,6 +180,15 @@ class SimulatedPlayer:
             if state.get("winner") or state["phase"] != "hero_turn" or state.get("active") != self.hero_id:
                 break
             if state.get("actions_left", 0) <= 0:
+                # 행동이 떨어지면 영웅 위업으로 한 번 더 움직인다
+                hero_now = state["heroes"][self.hero_id]
+                if not hero_now.get("heroic_feat_used"):
+                    action = {"type": "use_heroic_feat", "hero": self.hero_id}
+                    if self.hero_id == "avric_albright":
+                        action["dice"] = [{"die": "red", "face": self.rng.randint(1, 6)}
+                                           for _ in range(2)]
+                    if self.act(action):
+                        continue
                 break
             hero = state["heroes"][self.hero_id]
             if hero.get("knocked_out") or not hero.get("position"):
