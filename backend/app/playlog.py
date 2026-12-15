@@ -101,3 +101,25 @@ def build_play_log(state: dict) -> dict[str, Any]:
             lines.append("조용한 라운드였다. 그러나 폭풍은 가까워지고 있었다.")
         lines.append("")
     return {"rounds": rounds, "winner": winner, "markdown": "\n".join(lines)}
+
+
+def finalize_play_log(state: dict, llm_client=None) -> dict[str, Any]:
+    """종료 시 완성본. LLM 윤문이 가능하면 다듬고, 실패하면 템플릿본을 쓴다.
+
+    라운드별 서사는 이미 쌓여 있으므로 LLM은 전체를 한 번만 윤문한다.
+    입력이 라운드 수만큼의 짧은 문단이라 4B 로컬 모델로도 부담이 크지 않다.
+    """
+    base = build_play_log(state)
+    if llm_client is None:
+        return {**base, "polished": False}
+    prompt = (
+        "다음 보드게임 플레이 일지를 소설 같은 여행기로 다듬어라. "
+        "사건과 결과는 바꾸지 말고, 라운드 구분은 유지하라.\n\n" + base["markdown"]
+    )
+    try:
+        polished = llm_client(prompt)
+    except Exception:
+        return {**base, "polished": False}
+    if not polished or len(polished) < 50:
+        return {**base, "polished": False}
+    return {**base, "markdown": polished, "polished": True}

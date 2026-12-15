@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from .api.service import GameService, detect_lan_ip
 from .engine import RuleError
-from .playlog import build_play_log
+from .playlog import build_play_log, finalize_play_log
 from .ws.manager import ConnectionManager
 
 # 프로젝트 루트 .env 로드 (커밋 제외)
@@ -103,6 +103,15 @@ def create_app(service: GameService | None = None) -> FastAPI:
         except KeyError as err:
             raise HTTPException(status_code=404, detail=str(err)) from err
         return build_play_log(session["state"])
+
+    @app.post("/api/sessions/{session_id}/play-log/finalize")
+    def finalize_session_play_log(session_id: int) -> dict[str, Any]:
+        try:
+            session = svc.get_session(session_id)
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        # LLM 윤문은 선택 기능이다. 연결이 없으면 템플릿 완성본을 반환한다.
+        return finalize_play_log(session["state"])
 
     @app.post("/api/sessions/{session_id}/actions")
     async def post_action(session_id: int, req: ActionRequest) -> dict[str, Any]:
