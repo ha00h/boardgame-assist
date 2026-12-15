@@ -13,6 +13,7 @@ from ..engine import Engine, GameState, QuestMap, RuleError, load_static, replay
 from ..overlord import (
     HeuristicSelector,
     OllamaOverlordSelector,
+    make_overlord_selector,
     run_overlord_turn,
 )
 from ..rag import LocalVectorIndex, OllamaEmbedder, RuleMasterRAG
@@ -188,11 +189,22 @@ class GameService:
 
     # ------------------------------------------------------------ AI 오버로드 턴
     def _get_overlord_selector(self, mode: str | None = None):
-        if self._overlord_selector is not None and mode is None:
+        if (
+            self._overlord_selector is not None
+            and mode is None
+            and not os.environ.get("OVERLORD_MODE")
+            and not os.environ.get("OVERLORD_LLM_BACKEND")
+        ):
             return self._overlord_selector
-        chosen_mode = (mode or os.environ.get("OVERLORD_MODE", "ollama")).lower()
+        chosen_mode = (
+            mode
+            or os.environ.get("OVERLORD_MODE")
+            or os.environ.get("OVERLORD_LLM_BACKEND", "ollama")
+        ).lower()
         if chosen_mode == "heuristic":
             return HeuristicSelector()
+        if chosen_mode == "kapitsa":
+            return make_overlord_selector(backend="kapitsa")
         # 기본: Ollama qwen3.5:4b + candidate_id enum 제약 (JSON 100%, Fallback 보장)
         model = os.environ.get("OLLAMA_MODEL", os.environ.get("LLM_MODEL", "qwen3.5:4b"))
         if model == "Qwen3.5-4B":

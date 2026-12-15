@@ -418,7 +418,7 @@ class OllamaOverlordSelector:
             completion_tokens=last_completion_tokens,
         )
 
-def make_overlord_selector() -> OllamaOverlordSelector:
+def make_overlord_selector(backend: str | None = None) -> OllamaOverlordSelector:
     """환경변수로 추론 백엔드를 고른다. 기본값은 기존 Ollama 경로다.
 
     - OVERLORD_LLM_BACKEND=kapitsa : Kapitsa 서버 (기본 http://127.0.0.1:8000,
@@ -426,7 +426,7 @@ def make_overlord_selector() -> OllamaOverlordSelector:
     - 그 외(기본): Ollama. OLLAMA_BASE_URL / OLLAMA_MODEL로 조정.
     어느 쪽이든 실패 시 휴리스틱 fallback은 선택기 내부에서 동작한다.
     """
-    backend = os.environ.get("OVERLORD_LLM_BACKEND", "ollama").strip().lower()
+    backend = (backend or os.environ.get("OVERLORD_LLM_BACKEND", "ollama")).strip().lower()
     if backend == "kapitsa":
         return OllamaOverlordSelector(
             model=os.environ.get("KAPITSA_MODEL", "qwen35_4b_overlord_fused"),
