@@ -29,6 +29,10 @@ def _name(state: dict, actor_id: str | None) -> str:
     monster = state.get("monsters", {}).get(actor_id)
     if monster:
         return monster.get("name", actor_id)
+    if actor_id.startswith("goblin"):
+        return "고블린 궁수"
+    if actor_id.startswith("ettin"):
+        return "에틴"
     return actor_id
 
 
