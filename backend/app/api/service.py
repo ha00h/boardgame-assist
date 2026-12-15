@@ -182,6 +182,17 @@ class GameService:
     # ------------------------------------------------------------ 행동 적용
     def apply_action(self, session_id: int, action: dict[str, Any]) -> dict[str, Any]:
         state, events = self._load(session_id)
+        if action.get("type") == "defense_roll" and getattr(state, "defense_pending", None):
+            pending = state.defense_pending
+            attack = {"type": "attack", "actor": pending["attacker"], "target": pending["target"],
+                      "dice": pending["attack_dice"], "defense": action.get("dice") or []}
+            state.defense_pending = None
+            next_state, new_events = self.engine.apply(state, attack)
+            start_seq = len(events) + 1
+            events.extend(new_events)
+            self._sessions[session_id] = (next_state, events)
+            self.repo.append_events(session_id, next_state, new_events, start_seq=start_seq)
+            return {**self._format_session(session_id, next_state, events), "new_events": new_events}
         next_state, new_events = self.engine.apply(state, action)
         start_seq = len(events) + 1
         events.extend(new_events)
