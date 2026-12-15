@@ -81,6 +81,21 @@ const VIEW_TABS: Array<{ id: PreviewView; label: string }> = [
   { id: "mobile_player", label: "8. 모바일 뷰 (390px)" },
 ];
 
+function createInitialPreviewState(): GameState {
+  const cloned: GameState = JSON.parse(JSON.stringify(MOCK_DATA.snapshot.state));
+  // 데모 몰입감을 위해 약간 전투가 진행된 상태로 설정
+  cloned.round = 2;
+  cloned.overlord_fatigue_tokens = 2;
+  if (cloned.heroes.grisban_the_thirsty) {
+    cloned.heroes.grisban_the_thirsty.damage = 3;
+    cloned.heroes.grisban_the_thirsty.fatigue = 1;
+  }
+  cloned.actions_left = 2;
+  const mauler = Object.values(cloned.monsters).find((m) => m.is_mauler);
+  if (mauler) mauler.damage = 4;
+  return cloned;
+}
+
 export const PreviewPage: React.FC = () => {
   const catalog = MOCK_DATA.catalog;
   const [view, setView] = useState<PreviewView>("lobby");
@@ -89,20 +104,7 @@ export const PreviewPage: React.FC = () => {
     { hero_id: "jain_fairwood", class_id: "wildlander" },
     { hero_id: "avric_albright", class_id: "disciple" },
   ]);
-  const [state, setState] = useState<GameState>(() => {
-    const cloned: GameState = JSON.parse(JSON.stringify(MOCK_DATA.snapshot.state));
-    // 데모 몰입감을 위해 약간 전투가 진행된 상태로 설정
-    cloned.round = 2;
-    cloned.overlord_fatigue_tokens = 2;
-    if (cloned.heroes.grisban_the_thirsty) {
-      cloned.heroes.grisban_the_thirsty.damage = 3;
-      cloned.heroes.grisban_the_thirsty.fatigue = 1;
-    }
-    cloned.actions_left = 2;
-    const mauler = Object.values(cloned.monsters).find((m) => m.is_mauler);
-    if (mauler) mauler.damage = 4;
-    return cloned;
-  });
+  const [state, setState] = useState<GameState>(() => createInitialPreviewState());
 
   const [selectedHeroId, setSelectedHeroId] = useState("grisban_the_thirsty");
   const [oneClickMove, setOneClickMove] = useState(true);
@@ -112,7 +114,80 @@ export const PreviewPage: React.FC = () => {
   );
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [directControlOpen, setDirectControlOpen] = useState(false);
+  const [overlordBusy, setOverlordBusy] = useState(false);
+  const [previewDecisions, setPreviewDecisions] = useState<OverlordDecision[]>(SAMPLE_DECISIONS);
+  const [bannerInfo, setBannerInfo] = useState({
+    dialogue: "어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!",
+    summary: "우측 '어둠의 군주 턴 실행'을 누르면 말 이동·공격·음성 연출을 바로 볼 수 있습니다.",
+  });
   const [toast, setToast] = useState<string | null>(null);
+
+  const runPreviewOverlordSimulation = async () => {
+    if (overlordBusy) return;
+    setOverlordBusy(true);
+    // 이미 한 번 시뮬레이션했다면 초기 배치로 되돌린 뒤 다시 재생
+    setState(createInitialPreviewState());
+    setPreviewDecisions([]);
+    setBannerInfo({
+      dialogue: "어둠의 군주가 전장을 살피며 계략을 짜고 있습니다...",
+      summary: "에틴 마울러와 고블린 궁수 부대 행동 계산 중",
+    });
+
+    await new Promise((r) => setTimeout(r, 850));
+
+    // 1단계: 에틴 마울러 중앙 통로(x=6..7, y=3..4)로 적법한 2×2 이동(이동력 3) + 1차 대사 & 음성
+    setState((prev) => {
+      const next: GameState = JSON.parse(JSON.stringify(prev));
+      if (next.monsters.ettin_1) {
+        next.monsters.ettin_1.position = [6, 3];
+        next.monsters.ettin_1.cells = [
+          [6, 3],
+          [7, 3],
+          [6, 4],
+          [7, 4],
+        ];
+      }
+      return next;
+    });
+    setPreviewDecisions([SAMPLE_DECISIONS[0]]);
+    setBannerInfo({
+      dialogue: SAMPLE_DECISIONS[0].dialogue,
+      summary: "1/2 · 에틴 마울러가 중앙 교차로로 전진해 굶주린 그리스반을 압박합니다.",
+    });
+    if (ttsEnabled) speakKorean(SAMPLE_DECISIONS[0].dialogue);
+
+    await new Promise((r) => setTimeout(r, 3400));
+
+    // 2단계: 고블린 궁수 두목 전진 사격(그리스반 피해 +2) + 부하 출구 이동 + 탈출 게이지 상승
+    setState((prev) => {
+      const next: GameState = JSON.parse(JSON.stringify(prev));
+      if (next.monsters.goblin_archer_4) {
+        next.monsters.goblin_archer_4.position = [8, 5];
+        next.monsters.goblin_archer_4.cells = [[8, 5]];
+      }
+      if (next.monsters.goblin_archer_1) {
+        next.monsters.goblin_archer_1.position = [6, 5];
+        next.monsters.goblin_archer_1.cells = [[6, 5]];
+      }
+      if (next.heroes.grisban_the_thirsty) {
+        next.heroes.grisban_the_thirsty.damage = Math.min(
+          next.heroes.grisban_the_thirsty.max_health - 1,
+          next.heroes.grisban_the_thirsty.damage + 2
+        );
+      }
+      next.overlord_fatigue_tokens = Math.min(5, next.overlord_fatigue_tokens + 1);
+      next.round = prev.round + 1;
+      return next;
+    });
+    setPreviewDecisions(SAMPLE_DECISIONS);
+    setBannerInfo({
+      dialogue: SAMPLE_DECISIONS[1].dialogue,
+      summary: "2/2 · 고블린 궁수 두목 사격(그리스반 피해 2) · 탈출 게이지 상승 · 다음 라운드 진입",
+    });
+    if (ttsEnabled) speakKorean(SAMPLE_DECISIONS[1].dialogue);
+    showToast("어둠의 군주 턴 연출 완료! (다시 누르면 처음부터 재연출)");
+    setOverlordBusy(false);
+  };
 
   const toggleTts = () => {
     setTtsEnabled((v) => {
@@ -367,19 +442,15 @@ export const PreviewPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm sm:text-base font-bold text-amber-100 font-fantasy truncate">
-                    “어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!”
+                    “{bannerInfo.dialogue}”
                   </div>
-                  <div className="text-[11px] text-purple-200/75">
-                    어둠의 군세 2체 행동 완료 (미리보기 연출 배너)
-                  </div>
+                  <div className="text-[11px] text-purple-200/75">{bannerInfo.summary}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    speakKorean("어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!")
-                  }
+                  onClick={() => speakKorean(bannerInfo.dialogue)}
                   className="px-2.5 py-1 rounded-lg bg-purple-900/80 hover:bg-purple-800 border border-amber-400/40 text-xs text-amber-100 flex items-center gap-1"
                 >
                   <Volume2 className="w-3.5 h-3.5" /> 다시 듣기
@@ -499,19 +570,13 @@ export const PreviewPage: React.FC = () => {
               {sideTab === "overlord" && (
                 <OverlordFeed
                   state={{ ...state, phase: "overlord_turn" }}
-                  decisions={SAMPLE_DECISIONS}
+                  decisions={previewDecisions}
                   ttsEnabled={ttsEnabled}
                   onToggleTts={toggleTts}
-                  onRunOverlord={async (mode) => {
-                    const line = "어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!";
-                    if (ttsEnabled) speakKorean(line);
-                    showToast(
-                      mode === "ollama"
-                        ? "어둠의 군주가 대사를 낭독합니다."
-                        : "빠른 진행으로 어둠의 군주 턴을 시뮬레이션합니다."
-                    );
+                  onRunOverlord={async () => {
+                    await runPreviewOverlordSimulation();
                   }}
-                  busy={false}
+                  busy={overlordBusy}
                 />
               )}
 
