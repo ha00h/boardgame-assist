@@ -23,15 +23,15 @@ export interface CampaignNode {
 }
 
 export const CAMPAIGN_NODES: CampaignNode[] = [
-  // Intro (중앙 아린 성채 인근)
+  // Intro (중앙 아린 성채)
   {
     id: "first_blood",
     act: "intro",
     actLabel: "프롤로그",
     titleKo: "첫 피",
     titleEn: "First Blood",
-    x: 410,
-    y: 235,
+    x: 365,
+    y: 205,
     description:
       "아린(Arhynn)으로 향하는 숲길, 에틴 마울러와 고블린 무리의 매복을 돌파하라. 완료 시 1막 5개 여정이 열린다.",
     playableInMvp: true,
@@ -44,8 +44,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "1막",
     titleKo: "뚱뚱한 고블린",
     titleEn: "A Fat Goblin",
-    x: 388,
-    y: 108,
+    x: 418,
+    y: 72,
     description: "납치된 마을 사람들을 구하기 위해 고블린 부관 스플리그의 은신처로 향한다.",
     parentId: "first_blood",
     heroWinNext: "monsters_hoard",
@@ -57,8 +57,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "1막",
     titleKo: "다에리온 성",
     titleEn: "Castle Daerion",
-    x: 112,
-    y: 285,
+    x: 95,
+    y: 292,
     description: "포위된 다에리온 성채를 지키고 침공군을 물리쳐야 한다.",
     parentId: "first_blood",
     heroWinNext: "dawnblade",
@@ -70,8 +70,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "1막",
     titleKo: "추기경의 위기",
     titleEn: "The Cardinal's Plight",
-    x: 718,
-    y: 245,
+    x: 695,
+    y: 252,
     description: "어둠에 물든 대성당에서 추기경과 성유물을 지켜내라.",
     parentId: "first_blood",
     heroWinNext: "enduring_elements",
@@ -83,8 +83,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "1막",
     titleKo: "가면무도회",
     titleEn: "The Masquerade Ball",
-    x: 515,
-    y: 92,
+    x: 562,
+    y: 84,
     description: "귀족 저택의 가면무도회에 잠입한 그림자 세력을 색출한다.",
     parentId: "first_blood",
     heroWinNext: "blood_of_heroes",
@@ -96,8 +96,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "1막",
     titleKo: "날개 위의 죽음",
     titleEn: "Death on the Wing",
-    x: 325,
-    y: 375,
+    x: 315,
+    y: 358,
     description: "강 너머 요새를 습격한 괴조와 그림자 군세를 저지한다.",
     parentId: "first_blood",
     heroWinNext: "wyrm_turns",
@@ -111,8 +111,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 영웅 분기",
     titleKo: "괴물의 보물창고",
     titleEn: "The Monster's Hoard",
-    x: 525,
-    y: 615,
+    x: 535,
+    y: 595,
     description: "‘뚱뚱한 고블린’ 영웅 승리 시 해금되는 2막 여정.",
     parentId: "fat_goblin",
     branchCondition: "heroes",
@@ -123,8 +123,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 군주 분기",
     titleKo: "얼어붙은 첨탑",
     titleEn: "The Frozen Spire",
-    x: 255,
-    y: 505,
+    x: 205,
+    y: 535,
     description: "‘뚱뚱한 고블린’ 군주 승리 시 해금되는 2막 여정.",
     parentId: "fat_goblin",
     branchCondition: "overlord",
@@ -135,8 +135,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 영웅 분기",
     titleKo: "여명의 검",
     titleEn: "The Dawnblade",
-    x: 265,
-    y: 162,
+    x: 222,
+    y: 165,
     description: "‘다에리온 성’ 영웅 승리 시 해금되는 2막 여정.",
     parentId: "castle_daerion",
     branchCondition: "heroes",
@@ -147,8 +147,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 군주 분기",
     titleKo: "더럽혀진 무덤",
     titleEn: "The Desecrated Tomb",
-    x: 685,
-    y: 118,
+    x: 682,
+    y: 105,
     description: "‘다에리온 성’ 군주 승리 시 해금되는 2막 여정.",
     parentId: "castle_daerion",
     branchCondition: "overlord",
@@ -159,8 +159,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 영웅 분기",
     titleKo: "원소의 시련",
     titleEn: "Enduring the Elements",
-    x: 680,
-    y: 535,
+    x: 682,
+    y: 540,
     description: "‘추기경의 위기’ 영웅 승리 시 해금되는 2막 여정.",
     parentId: "cardinals_plight",
     branchCondition: "heroes",
@@ -171,8 +171,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 군주 분기",
     titleKo: "그림자 의식",
     titleEn: "The Ritual of Shadows",
-    x: 882,
-    y: 410,
+    x: 892,
+    y: 382,
     description: "‘추기경의 위기’ 군주 승리 시 해금되는 2막 여정.",
     parentId: "cardinals_plight",
     branchCondition: "overlord",
@@ -183,8 +183,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 영웅 분기",
     titleKo: "영웅의 피",
     titleEn: "Blood of Heroes",
-    x: 755,
-    y: 465,
+    x: 752,
+    y: 452,
     description: "‘가면무도회’ 영웅 승리 시 해금되는 2막 여정.",
     parentId: "masquerade_ball",
     branchCondition: "heroes",
@@ -195,8 +195,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 군주 분기",
     titleKo: "쌍둥이 우상",
     titleEn: "The Twin Idols",
-    x: 805,
-    y: 595,
+    x: 878,
+    y: 580,
     description: "‘가면무도회’ 군주 승리 시 해금되는 2막 여정.",
     parentId: "masquerade_ball",
     branchCondition: "overlord",
@@ -207,8 +207,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 영웅 분기",
     titleKo: "고룡의 변심",
     titleEn: "The Wyrm Turns",
-    x: 822,
-    y: 78,
+    x: 838,
+    y: 92,
     description: "‘날개 위의 죽음’ 영웅 승리 시 해금되는 2막 여정.",
     parentId: "death_on_the_wing",
     branchCondition: "heroes",
@@ -219,8 +219,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "2막 · 군주 분기",
     titleKo: "깨어난 고룡",
     titleEn: "The Wyrm Rises",
-    x: 892,
-    y: 162,
+    x: 902,
+    y: 192,
     description: "‘날개 위의 죽음’ 군주 승리 시 해금되는 2막 여정.",
     parentId: "death_on_the_wing",
     branchCondition: "overlord",
@@ -233,8 +233,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "막간 (Interlude)",
     titleKo: "그림자 금고 / 드러난 군주",
     titleEn: "The Shadow Vault / Overlord Revealed",
-    x: 132,
-    y: 78,
+    x: 118,
+    y: 86,
     description: "1막 3개 퀘스트 완료 후 우세 진영에 따라 막간 퀘스트가 결정된다.",
   },
   {
@@ -243,8 +243,8 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     actLabel: "최종장 (Finale)",
     titleKo: "풀려난 그리본 / 왕이 되려는 자",
     titleEn: "Gryvorn Unleashed / Man Who Would Be King",
-    x: 645,
-    y: 385,
+    x: 592,
+    y: 365,
     description: "2막 완료 후 캠페인의 운명을 가르는 최종 결전.",
   },
 ];
@@ -286,6 +286,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const [inspectId, setInspectId] = useState<string>(selectedQuestId);
   // 캠페인 진행 단계 미리보기 (프롤로그 진행 중 vs 프롤로그 완료 후 1막 해금 시뮬레이션)
   const [simClearedIntro, setSimClearedIntro] = useState(false);
+  const [mapImgFailed, setMapImgFailed] = useState(false);
 
   const nodeById = new Map(CAMPAIGN_NODES.map((n) => [n.id, n]));
   const inspected = nodeById.get(inspectId) || CAMPAIGN_NODES[0];
@@ -367,52 +368,70 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </radialGradient>
           </defs>
 
-          {/* 양피지 베이스 */}
+          {/* 양피지 베이스 + 회화풍 대륙 지도 이미지(/assets/campaign_map.jpg 있으면 자동 표시) */}
           <rect x={0} y={0} width={1000} height={680} fill="url(#cm-parchment)" />
+          {!mapImgFailed ? (
+            <>
+              <image
+                href="/assets/campaign_map.jpg"
+                x={0}
+                y={0}
+                width={1000}
+                height={680}
+                preserveAspectRatio="xMidYMid slice"
+                opacity="0.88"
+                onError={() => setMapImgFailed(true)}
+              />
+              {/* 핀과 경로 가독성을 위한 은은한 다크 비네팅 */}
+              <rect x={0} y={0} width={1000} height={680} fill="#0b0907" opacity="0.28" />
+            </>
+          ) : (
+            <>
+              {/* 이미지 미존재 시 기본 SVG 대륙 지형 폴백 */}
+              <ellipse cx={420} cy={170} rx={280} ry={140} fill="url(#cm-forest)" />
+              <ellipse cx={230} cy={520} rx={210} ry={170} fill="url(#cm-ice)" />
+              <ellipse cx={865} cy={170} rx={155} ry={130} fill="url(#cm-volcano)" />
+              <ellipse cx={645} cy={495} rx={75} ry={42} fill="#0e7490" opacity="0.35" />
 
-          {/* 대륙 지형 분위기 영역 (숲 · 얼음 산맥 · 화산 · 호수) */}
-          <ellipse cx={420} cy={170} rx={280} ry={140} fill="url(#cm-forest)" />
-          <ellipse cx={230} cy={520} rx={210} ry={170} fill="url(#cm-ice)" />
-          <ellipse cx={865} cy={170} rx={155} ry={130} fill="url(#cm-volcano)" />
-          <ellipse cx={645} cy={495} rx={75} ry={42} fill="#0e7490" opacity="0.35" />
+              <path
+                d="M 20 440 C 120 350, 210 275, 340 292 C 455 305, 560 305, 650 245 C 720 205, 790 215, 860 250"
+                fill="none"
+                stroke="#0ea5e9"
+                strokeOpacity="0.28"
+                strokeWidth={24}
+                strokeLinecap="round"
+              />
+              <path
+                d="M 20 440 C 120 350, 210 275, 340 292 C 455 305, 560 305, 650 245 C 720 205, 790 215, 860 250"
+                fill="none"
+                stroke="#7dd3fc"
+                strokeOpacity="0.25"
+                strokeWidth={5}
+                strokeLinecap="round"
+              />
 
-          {/* 대륙을 가로지르는 강 */}
-          <path
-            d="M 20 440 C 120 350, 210 275, 340 292 C 455 305, 560 305, 650 245 C 720 205, 790 215, 860 250"
-            fill="none"
-            stroke="#0ea5e9"
-            strokeOpacity="0.28"
-            strokeWidth={24}
-            strokeLinecap="round"
-          />
-          <path
-            d="M 20 440 C 120 350, 210 275, 340 292 C 455 305, 560 305, 650 245 C 720 205, 790 215, 860 250"
-            fill="none"
-            stroke="#7dd3fc"
-            strokeOpacity="0.25"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-
-          {/* 산맥 실루엣 장식 */}
-          <g fill="#2b2620" stroke="#57534e" strokeOpacity="0.35" strokeWidth={1.5}>
-            <polygon points="435,390 475,315 515,390" />
-            <polygon points="480,415 520,338 560,415" />
-            <polygon points="185,550 245,415 305,550" fill="#1e3a4c" stroke="#7dd3fc" />
-            <polygon points="785,220 845,115 915,220" fill="#291d1a" stroke="#f97316" />
-          </g>
+              <g fill="#2b2620" stroke="#57534e" strokeOpacity="0.35" strokeWidth={1.5}>
+                <polygon points="435,390 475,315 515,390" />
+                <polygon points="480,415 520,338 560,415" />
+                <polygon points="185,550 245,415 305,550" fill="#1e3a4c" stroke="#7dd3fc" />
+                <polygon points="785,220 845,115 915,220" fill="#291d1a" stroke="#f97316" />
+              </g>
+            </>
+          )}
 
           {/* 아린(Arhynn) 중심 도시 표식 */}
           <text
-            x={410}
-            y={202}
+            x={365}
+            y={170}
             textAnchor="middle"
             fontFamily="Gowun Batang, Georgia, serif"
             fontSize="12"
             fontWeight="700"
             letterSpacing="3"
-            fill="#fcd34d"
-            fillOpacity="0.72"
+            stroke="#0c0a08"
+            strokeWidth="4"
+            paintOrder="stroke"
+            fill="#fde68a"
           >
             ARHYNN · 아린
           </text>
