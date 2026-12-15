@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { BoardPage } from "./pages/BoardPage";
 import { PlayerPage } from "./pages/PlayerPage";
+import { PreviewPage } from "./pages/PreviewPage";
 
-function parseHash(hash: string): { mode: "board" } | { mode: "player"; sessionId: number; heroId?: string } {
+type Route =
+  | { mode: "board" }
+  | { mode: "preview" }
+  | { mode: "player"; sessionId: number; heroId?: string };
+
+function parseHash(hash: string): Route {
   const clean = hash.replace(/^#/, "");
+  if (clean === "/preview" || clean.startsWith("/preview/")) {
+    return { mode: "preview" };
+  }
   const m = clean.match(/^\/play\/(\d+)(?:\/([^/]+))?$/);
   if (m) {
     return { mode: "player", sessionId: Number(m[1]), heroId: m[2] };
@@ -20,6 +29,9 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  if (route.mode === "preview") {
+    return <PreviewPage />;
+  }
   if (route.mode === "player") {
     return <PlayerPage sessionId={route.sessionId} initialHeroId={route.heroId} />;
   }

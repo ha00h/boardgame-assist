@@ -257,8 +257,14 @@ export const BoardPage: React.FC = () => {
           </header>
 
           {error && (
-            <div className="rounded-xl bg-rose-950/80 border border-rose-700/70 p-3 text-sm text-rose-200">
-              {error}
+            <div className="rounded-xl bg-rose-950/80 border border-rose-700/70 p-3 text-sm text-rose-200 flex flex-wrap items-center justify-between gap-2">
+              <span>{error}</span>
+              <a
+                href="#/preview"
+                className="px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold"
+              >
+                백엔드 없이 UI 미리보기 열기 →
+              </a>
             </div>
           )}
 
