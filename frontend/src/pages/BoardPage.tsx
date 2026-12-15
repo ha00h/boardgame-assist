@@ -133,7 +133,13 @@ export const BoardPage: React.FC = () => {
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
     );
     if (attackEv && catalog && msg.state) {
-      setOverlordBanner({ dialogue: attackEv.text || "전투", summary: `주사위 공격 ${(attackEv.data as any)?.damage_total ?? ""} 방어 ${(attackEv.data as any)?.shields ?? ""}` });
+      const d = attackEv.data as any;
+      const clash = buildCombatClashFromAction(catalog, msg.state, {
+        type: "attack", actor: d?.attacker, target: d?.target,
+        dice: d?.attack_dice ?? [], defense: d?.defense_dice ?? [],
+      }, true);
+      if (clash) setCombatClash(clash);
+      else setOverlordBanner({ dialogue: attackEv.text || "전투", summary: `주사위 공격 ${d?.damage_total ?? ""} 방어 ${d?.shields ?? ""}` });
     }
     if (msg.decisions && msg.decisions.length > 0) {
       applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
