@@ -2,18 +2,24 @@ import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
-  Compass,
+  ChevronLeft,
+  ChevronRight,
   Crosshair,
   Database,
   Flame,
   Heart,
   Map as MapIcon,
+  Plus,
   ScrollText,
+  Shield,
+  Skull,
   Sparkles,
   Swords,
   Users,
   Wind,
+  X,
   Zap,
 } from "lucide-react";
 import { heroNameKo, heroShortKo } from "../lib/gameHelpers";
@@ -31,63 +37,110 @@ type ArchetypeId = "warrior" | "scout" | "healer" | "mage";
 const ARCHETYPES: Array<{
   id: ArchetypeId;
   label: string;
-  shortLabel: string;
-  badgeClass: string;
-  activeChipClass: string;
+  enLabel: string;
+  spotlight: string;
+  borderActive: string;
+  playerBadge: string;
+  accentText: string;
+  barColor: string;
 }> = [
   {
     id: "warrior",
     label: "전사 계열",
-    shortLabel: "전사",
-    badgeClass: "bg-rose-950/90 border-rose-600/70 text-rose-200",
-    activeChipClass: "bg-rose-900/90 border-rose-400/80 text-rose-100 shadow",
+    enLabel: "WARRIOR",
+    spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(225, 29, 72, 0.34), transparent 72%)",
+    borderActive: "border-rose-500/80 shadow-[0_0_24px_rgba(225,29,72,0.22)]",
+    playerBadge: "bg-gradient-to-b from-rose-600 to-rose-900 border-rose-300/80 text-white",
+    accentText: "text-rose-300",
+    barColor: "from-rose-600 to-rose-400",
   },
   {
     id: "scout",
     label: "궁수 계열",
-    shortLabel: "궁수",
-    badgeClass: "bg-emerald-950/90 border-emerald-600/70 text-emerald-200",
-    activeChipClass: "bg-emerald-900/90 border-emerald-400/80 text-emerald-100 shadow",
+    enLabel: "SCOUT",
+    spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(16, 185, 129, 0.32), transparent 72%)",
+    borderActive: "border-emerald-500/80 shadow-[0_0_24px_rgba(16,185,129,0.20)]",
+    playerBadge: "bg-gradient-to-b from-emerald-600 to-emerald-900 border-emerald-300/80 text-white",
+    accentText: "text-emerald-300",
+    barColor: "from-emerald-600 to-emerald-400",
   },
   {
     id: "healer",
     label: "치유사 계열",
-    shortLabel: "치유사",
-    badgeClass: "bg-indigo-950/90 border-indigo-500/70 text-indigo-200",
-    activeChipClass: "bg-indigo-900/90 border-indigo-400/80 text-indigo-100 shadow",
+    enLabel: "HEALER",
+    spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(99, 102, 241, 0.34), transparent 72%)",
+    borderActive: "border-indigo-400/80 shadow-[0_0_24px_rgba(99,102,241,0.22)]",
+    playerBadge: "bg-gradient-to-b from-indigo-600 to-indigo-900 border-indigo-300/80 text-white",
+    accentText: "text-indigo-300",
+    barColor: "from-indigo-500 to-sky-400",
   },
   {
     id: "mage",
     label: "마법사 계열",
-    shortLabel: "마법사",
-    badgeClass: "bg-amber-950/90 border-amber-500/70 text-amber-200",
-    activeChipClass: "bg-amber-800/90 border-amber-300/80 text-amber-50 shadow",
+    enLabel: "MAGE",
+    spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(245, 158, 11, 0.34), transparent 72%)",
+    borderActive: "border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.22)]",
+    playerBadge: "bg-gradient-to-b from-amber-500 to-amber-800 border-amber-200/80 text-white",
+    accentText: "text-amber-300",
+    barColor: "from-amber-600 to-yellow-400",
   },
 ];
 
-function ArchetypeIcon({ id, className = "w-3.5 h-3.5" }: { id: ArchetypeId; className?: string }) {
-  switch (id) {
-    case "warrior":
-      return <Swords className={className} />;
-    case "scout":
-      return <Crosshair className={className} />;
-    case "healer":
-      return <Heart className={className} />;
-    case "mage":
-      return <Sparkles className={className} />;
-  }
-}
-
-const HERO_DEFAULT_CLASS: Record<string, string> = {
-  grisban_the_thirsty: "berserker",
-  syndrael: "knight",
-  jain_fairwood: "wildlander",
-  tomble_burrowell: "thief",
-  avric_albright: "disciple",
-  ashrian: "spiritspeaker",
-  widow_tarha: "necromancer",
-  leoric_of_the_book: "runemaster",
+const HERO_FLAVOR: Record<string, { title: string; classId: string }> = {
+  grisban_the_thirsty: { title: "격노의 드워프", classId: "berserker" },
+  syndrael: { title: "수호의 성기사", classId: "knight" },
+  jain_fairwood: { title: "숲의 명사수", classId: "wildlander" },
+  tomble_burrowell: { title: "그림자 도적", classId: "thief" },
+  avric_albright: { title: "빛의 성직자", classId: "disciple" },
+  ashrian: { title: "영혼의 교감자", classId: "spiritspeaker" },
+  widow_tarha: { title: "어둠의 강령술사", classId: "necromancer" },
+  leoric_of_the_book: { title: "고대 룬의 현자", classId: "runemaster" },
 };
+
+function HeroCrestArtwork({ heroId, archId }: { heroId: string; archId: ArchetypeId }) {
+  const ringColors: Record<ArchetypeId, string> = {
+    warrior: "from-rose-800/80 via-stone-900 to-stone-950 border-rose-400/70",
+    scout: "from-emerald-800/80 via-stone-900 to-stone-950 border-emerald-400/70",
+    healer: "from-indigo-800/80 via-stone-900 to-stone-950 border-indigo-400/70",
+    mage: "from-amber-700/80 via-stone-900 to-stone-950 border-amber-300/70",
+  };
+
+  const renderIcon = () => {
+    switch (heroId) {
+      case "grisban_the_thirsty":
+        return <Swords className="w-11 h-11 text-rose-200 drop-shadow-[0_0_12px_rgba(251,113,133,0.6)]" />;
+      case "syndrael":
+        return <Shield className="w-11 h-11 text-rose-100 drop-shadow-[0_0_12px_rgba(251,113,133,0.6)]" />;
+      case "jain_fairwood":
+        return <Crosshair className="w-11 h-11 text-emerald-200 drop-shadow-[0_0_12px_rgba(52,211,153,0.6)]" />;
+      case "tomble_burrowell":
+        return <Wind className="w-11 h-11 text-emerald-100 drop-shadow-[0_0_12px_rgba(52,211,153,0.6)]" />;
+      case "avric_albright":
+        return <Heart className="w-11 h-11 text-indigo-200 drop-shadow-[0_0_12px_rgba(129,140,248,0.6)]" />;
+      case "ashrian":
+        return <Sparkles className="w-11 h-11 text-sky-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]" />;
+      case "widow_tarha":
+        return <Skull className="w-11 h-11 text-amber-200 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]" />;
+      case "leoric_of_the_book":
+        return <BookOpen className="w-11 h-11 text-amber-100 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]" />;
+      default:
+        return <Shield className="w-11 h-11 text-amber-200" />;
+    }
+  };
+
+  return (
+    <div className="relative flex items-center justify-center my-2">
+      {/* 뒤쪽 은은한 마법진 링 */}
+      <div className="w-28 h-28 rounded-full border border-dashed border-amber-400/20 flex items-center justify-center">
+        <div
+          className={`w-24 h-24 rounded-full bg-gradient-to-b border-2 flex items-center justify-center shadow-2xl ${ringColors[archId]}`}
+        >
+          {renderIcon()}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const SESSION_STATUS_KO: Record<string, string> = {
   in_progress: "진행 중",
@@ -131,67 +184,90 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
   const getSlotArchetype = (slot: PartySlot): ArchetypeId => {
     const hero = catalog?.heroes.find((h) => h.id === slot.hero_id);
-    const arch = hero?.archetype as ArchetypeId | undefined;
-    return arch || "warrior";
+    return (hero?.archetype as ArchetypeId) || "warrior";
   };
 
-  const activeArchetypes = new Set<ArchetypeId>(party.map(getSlotArchetype));
+  const slotByArch = new Map<ArchetypeId, PartySlot>();
+  for (const s of party) {
+    slotByArch.set(getSlotArchetype(s), s);
+  }
 
   const buildDefaultSlot = (arch: ArchetypeId): PartySlot | null => {
     if (!catalog) return null;
     const hero = catalog.heroes.find((h) => h.archetype === arch);
     if (!hero) return null;
-    const defaultClsId =
-      HERO_DEFAULT_CLASS[hero.id] ||
+    const clsId =
+      HERO_FLAVOR[hero.id]?.classId ||
       catalog.classes.find((c) => c.archetype === arch)?.id ||
       "";
-    return { hero_id: hero.id, class_id: defaultClsId };
+    return { hero_id: hero.id, class_id: clsId };
   };
 
-  // 인원(2/3/4인) 버튼 클릭 시: 4개 계열 중 해당 인원수만큼 자동 활성화 (4인이면 전체 선택)
+  const sortPartyByArchetype = (list: PartySlot[]) =>
+    [...list].sort((a, b) => {
+      const ia = ARCHETYPES.findIndex((x) => x.id === getSlotArchetype(a));
+      const ib = ARCHETYPES.findIndex((x) => x.id === getSlotArchetype(b));
+      return ia - ib;
+    });
+
   const handleSetPartySize = (size: number) => {
-    if (!catalog) return;
-    if (size === party.length) return;
+    if (!catalog || size === party.length) return;
     if (size < party.length) {
       onChangeParty(party.slice(0, size));
       return;
     }
     const next = [...party];
-    const usedArch = new Set(next.map(getSlotArchetype));
     for (const a of ARCHETYPES) {
       if (next.length >= size) break;
-      if (usedArch.has(a.id)) continue;
+      if (slotByArch.has(a.id)) continue;
       const slot = buildDefaultSlot(a.id);
-      if (slot) {
-        next.push(slot);
-        usedArch.add(a.id);
-      }
+      if (slot) next.push(slot);
     }
-    onChangeParty(next);
+    onChangeParty(sortPartyByArchetype(next));
   };
 
-  // 계열 칩 클릭 시: 켜고 끄기 (최소 2개 ~ 최대 4개 유지)
   const handleToggleArchetype = (arch: ArchetypeId) => {
     if (!catalog) return;
-    if (activeArchetypes.has(arch)) {
-      if (party.length <= 2) return; // 최소 2인 유지
-      onChangeParty(party.filter((slot) => getSlotArchetype(slot) !== arch));
+    if (slotByArch.has(arch)) {
+      if (party.length <= 2) return;
+      onChangeParty(party.filter((s) => getSlotArchetype(s) !== arch));
       return;
     }
     const newSlot = buildDefaultSlot(arch);
     if (!newSlot) return;
-    // ARCHETYPES 순서대로 정렬 유지
-    const next = [...party, newSlot].sort((a, b) => {
-      const ia = ARCHETYPES.findIndex((x) => x.id === getSlotArchetype(a));
-      const ib = ARCHETYPES.findIndex((x) => x.id === getSlotArchetype(b));
-      return ia - ib;
-    });
-    onChangeParty(next);
+    onChangeParty(sortPartyByArchetype([...party, newSlot]));
   };
+
+  const handleCycleHero = (arch: ArchetypeId, dir: -1 | 1) => {
+    if (!catalog) return;
+    const archHeroes = catalog.heroes.filter((h) => h.archetype === arch);
+    const current = slotByArch.get(arch);
+    if (!current || archHeroes.length <= 1) return;
+    const curIdx = archHeroes.findIndex((h) => h.id === current.hero_id);
+    const nextHero = archHeroes[(curIdx + dir + archHeroes.length) % archHeroes.length];
+    const nextClsId =
+      HERO_FLAVOR[nextHero.id]?.classId ||
+      catalog.classes.find((c) => c.archetype === arch)?.id ||
+      current.class_id;
+    onChangeParty(
+      party.map((s) =>
+        getSlotArchetype(s) === arch ? { hero_id: nextHero.id, class_id: nextClsId } : s
+      )
+    );
+  };
+
+  // 활성 계열에 1P, 2P, 3P, 4P 번호 부여
+  const playerNumberByArch = new Map<ArchetypeId, number>();
+  let pNum = 1;
+  for (const a of ARCHETYPES) {
+    if (slotByArch.has(a.id)) {
+      playerNumberByArch.set(a.id, pNum++);
+    }
+  }
 
   return (
     <div className="min-h-screen rpg-bg text-amber-50 p-4 sm:p-6 flex flex-col justify-center">
-      <div className="max-w-4xl w-full mx-auto space-y-5">
+      <div className="max-w-5xl w-full mx-auto space-y-5">
         {/* 타이틀 헤더 */}
         <header className="rpg-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -224,7 +300,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
           </div>
 
-          {/* 새 모험 진행 단계 표시 */}
           {step !== "entry" && (
             <div className="mt-4 pt-3.5 border-t border-amber-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
               <button
@@ -273,7 +348,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         )}
 
-        {/* STEP 0: 처음인지 / 이어서인지 선택 */}
+        {/* STEP 0: 새 모험 vs 이어하기 */}
         {step === "entry" && (
           <div className="grid md:grid-cols-2 gap-5">
             <button
@@ -361,53 +436,20 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         )}
 
-        {/* STEP 1: 원정대 편성 (4가지 계열 선택 + 계열별 영웅/직업 필터링) */}
+        {/* STEP 1: 아케이드 RPG 스타일 고정 4열 영웅 선택 스테이지 */}
         {step === "party" && (
           <section className="rpg-panel rounded-2xl p-5 sm:p-6 space-y-5">
-            {/* 헤더 + 4가지 계열 선택 + 인원(2/3/4인) */}
+            {/* 상단 타이틀 + 2/3/4인 빠른 버튼 */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-amber-400" />
-                  <h2 className="font-bold text-lg font-fantasy text-amber-100">
-                    1단계 · 원정대 편성
-                  </h2>
+              <div>
+                <div className="text-[10px] tracking-[0.26em] text-amber-400/75 font-fantasy uppercase">
+                  Hero Select · {party.length} Players Ready
                 </div>
-
-                {/* 4가지 계열 토글 칩 */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {ARCHETYPES.map((a) => {
-                    const active = activeArchetypes.has(a.id);
-                    const disabled = active && party.length <= 2;
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => handleToggleArchetype(a.id)}
-                        title={
-                          disabled
-                            ? "최소 2개 계열을 선택해야 합니다"
-                            : active
-                              ? `${a.label} 제외`
-                              : `${a.label} 추가`
-                        }
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 transition ${
-                          active
-                            ? a.activeChipClass
-                            : "bg-stone-950/80 border-stone-800 text-stone-500 hover:text-stone-200 hover:border-stone-600"
-                        } ${disabled ? "cursor-not-allowed opacity-85" : ""}`}
-                      >
-                        <ArchetypeIcon id={a.id} className="w-3 h-3" />
-                        <span>{a.shortLabel}</span>
-                        {active && <Check className="w-3 h-3 opacity-85" />}
-                      </button>
-                    );
-                  })}
-                </div>
+                <h2 className="font-bold text-xl font-fantasy text-amber-100">
+                  원정대 영웅 선택
+                </h2>
               </div>
 
-              {/* 2인 / 3인 / 4인 빠른 선택 */}
               <div className="flex items-center gap-1 bg-stone-950/90 border border-amber-900/40 p-1 rounded-xl text-xs">
                 <Users className="w-3.5 h-3.5 text-amber-400/70 ml-1.5 mr-0.5" />
                 {[2, 3, 4].map((cnt) => (
@@ -429,94 +471,155 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
             <div className="rpg-divider" />
 
-            {/* 계열 표기 | 영웅 선택 | 직업 선택 */}
+            {/* 고정 4열 영웅 단상 (2/3/4인 선택 시에도 창 높이 고정!) */}
             {catalog && (
-              <div className="space-y-2.5">
-                {party.map((slot, idx) => {
-                  const archId = getSlotArchetype(slot);
-                  const archInfo =
-                    ARCHETYPES.find((a) => a.id === archId) || ARCHETYPES[0];
-                  const archHeroes = catalog.heroes.filter((h) => h.archetype === archId);
-                  const heroMeta = catalog.heroes.find((h) => h.id === slot.hero_id);
-                  const clsMeta = catalog.classes.find((c) => c.id === slot.class_id);
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {ARCHETYPES.map((arch) => {
+                  const slot = slotByArch.get(arch.id);
+                  const isActive = Boolean(slot);
+                  const playerNo = playerNumberByArch.get(arch.id);
+                  const archHeroes = catalog.heroes.filter((h) => h.archetype === arch.id);
+                  const previewHero = slot
+                    ? catalog.heroes.find((h) => h.id === slot.hero_id) || archHeroes[0]
+                    : archHeroes[0];
+                  const clsId = slot
+                    ? slot.class_id
+                    : (previewHero && HERO_FLAVOR[previewHero.id]?.classId) || "";
+                  const clsMeta = catalog.classes.find((c) => c.id === clsId);
+                  const flavor = previewHero ? HERO_FLAVOR[previewHero.id] : undefined;
 
                   return (
                     <div
-                      key={`${archId}-${idx}`}
-                      className="rounded-xl rpg-card p-3 flex flex-col sm:flex-row sm:items-center gap-3"
+                      key={arch.id}
+                      style={{ backgroundImage: isActive ? arch.spotlight : undefined }}
+                      className={`relative rounded-2xl border p-4 flex flex-col justify-between min-h-[340px] transition-all duration-200 ${
+                        isActive
+                          ? `bg-stone-950/90 ${arch.borderActive}`
+                          : "bg-stone-950/55 border-stone-800/90 opacity-65 hover:opacity-90"
+                      }`}
                     >
-                      {/* 앞쪽: 계열 표기 */}
-                      <div className="flex items-center justify-between sm:justify-start gap-2 sm:w-32 shrink-0 sm:border-r sm:border-amber-900/40 sm:pr-3">
-                        <span
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 ${archInfo.badgeClass}`}
-                        >
-                          <ArchetypeIcon id={archId} className="w-3.5 h-3.5" />
-                          {archInfo.label}
+                      {/* 상단: 1P~4P 배지 + 참가 해제 버튼 */}
+                      <div className="flex items-center justify-between">
+                        {isActive ? (
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md text-xs font-extrabold border font-fantasy tracking-wider shadow ${arch.playerBadge}`}
+                          >
+                            {playerNo}P
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-900 border border-stone-700 text-stone-500">
+                            대기
+                          </span>
+                        )}
+
+                        <span className={`text-[10px] font-extrabold tracking-widest ${arch.accentText}`}>
+                          {arch.enLabel}
                         </span>
 
-                        {heroMeta && (
-                          <span className="flex sm:hidden items-center gap-2 font-mono text-[11px] text-stone-300">
-                            <span className="flex items-center gap-0.5 text-rose-300">
-                              <Heart className="w-3 h-3" /> {heroMeta.health}
-                            </span>
-                            <span className="flex items-center gap-0.5 text-amber-300">
-                              <Zap className="w-3 h-3" /> {heroMeta.stamina}
-                            </span>
-                            <span className="flex items-center gap-0.5 text-emerald-300">
-                              <Wind className="w-3 h-3" /> {heroMeta.speed}
-                            </span>
-                          </span>
+                        {isActive && party.length > 2 ? (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleArchetype(arch.id)}
+                            title={`${arch.label} 제외`}
+                            className="p-1 rounded-md text-stone-400 hover:text-rose-300 hover:bg-stone-900 transition"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        ) : (
+                          <span className="w-5" />
                         )}
                       </div>
 
-                      {/* 가운데: 고정 너비 영웅 선택 + 고정 너비 직업 배지 */}
-                      <div className="flex items-center gap-2.5">
-                        <select
-                          aria-label={`${archInfo.label} 영웅 선택`}
-                          value={slot.hero_id}
-                          onChange={(e) => {
-                            const nextHeroId = e.target.value;
-                            const nextClsId =
-                              HERO_DEFAULT_CLASS[nextHeroId] ||
-                              catalog.classes.find((c) => c.archetype === archId)?.id ||
-                              slot.class_id;
-                            onChangeParty(
-                              party.map((p, i) =>
-                                i === idx
-                                  ? { hero_id: nextHeroId, class_id: nextClsId }
-                                  : p
-                              )
-                            );
-                          }}
-                          className="w-full sm:w-56 shrink-0 bg-stone-950/90 border border-amber-900/50 rounded-lg px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-500"
-                        >
-                          {archHeroes.map((h) => (
-                            <option key={h.id} value={h.id}>
-                              {heroNameKo(catalog, { id: h.id })}
-                            </option>
-                          ))}
-                        </select>
+                      {/* 중앙: 영웅 문장/초상 영역 + 좌우 교체 화살표 */}
+                      <div className="flex flex-col items-center text-center my-1">
+                        <div className="text-[11px] font-bold text-stone-400">{arch.label}</div>
 
-                        {clsMeta && (
-                          <span className="w-28 text-center px-2.5 py-2 rounded-lg bg-stone-950/70 border border-amber-900/40 text-[11px] font-semibold text-amber-200/85 shrink-0">
-                            {clsMeta.name_ko}
-                          </span>
-                        )}
-                      </div>
+                        <div className="w-full flex items-center justify-between gap-1">
+                          <button
+                            type="button"
+                            disabled={!isActive}
+                            onClick={() => handleCycleHero(arch.id, -1)}
+                            aria-label={`${arch.label} 이전 영웅`}
+                            className={`p-1.5 rounded-full border transition ${
+                              isActive
+                                ? "bg-stone-900/90 border-amber-700/60 text-amber-200 hover:bg-amber-900/60"
+                                : "opacity-0 pointer-events-none"
+                            }`}
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
 
-                      {/* 오른쪽: 데스크톱 스탯 표시 */}
-                      {heroMeta && (
-                        <div className="hidden sm:flex items-center justify-end gap-2.5 font-mono text-[11px] text-stone-300 shrink-0 sm:ml-auto">
-                          <span className="flex items-center gap-0.5 text-rose-300" title="체력">
-                            <Heart className="w-3 h-3" /> {heroMeta.health}
-                          </span>
-                          <span className="flex items-center gap-0.5 text-amber-300" title="기력">
-                            <Zap className="w-3 h-3" /> {heroMeta.stamina}
-                          </span>
-                          <span className="flex items-center gap-0.5 text-emerald-300" title="속도">
-                            <Wind className="w-3 h-3" /> {heroMeta.speed}
-                          </span>
+                          <div className={isActive ? "" : "grayscale opacity-60"}>
+                            {previewHero && (
+                              <HeroCrestArtwork heroId={previewHero.id} archId={arch.id} />
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={!isActive}
+                            onClick={() => handleCycleHero(arch.id, 1)}
+                            aria-label={`${arch.label} 다음 영웅`}
+                            className={`p-1.5 rounded-full border transition ${
+                              isActive
+                                ? "bg-stone-900/90 border-amber-700/60 text-amber-200 hover:bg-amber-900/60"
+                                : "opacity-0 pointer-events-none"
+                            }`}
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
                         </div>
+
+                        {/* 영웅 이름 · 직업 · 부제 */}
+                        {previewHero && (
+                          <div className="space-y-0.5 mt-1">
+                            <div className="font-bold text-base font-fantasy text-amber-50 leading-snug">
+                              {heroNameKo(catalog, { id: previewHero.id })}
+                            </div>
+                            <div className="flex items-center justify-center gap-1.5 text-[11px]">
+                              {clsMeta && (
+                                <span className={`font-bold ${arch.accentText}`}>
+                                  {clsMeta.name_ko}
+                                </span>
+                              )}
+                              {flavor && (
+                                <span className="text-stone-400">· {flavor.title}</span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 하단: 활성 시 아케이드 스탯 HUD / 비활성 시 PUSH TO JOIN 버튼 */}
+                      {isActive && previewHero ? (
+                        <div className="pt-3 border-t border-amber-900/35 space-y-2">
+                          <div className="h-1.5 w-full rounded-full bg-stone-900 overflow-hidden border border-stone-800">
+                            <div
+                              className={`h-full bg-gradient-to-r ${arch.barColor}`}
+                              style={{ width: `${Math.min(100, (previewHero.health / 14) * 100)}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between font-mono text-[11px] text-stone-200">
+                            <span className="flex items-center gap-1 text-rose-300" title="체력">
+                              <Heart className="w-3 h-3" /> {previewHero.health}
+                            </span>
+                            <span className="flex items-center gap-1 text-amber-300" title="기력">
+                              <Zap className="w-3 h-3" /> {previewHero.stamina}
+                            </span>
+                            <span className="flex items-center gap-1 text-emerald-300" title="속도">
+                              <Wind className="w-3 h-3" /> {previewHero.speed}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleArchetype(arch.id)}
+                          className="mt-2 w-full py-2.5 rounded-xl bg-stone-900/95 hover:bg-stone-800 border-2 border-stone-600/80 hover:border-amber-400/70 text-xs font-extrabold tracking-wider text-stone-200 hover:text-amber-100 flex items-center justify-center gap-1.5 shadow-inner transition font-fantasy"
+                        >
+                          <Plus className="w-4 h-4 text-amber-400" />
+                          원정대 합류
+                        </button>
                       )}
                     </div>
                   );
@@ -524,15 +627,16 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-[11px] text-stone-400">
-                상단 계열 버튼을 눌러 원하는 계열({party.length}개 선택됨)을 조합할 수 있습니다.
+                각 계열 카드의 <b className="text-amber-200">◀ ▶</b> 버튼으로 영웅을 바꾸고, 빈 슬롯의{" "}
+                <b className="text-amber-200">원정대 합류</b>로 인원을 조정하세요.
               </span>
               <button
                 type="button"
                 disabled={!catalog}
                 onClick={() => setStep("quest")}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/60 disabled:opacity-40 font-bold text-sm text-amber-50 shadow-[0_4px_14px_rgba(217,119,6,0.3)] font-fantasy flex items-center justify-center gap-2 transition"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/60 disabled:opacity-40 font-bold text-sm text-amber-50 shadow-[0_4px_14px_rgba(217,119,6,0.3)] font-fantasy flex items-center justify-center gap-2 transition"
               >
                 <span>원정대 확정 · 여정 선택하기</span>
                 <ArrowRight className="w-4 h-4" />
