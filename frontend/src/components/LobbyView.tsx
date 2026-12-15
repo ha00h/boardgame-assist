@@ -661,21 +661,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <CampaignMap
               selectedQuestId={selectedQuestId}
               onSelectQuest={(qid) => setSelectedQuestId(qid)}
+              onStartPrologue={onStartNewGame}
+              partyCount={party.length}
+              busy={busy}
             />
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                disabled={busy || !catalog}
-                onClick={onStartNewGame}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/60 disabled:opacity-40 font-bold text-sm text-amber-50 shadow-[0_4px_14px_rgba(217,119,6,0.3)] font-fantasy flex items-center justify-center gap-2 transition"
-              >
-                <Swords className="w-4 h-4" />
-                {busy
-                  ? "모험을 여는 중..."
-                  : `${activeQuest.titleKo} 모험 떠나기 (${party.length}인 원정대)`}
-              </button>
-            </div>
           </section>
         )}
       </div>

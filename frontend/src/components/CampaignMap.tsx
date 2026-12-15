@@ -22,22 +22,10 @@ export interface CampaignNode {
   branchCondition?: "heroes" | "overlord";
 }
 
-export const CAMPAIGN_NODES: CampaignNode[] = [
-  // Intro (중앙 아린 성채)
-  {
-    id: "first_blood",
-    act: "intro",
-    actLabel: "프롤로그",
-    titleKo: "첫 피",
-    titleEn: "First Blood",
-    x: 365,
-    y: 205,
-    description:
-      "아린(Arhynn)으로 향하는 숲길, 에틴 마울러와 고블린 무리의 매복을 돌파하라. 완료 시 1막 5개 여정이 열린다.",
-    playableInMvp: true,
-  },
+const ARHYNN_POS = { x: 365, y: 205 };
 
-  // Act I (5개 — 프롤로그 완료 후 영웅이 선택)
+export const CAMPAIGN_NODES: CampaignNode[] = [
+  // Act I (5개 — 아린(Arhynn)에서 출발해 영웅이 선택)
   {
     id: "fat_goblin",
     act: "act1",
@@ -47,7 +35,6 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
     x: 418,
     y: 72,
     description: "납치된 마을 사람들을 구하기 위해 고블린 부관 스플리그의 은신처로 향한다.",
-    parentId: "first_blood",
     heroWinNext: "monsters_hoard",
     overlordWinNext: "frozen_spire",
   },
@@ -249,13 +236,17 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
   },
 ];
 
-// 지도의 여행 경로 (점선 도로)
+// 지도의 여행 경로 (아린 성채에서 1막 5곳으로 뻗어나가는 점선 도로)
+const ARHYNN_ACT1_ROUTES = [
+  "fat_goblin",
+  "masquerade_ball",
+  "castle_daerion",
+  "death_on_the_wing",
+  "cardinals_plight",
+  "finale",
+];
+
 const MAP_ROUTES: Array<[string, string]> = [
-  ["first_blood", "fat_goblin"],
-  ["first_blood", "masquerade_ball"],
-  ["first_blood", "castle_daerion"],
-  ["first_blood", "death_on_the_wing"],
-  ["first_blood", "cardinals_plight"],
   ["castle_daerion", "interlude"],
   ["castle_daerion", "dawnblade"],
   ["castle_daerion", "death_on_the_wing"],
@@ -270,21 +261,26 @@ const MAP_ROUTES: Array<[string, string]> = [
   ["cardinals_plight", "wyrm_rises"],
   ["cardinals_plight", "ritual_of_shadows"],
   ["cardinals_plight", "finale"],
-  ["first_blood", "finale"],
   ["enduring_elements", "finale"],
 ];
 
 interface CampaignMapProps {
   selectedQuestId: string;
   onSelectQuest: (questId: string) => void;
+  onStartPrologue?: () => void;
+  partyCount?: number;
+  busy?: boolean;
 }
 
 export const CampaignMap: React.FC<CampaignMapProps> = ({
   selectedQuestId,
   onSelectQuest,
+  onStartPrologue,
+  partyCount = 3,
+  busy = false,
 }) => {
-  const [inspectId, setInspectId] = useState<string>(selectedQuestId);
-  // 캠페인 진행 단계 미리보기 (프롤로그 진행 중 vs 프롤로그 완료 후 1막 해금 시뮬레이션)
+  const [inspectId, setInspectId] = useState<string>("fat_goblin");
+  // false = 프롤로그(첫 피) 플로팅 창 표시 / true = 1막 대륙 지도 탐색
   const [simClearedIntro, setSimClearedIntro] = useState(false);
   const [mapImgFailed, setMapImgFailed] = useState(false);
 
@@ -292,7 +288,6 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const inspected = nodeById.get(inspectId) || CAMPAIGN_NODES[0];
 
   const isNodeUnlocked = (n: CampaignNode): boolean => {
-    if (n.id === "first_blood") return true;
     if (simClearedIntro && n.act === "act1") return true;
     return false;
   };
@@ -438,6 +433,26 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
 
           {/* 여행 점선 도로 */}
           <g fill="none">
+            {/* 아린 중심 성채에서 1막 주요 거점으로 뻗는 도로 */}
+            {ARHYNN_ACT1_ROUTES.map((targetId, idx) => {
+              const target = nodeById.get(targetId);
+              if (!target) return null;
+              const isUnlockedRoute = simClearedIntro && target.act === "act1";
+              return (
+                <line
+                  key={`arhynn-${idx}`}
+                  x1={ARHYNN_POS.x}
+                  y1={ARHYNN_POS.y}
+                  x2={target.x}
+                  y2={target.y}
+                  stroke={isUnlockedRoute ? "#34d399" : "#a8a29e"}
+                  strokeOpacity={isUnlockedRoute ? 0.72 : 0.28}
+                  strokeWidth={isUnlockedRoute ? 2.5 : 2}
+                  strokeDasharray="5 6"
+                />
+              );
+            })}
+
             {MAP_ROUTES.map(([aId, bId], idx) => {
               const a = nodeById.get(aId);
               const b = nodeById.get(bId);
@@ -652,9 +667,76 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             </text>
           </g>
         </svg>
+
+        {/* 프롤로그(첫 피) 플로팅 윈도우 — 튜토리얼은 지도에 핀이 없으므로 지도 위 오버레이 카드로 연출 */}
+        {!simClearedIntro && (
+          <div className="absolute inset-0 z-20 bg-stone-950/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div className="rpg-panel rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 border-amber-400/60 shadow-[0_20px_60px_rgba(0,0,0,0.9)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-amber-600 to-amber-950 border border-amber-300/70 flex items-center justify-center shrink-0">
+                    <Flame className="w-5 h-5 text-amber-200 torch-glow" />
+                  </div>
+                  <div>
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/70 text-[10px] font-bold text-amber-300 tracking-wider">
+                      프롤로그 · 입문 여정
+                    </span>
+                    <h3 className="text-xl font-bold font-fantasy text-amber-50 mt-0.5">
+                      첫 피{" "}
+                      <span className="text-xs font-normal text-stone-400">(First Blood)</span>
+                    </h3>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rpg-divider" />
+
+              <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
+                아린(Arhynn)으로 향하는 어둠의 숲길, 에틴 마울러와 고블린 무리가 앞길을 가로막았다.
+                이 첫 번째 매복을 돌파하면 그림자 룬 대륙의 1막 여정이 열린다.
+              </p>
+
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-lg bg-emerald-950/55 border border-emerald-700/60 px-3 py-2">
+                  <div className="text-emerald-300 font-bold flex items-center gap-1">
+                    <Shield className="w-3 h-3" /> 영웅 승리 조건
+                  </div>
+                  <div className="text-amber-50 mt-0.5">에틴 마울러 처치</div>
+                </div>
+                <div className="rounded-lg bg-rose-950/55 border border-rose-700/60 px-3 py-2">
+                  <div className="text-rose-300 font-bold flex items-center gap-1">
+                    <Crown className="w-3 h-3" /> 군주 승리 조건
+                  </div>
+                  <div className="text-amber-50 mt-0.5">고블린 5마리 탈출</div>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
+                {onStartPrologue && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={onStartPrologue}
+                    className="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-400/70 disabled:opacity-40 font-bold text-sm text-amber-50 shadow-[0_4px_14px_rgba(217,119,6,0.35)] font-fantasy transition"
+                  >
+                    {busy ? "모험을 여는 중..." : `⚔️ 첫 피 모험 떠나기 (${partyCount}인)`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSimClearedIntro(true)}
+                  className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-300 hover:text-amber-100 transition"
+                >
+                  대륙 지도 둘러보기
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 선택한 지점의 여정 상세 & 승패 분기 트리 카드 */}
+      {/* 선택한 지점의 여정 상세 & 승패 분기 트리 카드 (1막 지도 탐색 시 표시) */}
+      {simClearedIntro && (
       <div className="rounded-xl rpg-card p-3.5 space-y-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -736,6 +818,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
           </span>
         </div>
       </div>
+      )}
     </div>
   );
 };
