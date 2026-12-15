@@ -125,11 +125,11 @@ export const BoardPage: React.FC = () => {
         setShowGameOver(true);
       }
     }
-    const movedEv = [...(msg.recent_events ?? [])].reverse().find((e: any) => e.type === "moved" && e.data?.path?.length > 1);
+    const movedEv = [...(msg.new_events ?? msg.recent_events ?? [])].reverse().find((e: any) => e.type === "moved" && e.data?.path?.length > 1);
     if (movedEv) {
       setOverlordBanner({ dialogue: movedEv.text || "이동", summary: `이동 경로 ${(movedEv.data as any).path.length}칸` });
     }
-    const attackEv = [...(msg.recent_events ?? [])].reverse().find(
+    const attackEv = [...(msg.new_events ?? msg.recent_events ?? [])].reverse().find(
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
     );
     if (attackEv && catalog && msg.state) {
