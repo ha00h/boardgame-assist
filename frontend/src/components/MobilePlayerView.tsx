@@ -218,6 +218,13 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
     <div
       className={`relative ${containerHeightClass} rpg-bg text-amber-50 flex flex-col overflow-hidden`}
     >
+      {(state as any).defense_pending?.target === myHero?.id && (
+        <div className="shrink-0 z-30 m-2 rpg-panel rounded-2xl p-3 text-center text-xs text-amber-200 space-y-2">
+          <div>몬스터가 공격했어! 방어 주사위를 굴려줘.</div>
+          <button type="button" onClick={() => onAction({ type: "defense_roll", hero: myHero?.id, dice: (myHero?.defense || []).map((c: string) => ({ die: c, face: Math.floor(Math.random()*6)+1 })) })}
+            className="px-3 py-1.5 rounded bg-amber-700 text-amber-50 font-bold">방어 주사위 굴리기</button>
+        </div>
+      )}
       {/* 상단 내 영웅 전용 헤더 */}
       <header className="shrink-0 z-20 rpg-parchment-banner px-3.5 py-2 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">

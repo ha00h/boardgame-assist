@@ -188,10 +188,16 @@ class GameService:
                       "dice": pending["attack_dice"], "defense": action.get("dice") or []}
             state.defense_pending = None
             next_state, new_events = self.engine.apply(state, attack)
+            # 활성화 종료 후 남은 몬스터까지 오버로드 턴 재개
+            if next_state.phase == "overlord_turn" and next_state.active:
+                next_state, ev = self.engine.apply(next_state, {"type": "end_activation", "monster": next_state.active})
+                new_events = new_events + ev
             start_seq = len(events) + 1
             events.extend(new_events)
             self._sessions[session_id] = (next_state, events)
             self.repo.append_events(session_id, next_state, new_events, start_seq=start_seq)
+            if next_state.phase == "overlord_turn":
+                return self.run_overlord_turn(session_id)
             return {**self._format_session(session_id, next_state, events), "new_events": new_events}
         next_state, new_events = self.engine.apply(state, action)
         start_seq = len(events) + 1

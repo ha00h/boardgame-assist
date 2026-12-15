@@ -222,6 +222,7 @@ def run_overlord_turn(
             break
         activations += 1
         monster_id = next_monster_to_activate(engine, current)
+        print(f'[overlord] activate {monster_id} activated={current.activated} active={current.active}', flush=True)
         if monster_id is None:
             break
 
@@ -310,7 +311,7 @@ def run_overlord_turn(
             decision.dialogue = new_dialogue
         decisions.append(decision)
 
-    if end_turn and current.phase == "overlord_turn":
+    if end_turn and current.phase == "overlord_turn" and not current.defense_pending:
         reinforcement = choose_reinforcement(engine, current)
         end_action: dict[str, Any] = {"type": "end_overlord_turn"}
         if reinforcement is not None:
