@@ -175,9 +175,9 @@ class SimulatedPlayer:
             self.act({"type": "end_turn", "hero": self.hero_id})
 
 
-def main() -> dict:
-    rng = random.Random(20261215)
-    svc = GameService(repo=InMemorySessionRepository(), overlord_selector=HeuristicSelector())
+def main(personality: str | None = None, seed: int = 20261215) -> dict:
+    rng = random.Random(seed)
+    svc = GameService(repo=InMemorySessionRepository(), overlord_selector=HeuristicSelector(personality_name=personality, seed=seed))
     client = TestClient(create_app(service=svc))
     catalog = client.get("/api/static").json()
 
@@ -186,7 +186,7 @@ def main() -> dict:
     setup_s = time.perf_counter() - t0
 
     players = [SimulatedPlayer(client, sid, h["hero_id"], catalog, rng) for h in HEROES_3]
-    report = {"setup_s": round(setup_s, 3), "rounds": [], "rule_chat": None, "reconnect_ok": None}
+    report = {"personality": personality or "balanced", "seed": seed, "setup_s": round(setup_s, 3), "rounds": [], "rule_chat": None, "reconnect_ok": None}
 
     with client.websocket_connect(f"/ws/{sid}") as ws1, \
             client.websocket_connect(f"/ws/{sid}") as ws2, \
