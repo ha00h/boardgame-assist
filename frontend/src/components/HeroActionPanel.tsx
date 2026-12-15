@@ -595,7 +595,13 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             <button
               type="button"
               disabled={busy}
-              onClick={() => onAction({ type: "search", hero: hero.id })}
+              onClick={() => {
+                const tok = (state.search_tokens || []).find(
+                  (t: any) => hero.position && Math.max(Math.abs(t.pos[0]-hero.position[0]), Math.abs(t.pos[1]-hero.position[1])) <= 1
+                );
+                if (tok) onAction({ type: "search", hero: hero.id, pos: tok.pos });
+                else onAction({ type: "search", hero: hero.id, pos: hero.position });
+              }}
               className="py-2 rounded-lg bg-gradient-to-b from-amber-700 to-amber-900 hover:from-amber-600 hover:to-amber-800 border border-amber-400/50 text-xs font-semibold text-amber-50 flex items-center justify-center gap-1"
             >
               <Search className="w-3.5 h-3.5" /> 수색

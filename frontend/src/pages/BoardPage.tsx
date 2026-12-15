@@ -72,6 +72,11 @@ export const BoardPage: React.FC = () => {
   const [showGameOver, setShowGameOver] = useState(false);
   const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(null), 3500);
+    return () => clearTimeout(t);
+  }, [error]);
   const [error, setError] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async () => {
@@ -415,9 +420,9 @@ export const BoardPage: React.FC = () => {
       )}
 
       {error && (
-        <div className="bg-rose-950/90 border-b border-rose-700/80 px-4 py-2 text-xs text-rose-200 flex items-center justify-between">
-          <span>규칙 알림: {error}</span>
-          <button type="button" onClick={() => setError(null)} className="underline">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-rose-950/95 border border-rose-500/70 rounded-2xl px-5 py-3 text-sm text-rose-100 shadow-2xl flex items-center gap-3 animate-bounce">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError(null)} className="underline text-xs">
             닫기
           </button>
         </div>
