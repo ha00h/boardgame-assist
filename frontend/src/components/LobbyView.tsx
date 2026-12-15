@@ -53,15 +53,15 @@ const ARCHETYPES: Array<{
     id: "healer",
     label: "치유사 계열",
     shortLabel: "치유사",
-    badgeClass: "bg-amber-950/90 border-amber-500/70 text-amber-200",
-    activeChipClass: "bg-amber-800/90 border-amber-300/80 text-amber-50 shadow",
+    badgeClass: "bg-indigo-950/90 border-indigo-500/70 text-indigo-200",
+    activeChipClass: "bg-indigo-900/90 border-indigo-400/80 text-indigo-100 shadow",
   },
   {
     id: "mage",
     label: "마법사 계열",
     shortLabel: "마법사",
-    badgeClass: "bg-indigo-950/90 border-indigo-500/70 text-indigo-200",
-    activeChipClass: "bg-indigo-900/90 border-indigo-400/80 text-indigo-100 shadow",
+    badgeClass: "bg-amber-950/90 border-amber-500/70 text-amber-200",
+    activeChipClass: "bg-amber-800/90 border-amber-300/80 text-amber-50 shadow",
   },
 ];
 
@@ -469,8 +469,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                         )}
                       </div>
 
-                      {/* 가운데: 해당 계열 영웅 선택 + 영웅 대표 직업 자동 표시 */}
-                      <div className="flex-1 flex items-center gap-2.5">
+                      {/* 가운데: 고정 너비 영웅 선택 + 고정 너비 직업 배지 */}
+                      <div className="flex items-center gap-2.5">
                         <select
                           aria-label={`${archInfo.label} 영웅 선택`}
                           value={slot.hero_id}
@@ -488,7 +488,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                               )
                             );
                           }}
-                          className="flex-1 bg-stone-950/90 border border-amber-900/50 rounded-lg px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-500"
+                          className="w-full sm:w-56 shrink-0 bg-stone-950/90 border border-amber-900/50 rounded-lg px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-amber-500"
                         >
                           {archHeroes.map((h) => (
                             <option key={h.id} value={h.id}>
@@ -498,7 +498,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                         </select>
 
                         {clsMeta && (
-                          <span className="px-2.5 py-1.5 rounded-lg bg-stone-950/70 border border-amber-900/40 text-[11px] font-semibold text-amber-200/85 shrink-0">
+                          <span className="w-28 text-center px-2.5 py-2 rounded-lg bg-stone-950/70 border border-amber-900/40 text-[11px] font-semibold text-amber-200/85 shrink-0">
                             {clsMeta.name_ko}
                           </span>
                         )}
@@ -506,7 +506,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
                       {/* 오른쪽: 데스크톱 스탯 표시 */}
                       {heroMeta && (
-                        <div className="hidden sm:flex items-center gap-2.5 font-mono text-[11px] text-stone-300 shrink-0 pl-1">
+                        <div className="hidden sm:flex items-center justify-end gap-2.5 font-mono text-[11px] text-stone-300 shrink-0 sm:ml-auto">
                           <span className="flex items-center gap-0.5 text-rose-300" title="체력">
                             <Heart className="w-3 h-3" /> {heroMeta.health}
                           </span>
