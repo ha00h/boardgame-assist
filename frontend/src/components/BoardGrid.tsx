@@ -693,7 +693,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     width: `${(spanX / width) * 100}%`,
                     height: `${(spanY / height) * 100}%`,
                     // 오버로드 턴에 몬스터가 한 마리씩 순서대로 움직이도록 지연
-                    transitionDelay: `${monsterIdx * 350}ms`,
+                    transitionDelay: `${monsterIdx * 600}ms`, transitionDuration: '900ms', transitionTimingFunction: 'steps(5, end)',
                   }}
                   className="pointer-events-auto absolute p-1 flex items-center justify-center group focus:outline-none cursor-pointer transition-all duration-700 ease-in-out"
                 >
