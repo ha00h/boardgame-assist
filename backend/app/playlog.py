@@ -1,0 +1,103 @@
+"""플레이 일지 서사 생성.
+
+엔진 이벤트 로그(state.log)를 라운드별 서사로 바꾼다.
+이동·공격·수색·위업·오버로드 활동을 소설 같은 문장으로 기록하고,
+노션에 그대로 올릴 수 있는 마크다운을 만든다.
+LLM 없이 규칙 템플릿으로 동작하므로 항상 같은 결과가 나온다.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+HERO_EPITHET = {
+    "grisban_the_thirsty": "굶주린 그리스반",
+    "jain_fairwood": "바람 같은 제인",
+    "avric_albright": "빛의 사제 아브릭",
+}
+
+
+def _name(state: dict, actor_id: str | None) -> str:
+    if not actor_id:
+        return "누군가"
+    hero = state.get("heroes", {}).get(actor_id)
+    if hero:
+        return HERO_EPITHET.get(actor_id, hero.get("name", actor_id))
+    monster = state.get("monsters", {}).get(actor_id)
+    if monster:
+        return monster.get("name", actor_id)
+    return actor_id
+
+
+def _sentence(state: dict, event: dict) -> str | None:
+    t = event.get("type")
+    d = event.get("data") or {}
+    text = event.get("text", "")
+    if t == "moved":
+        who = _name(state, d.get("actor"))
+        return f"{who}이(가) 몸을 던져 앞으로 나아갔다."
+    if t == "attack_resolved":
+        return text if text else None
+    if t == "monster_attack_declared":
+        return text if text else None
+    if t == "search_card_drawn":
+        who = _name(state, d.get("hero"))
+        return f"{who}이(가) 어둠 속을 뒤져 무언가를 찾아냈다."
+    if t == "heroic_feat_used":
+        who = _name(state, d.get("hero"))
+        return f"결정적인 순간, {who}이(가) 위업을 발휘했다!"
+    if t == "hero_knocked_out":
+        return f"{text}. 쓰러진 동료를 보며 일행의 얼굴이 굳었다."
+    if t == "hero_stood_up":
+        return f"{text}. 다시 일어선 눈빛에는 꺾이지 않은 의지가 있었다."
+    if t == "monster_removed":
+        if d.get("reason") == "escaped":
+            return "고블린 한 마리가 출구를 빠져나갔다. 오버로드의 웃음소리가 어둠 속에서 울렸다."
+        return f"{text}."
+    if t == "overlord_card_played":
+        return f"오버로드가 카드를 내밀었다. {text}"
+    if t == "overlord_tokens_changed":
+        return f"피로 토큰이 {d.get('total', '?')}개가 되었다. 시간이 영웅들의 편이 아니었다."
+    if t == "skill_used":
+        return f"{text}."
+    if t == "rest_declared":
+        who = _name(state, d.get("hero"))
+        return f"{who}이(가) 잠시 숨을 골랐다."
+    if t == "game_over":
+        return f"**{text}**"
+    return None
+
+
+def build_play_log(state: dict) -> dict[str, Any]:
+    """상태 dict에서 라운드별 서사와 마크다운 일지를 만든다."""
+    rounds: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for event in state.get("log", []):
+        if event.get("type") == "round_started":
+            current = {"round": (event.get("data") or {}).get("round", len(rounds) + 1),
+                       "sentences": []}
+            rounds.append(current)
+            continue
+        sentence = _sentence(state, event)
+        if sentence and current is not None:
+            # 같은 문장 연속 반복은 한 번만
+            if not current["sentences"] or current["sentences"][-1] != sentence:
+                current["sentences"].append(sentence)
+
+    winner = state.get("winner")
+    winner_ko = {"heroes": "영웅 승리", "overlord": "오버로드 승리"}.get(winner, "진행 중")
+    lines = [
+        "# 플레이 일지 — First Blood",
+        "",
+        f"- 결과: **{winner_ko}**, {state.get('round', 0)}라운드",
+        f"- 피로 토큰: {state.get('overlord_fatigue_tokens', 0)}개",
+        "",
+    ]
+    for r in rounds:
+        lines.append(f"## {r['round']}라운드")
+        lines.append("")
+        if r["sentences"]:
+            lines.append(" ".join(r["sentences"]))
+        else:
+            lines.append("조용한 라운드였다. 그러나 폭풍은 가까워지고 있었다.")
+        lines.append("")
+    return {"rounds": rounds, "winner": winner, "markdown": "\n".join(lines)}
