@@ -63,3 +63,10 @@
 .torch-glow {
   animation: torch-flicker 3.2s ease-in-out infinite;
 }
+
+/* 어두운 테마 스크롤바 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(180, 130, 60, 0.45); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(180, 130, 60, 0.7); }
+* { scrollbar-width: thin; scrollbar-color: rgba(180,130,60,0.45) transparent; }
