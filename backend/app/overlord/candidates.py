@@ -666,7 +666,8 @@ def _choose_surges(engine: Engine, state: GameState, monster_id: str,
 
 def execute_candidate(engine: Engine, state: GameState, candidate: Candidate,
                       dice_roller: DiceRoller | None = None,
-                      activation_tests: dict | None = None) -> tuple[GameState, list[dict], list[dict]]:
+                      activation_tests: dict | None = None,
+                      defense_pending: bool = False) -> tuple[GameState, list[dict], list[dict]]:
     """선택된 후보를 실제로 실행한다. (새 상태, 이벤트, 적용한 행동 목록)
 
     공격 후보는 dice_roller(colors) -> [{die, face}, ...] 로 주사위를 입력받는다.
@@ -700,11 +701,21 @@ def execute_candidate(engine: Engine, state: GameState, candidate: Candidate,
                 raise RuleError("공격 후보 실행에는 주사위 입력(dice_roller)이 필요합니다.")
             monster = current.monsters[monster_id]
             target = current.heroes[action["target"]]
+            attack_dice = dice_roller(list(monster.attack))
+            if defense_pending:
+                current.defense_pending = {
+                    "attacker": monster_id,
+                    "target": action["target"],
+                    "attack_dice": attack_dice,
+                    "candidate_actions": candidate.actions,
+                }
+                events.append({"type": "defense_pending", "text": f"{monster_id} 공격 선언: 방어 주사위 대기", "data": dict(current.defense_pending)})
+                return current, events, applied
             attack = {
                 "type": "attack",
                 "actor": monster_id,
                 "target": action["target"],
-                "dice": dice_roller(list(monster.attack)),
+                "dice": attack_dice,
                 "defense": dice_roller(list(target.defense)),
             }
             surges = _choose_surges(engine, current, monster_id,

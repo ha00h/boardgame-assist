@@ -1,3 +1,4 @@
+import os
 """오버로드 턴 전체 진행기 (PoC-4).
 
 몬스터 무리 활성화 순서, 후보 생성, 선택기(휴리스틱/LLM) 호출,
@@ -216,7 +217,7 @@ def run_overlord_turn(
             break
 
     activations = 0
-    while current.phase == "overlord_turn":
+    while current.phase == "overlord_turn" and not current.defense_pending:
         if max_activations is not None and activations >= max_activations:
             break
         activations += 1
@@ -276,6 +277,7 @@ def run_overlord_turn(
                 chosen,
                 dice_roller=dice_roller,
                 activation_tests=tests,
+                defense_pending=os.environ.get('OVERLORD_DEFENSE_PENDING')=='1',
             )
             if decision.engine_ok is None:
                 decision.engine_ok = True
