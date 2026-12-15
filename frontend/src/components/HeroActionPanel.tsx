@@ -584,7 +584,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           </div>
 
           {/* 보조 행동 + 턴 종료 */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={busy}
@@ -606,6 +606,14 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               className="py-2 rounded-lg bg-gradient-to-b from-amber-700 to-amber-900 hover:from-amber-600 hover:to-amber-800 border border-amber-400/50 text-xs font-semibold text-amber-50 flex items-center justify-center gap-1"
             >
               <Search className="w-3.5 h-3.5" /> 수색
+            </button>
+            <button
+              type="button"
+              disabled={busy || (hero as any).heroic_feat_used}
+              onClick={() => onAction({ type: "use_heroic_feat", hero: hero.id, dice: { red: [Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1] } })}
+              className="py-2 rounded-lg bg-gradient-to-b from-violet-700 to-violet-950 hover:from-violet-600 border border-violet-400/50 disabled:opacity-40 text-xs font-bold text-amber-50"
+            >
+              {(hero as any).heroic_feat_used ? "위업 사용됨" : "영웅 위업"}
             </button>
             <button
               type="button"
