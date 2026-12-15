@@ -48,6 +48,25 @@ def _fix_names(text: str) -> str:
     return text
 
 
+def _attack_fact(text: str) -> str | None:
+    """공격 기록을 숫자 없는 서술로 바꾼다."""
+    if not text:
+        return None
+    # "A이(가) B을(를) 공격(...): ..." 형태에서 공격자와 대상만 뽑는다
+    m = re.match(r"(.+?)이\(가\) (.+?)을\(를\) 공격", text)
+    if not m:
+        return None
+    attacker, target = m.group(1), m.group(2)
+    if "빗나감" in text:
+        return f"{attacker}의 공격이 {target}을(를) 비껴갔다."
+    dmg = re.search(r"피해 (\d+)", text)
+    if dmg and int(dmg.group(1)) == 0:
+        return f"{attacker}이(가) {target}을(를) 공격했지만 상처를 입히지 못했다."
+    if dmg and int(dmg.group(1)) >= 4:
+        return f"{attacker}의 일격이 {target}에게 깊이 박혔다."
+    return f"{attacker}이(가) {target}을(를) 공격해 상처를 입혔다."
+
+
 def _sentence(state: dict, event: dict) -> str | None:
     t = event.get("type")
     d = event.get("data") or {}
@@ -55,10 +74,8 @@ def _sentence(state: dict, event: dict) -> str | None:
     if t == "moved":
         who = _name(state, d.get("actor"))
         return f"{who}이(가) 어둠을 헤치고 앞으로 나아갔다."
-    if t == "attack_resolved":
-        return text if text else None
-    if t == "monster_attack_declared":
-        return text if text else None
+    if t in ("attack_resolved", "monster_attack_declared"):
+        return _attack_fact(text)
     if t == "search_card_drawn":
         who = _name(state, d.get("hero"))
         return f"잠시 멈춘 {who}이(가) 주변을 뒤져 무언가를 찾아냈다."
@@ -241,7 +258,8 @@ def ollama_write_round(round_no: int, facts: list[str]) -> str:
     base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     prompt = (
         f"보드게임 {round_no}라운드의 사실 목록이다. 소설 같은 여행기 문단으로 써라.\n"
-        "규칙: 등장인물 이름은 목록 그대로 쓴다. 없는 사건을 만들지 않는다. "
+        "규칙: 등장인물은 굶주린 그리스반, 바람 같은 제인, 빛의 사제 아브릭, "
+        "고블린 궁수, 에틴뿐이다. 다른 이름을 만들지 않는다. 없는 사건을 만들지 않는다. "
         "2~4문장으로 쓰고, 행동 사이에는 자연스러운 연결을 넣는다.\n\n"
         + "\n".join(f"- {f}" for f in facts)
     )
