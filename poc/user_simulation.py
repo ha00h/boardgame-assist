@@ -36,7 +36,8 @@ DIE_FACES = {"blue": 6, "red": 6, "yellow": 6, "green": 6, "brown": 6, "gray": 6
 class SimulatedPlayer:
     """폰으로 접속한 플레이어 한 명. 자기 영웅만 조작한다."""
 
-    def __init__(self, client: TestClient, session_id: int, hero_id: str, catalog: dict, rng: random.Random):
+    def __init__(self, client: TestClient, session_id: int, hero_id: str, catalog: dict, rng: random.Random, role: str = "striker"):
+        self.role = role
         self.client = client
         self.sid = session_id
         self.hero_id = hero_id
@@ -120,7 +121,17 @@ class SimulatedPlayer:
             dist_hero = min(max(abs(hero["position"][0] - c[0]), abs(hero["position"][1] - c[1])) for c in cells)
             dist_exit = min((max(abs(e[0] - c[0]), abs(e[1] - c[1])) for c in cells for e in exits), default=99)
             # 출구에 가까운 탈출 몬스터를 먼저, 그다음 마울러, 그다음 가까운 몬스터
-            priority = 0 if m.get("group") == "goblin_archer" else (1 if m.get("is_mauler") else 2)
+            # 차단 담당은 고블린을, 나머지는 마울러를 노린다
+            if self.role == "blocker" and m.get("group") == "goblin_archer":
+                priority = 0
+            elif m.get("group") == "goblin_archer" and dist_exit <= 2:
+                priority = 0
+            elif m.get("is_mauler"):
+                priority = 1
+            elif m.get("group") == "goblin_archer":
+                priority = 2
+            else:
+                priority = 3
             return (priority, dist_exit if priority == 0 else dist_hero)
         monsters = sorted(state["monsters"].values(), key=threat)
         for m in monsters:
@@ -171,12 +182,21 @@ class SimulatedPlayer:
                 continue
             if self.try_attack(state):
                 continue
-            goblins = [m for m in state["monsters"].values() if m.get("group") == "goblin_archer"]
-            targets = [tuple(c) for m in (goblins or list(state["monsters"].values()))
+            if self.role == "blocker":
+                focus = [m for m in state["monsters"].values() if m.get("group") == "goblin_archer"]
+            else:
+                focus = [m for m in state["monsters"].values() if m.get("is_mauler")]
+            targets = [tuple(c) for m in (focus or list(state["monsters"].values()))
                        for c in (m.get("cells") or [m["position"]])]
             path = self.bfs_path(state, tuple(hero["position"]), targets,
                                  state.get("movement_points", 0) or hero.get("speed", 4))
-            if not path or not self.act({"type": "move", "actor": self.hero_id, "path": path}):
+            if not path:
+                # 피로를 써서라도 마울러에게 붙는다
+                if hero.get("fatigue", 0) < hero.get("stamina", 0) and \
+                        self.act({"type": "gain_movement", "actor": self.hero_id, "fatigue": 1}):
+                    continue
+                break
+            if not self.act({"type": "move", "actor": self.hero_id, "path": path}):
                 break
         state = self.state()
         if not state.get("winner") and state.get("active") == self.hero_id:
@@ -193,7 +213,8 @@ def main(personality: str | None = None, seed: int = 20261215) -> dict:
     sid = client.post("/api/sessions", json={"heroes": HEROES_3, "seed": 42}).json()["session_id"]
     setup_s = time.perf_counter() - t0
 
-    players = [SimulatedPlayer(client, sid, h["hero_id"], catalog, rng) for h in HEROES_3]
+    roles = ["striker", "blocker", "striker"]
+    players = [SimulatedPlayer(client, sid, h["hero_id"], catalog, rng, role=roles[i]) for i, h in enumerate(HEROES_3)]
     report = {"personality": personality or "balanced", "seed": seed, "setup_s": round(setup_s, 3), "rounds": [], "rule_chat": None, "reconnect_ok": None}
 
     with client.websocket_connect(f"/ws/{sid}") as ws1, \
