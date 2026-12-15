@@ -125,6 +125,12 @@ export const BoardPage: React.FC = () => {
         setShowGameOver(true);
       }
     }
+    const attackEv = [...(msg.recent_events ?? [])].reverse().find(
+      (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
+    );
+    if (attackEv && catalog && msg.state) {
+      setOverlordBanner({ dialogue: attackEv.text, summary: "전투 발생" });
+    }
     if (msg.decisions && msg.decisions.length > 0) {
       applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
     }

@@ -142,6 +142,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
   ];
 
   const rollRandomDice = () => {
+    try { navigator.vibrate?.([40, 30, 40]); } catch {}
     const nextAtk: Record<number, number> = {};
     attackDiceColors.forEach((_, idx) => {
       nextAtk[idx] = Math.floor(Math.random() * 6) + 1;
