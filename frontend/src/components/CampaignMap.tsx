@@ -295,9 +295,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
   const highlightedIds = new Set<string>([inspected.id]);
 
   return (
-    <div className="space-y-3">
+    <div className="flex-1 min-h-0 flex flex-col gap-2.5">
       {/* 지도 상단 컨트롤 & 진행 단계 시뮬레이터 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-amber-400" />
           <span className="font-bold text-amber-100 font-fantasy">
@@ -334,9 +334,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         </div>
       </div>
 
-      {/* 오리지널 판타지 양피지 월드맵 SVG */}
-      <div className="relative w-full rounded-xl overflow-hidden border border-amber-700/50 shadow-2xl bg-[#16130e]">
-        <svg viewBox="0 0 1000 680" className="w-full h-auto block select-none">
+      {/* 오리지널 판타지 양피지 월드맵 SVG (고정 스테이지 높이에 맞춰 깔끔하게 수납) */}
+      <div className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden border border-amber-700/50 shadow-2xl bg-[#16130e] flex items-center justify-center">
+        <svg viewBox="0 0 1000 680" className="w-full h-full block select-none" preserveAspectRatio="xMidYMid meet">
           <defs>
             <radialGradient id="cm-parchment" cx="50%" cy="45%" r="65%">
               <stop offset="0%" stopColor="#2f2a1f" />
@@ -654,9 +654,9 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         )}
       </div>
 
-      {/* 선택한 지점의 여정 상세 & 승패 분기 트리 카드 (1막 지도 탐색 시 표시) */}
+      {/* 선택한 지점의 여정 상세 카드 (1막 지도 탐색 시 컴팩트하게 하단 고정) */}
       {simClearedIntro && (
-      <div className="rounded-xl rpg-card p-3.5 space-y-2.5 text-xs">
+      <div className="rounded-xl rpg-card px-3.5 py-2.5 space-y-1 text-xs shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {inspected.playableInMvp ? (

@@ -267,40 +267,52 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
           </div>
 
-          {step !== "entry" && (
-            <div className="mt-4 pt-3.5 border-t border-amber-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setStep(step === "quest" ? "party" : "entry")}
-                className="px-2.5 py-1 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-900/50 text-amber-200/85 flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                {step === "quest" ? "원정대 다시 고르기" : "처음으로"}
-              </button>
+          {/* 하단 고정 바 (3개 장면 모두 헤더 높이 동일 유지) */}
+          <div className="mt-4 pt-3.5 border-t border-amber-900/40 flex flex-wrap items-center justify-between gap-2 text-xs min-h-[34px]">
+            {step === "entry" ? (
+              <>
+                <span className="text-amber-200/75 font-fantasy">
+                  “테리노스 대륙의 영웅이 되어 어둠의 군주에 맞서십시오.”
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-stone-900/80 border border-amber-900/50 text-amber-300/80 font-semibold">
+                  모험 시작 대기
+                </span>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setStep(step === "quest" ? "party" : "entry")}
+                  className="px-2.5 py-1 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-900/50 text-amber-200/85 flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  {step === "quest" ? "원정대 다시 고르기" : "처음으로"}
+                </button>
 
-              <div className="flex items-center gap-2">
-                <span
-                  className={`px-2.5 py-1 rounded-full font-bold flex items-center gap-1 border ${
-                    step === "party"
-                      ? "bg-amber-800/90 border-amber-400/70 text-amber-50"
-                      : "bg-emerald-950/80 border-emerald-600/60 text-emerald-300"
-                  }`}
-                >
-                  {step === "quest" ? <Check className="w-3 h-3" /> : "1."} 원정대 편성
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
-                <span
-                  className={`px-2.5 py-1 rounded-full font-bold flex items-center gap-1 border ${
-                    step === "quest"
-                      ? "bg-amber-800/90 border-amber-400/70 text-amber-50"
-                      : "bg-stone-900/80 border-stone-700 text-stone-400"
-                  }`}
-                >
-                  2. 여정 선택
-                </span>
-              </div>
-            </div>
-          )}
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-2.5 py-1 rounded-full font-bold flex items-center gap-1 border ${
+                      step === "party"
+                        ? "bg-amber-800/90 border-amber-400/70 text-amber-50"
+                        : "bg-emerald-950/80 border-emerald-600/60 text-emerald-300"
+                    }`}
+                  >
+                    {step === "quest" ? <Check className="w-3 h-3" /> : "1."} 원정대 편성
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
+                  <span
+                    className={`px-2.5 py-1 rounded-full font-bold flex items-center gap-1 border ${
+                      step === "quest"
+                        ? "bg-amber-800/90 border-amber-400/70 text-amber-50"
+                        : "bg-stone-900/80 border-stone-700 text-stone-400"
+                    }`}
+                  >
+                    2. 여정 선택
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
         </header>
 
         {error && (
@@ -315,47 +327,57 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         )}
 
-        {/* STEP 0: 새 모험 vs 이어하기 */}
+        {/* STEP 0: 새 모험 vs 이어하기 (영웅 선택 화면과 동일한 고정 높이) */}
         {step === "entry" && (
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 gap-5 lg:h-[580px]">
             <button
               type="button"
               onClick={() => setStep("party")}
-              className="rpg-panel rounded-2xl p-6 text-left flex flex-col justify-between gap-6 hover:border-amber-400/70 transition group"
+              className="rpg-panel rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 hover:border-amber-400/70 transition group h-full"
             >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-b from-amber-600/80 to-amber-950 border border-amber-400/60 flex items-center justify-center group-hover:scale-105 transition">
-                  <Swords className="w-6 h-6 text-amber-100" />
+              <div className="space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-b from-amber-600/80 to-amber-950 border border-amber-400/60 flex items-center justify-center group-hover:scale-105 transition">
+                  <Swords className="w-7 h-7 text-amber-100" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold font-fantasy text-amber-100">
+                  <div className="text-[11px] uppercase tracking-[0.2em] text-amber-400/75 font-fantasy">
+                    New Adventure
+                  </div>
+                  <h2 className="text-2xl font-bold font-fantasy text-amber-100 mt-0.5">
                     새 모험 시작하기
                   </h2>
-                  <p className="text-xs sm:text-sm text-stone-300 mt-1.5 leading-relaxed">
+                  <p className="text-sm text-stone-300 mt-2 leading-relaxed">
                     함께 떠날 원정대(2~4인)를 편성하고, 그림자 룬 대륙의 첫 여정을 선택합니다.
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-between pt-3 border-t border-amber-900/40 text-sm font-bold text-amber-300 font-fantasy">
+
+              <div className="rounded-xl rpg-card p-4 space-y-1.5 text-xs text-stone-300">
+                <div className="font-bold text-amber-200 font-fantasy">진행 순서</div>
+                <div>1단계 · 4개 계열(전사·궁수·치유사·마법사)에서 영웅 선택</div>
+                <div>2단계 · 그림자 룬 여정 지도에서 퀘스트 확인 후 출발</div>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-amber-900/40 text-base font-bold text-amber-300 font-fantasy">
                 <span>원정대 편성으로 이동</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition" />
               </div>
             </button>
 
-            <section className="rpg-panel rounded-2xl p-6 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
+            <section className="rpg-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4 h-full overflow-hidden">
+              <div className="space-y-3 flex-1 min-h-0 flex flex-col">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-stone-900 border border-amber-800/60 flex items-center justify-center">
-                      <ScrollText className="w-5 h-5 text-amber-400" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-stone-900 border border-amber-800/60 flex items-center justify-center">
+                      <ScrollText className="w-6 h-6 text-amber-400" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold font-fantasy text-amber-100">
+                      <div className="text-[11px] uppercase tracking-[0.2em] text-amber-400/75 font-fantasy">
+                        Continue Journey
+                      </div>
+                      <h2 className="text-xl font-bold font-fantasy text-amber-100">
                         모험 이어하기
                       </h2>
-                      <p className="text-[11px] text-stone-400">
-                        중단했던 지점부터 그대로 이어집니다
-                      </p>
                     </div>
                   </div>
                   {onRefresh && (
@@ -371,20 +393,20 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 <div className="rpg-divider" />
 
                 {sessions.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-stone-400">
+                  <div className="flex-1 flex items-center justify-center text-center text-xs text-stone-400">
                     아직 기록된 모험이 없습니다. 왼쪽에서 새 모험을 시작해 보세요.
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  <div className="space-y-2.5 flex-1 overflow-y-auto pr-1">
                     {sessions.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => onOpenSession(s.id)}
-                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl rpg-card hover:border-amber-500/60 text-left text-xs transition"
+                        className="w-full flex items-center justify-between px-4 py-3 rounded-xl rpg-card hover:border-amber-500/60 text-left text-xs transition"
                       >
                         <div>
-                          <div className="font-bold text-amber-100 font-fantasy">
+                          <div className="font-bold text-sm text-amber-100 font-fantasy">
                             모험 #{s.id} · 첫 피 (First Blood)
                           </div>
                           <div className="text-stone-400 mt-0.5">
@@ -403,9 +425,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         )}
 
-        {/* STEP 1: 아케이드 RPG 스타일 고정 4열 영웅 선택 스테이지 */}
+        {/* STEP 1: 아케이드 RPG 스타일 고정 4열 영웅 선택 스테이지 (기준 높이 lg:h-[580px]) */}
         {step === "party" && (
-          <section className="rpg-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <section className="rpg-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 lg:h-[580px]">
             {/* 상단 타이틀 + 2/3/4인 빠른 버튼 */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -627,9 +649,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </section>
         )}
 
-        {/* STEP 2: 여정(퀘스트) 지도 선택 */}
+        {/* STEP 2: 여정(퀘스트) 지도 선택 (영웅 선택 화면과 동일한 고정 높이 lg:h-[580px]) */}
         {step === "quest" && (
-          <section className="rpg-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <section className="rpg-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-3 lg:h-[580px] overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MapIcon className="w-5 h-5 text-amber-400" />
