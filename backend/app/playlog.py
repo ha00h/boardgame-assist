@@ -54,14 +54,14 @@ def _sentence(state: dict, event: dict) -> str | None:
     text = _fix_names(event.get("text", ""))
     if t == "moved":
         who = _name(state, d.get("actor"))
-        return f"{who}이(가) 몸을 던져 앞으로 나아갔다."
+        return f"{who}이(가) 어둠을 헤치고 앞으로 나아갔다."
     if t == "attack_resolved":
         return text if text else None
     if t == "monster_attack_declared":
         return text if text else None
     if t == "search_card_drawn":
         who = _name(state, d.get("hero"))
-        return f"{who}이(가) 어둠 속을 뒤져 무언가를 찾아냈다."
+        return f"잠시 멈춘 {who}이(가) 주변을 뒤져 무언가를 찾아냈다."
     if t == "heroic_feat_used":
         who = _name(state, d.get("hero"))
         return f"결정적인 순간, {who}이(가) 위업을 발휘했다!"
@@ -116,7 +116,10 @@ def build_play_log(state: dict) -> dict[str, Any]:
         lines.append(f"## {r['round']}라운드")
         lines.append("")
         if r["sentences"]:
-            lines.append(" ".join(r["sentences"]))
+            # 세 문장마다 문단을 나눠 숨고르기를 준다
+            paras = [" ".join(r["sentences"][i:i + 3])
+                     for i in range(0, len(r["sentences"]), 3)]
+            lines.append("\n\n".join(paras))
         else:
             lines.append("조용한 라운드였다. 그러나 폭풍은 가까워지고 있었다.")
         lines.append("")
