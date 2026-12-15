@@ -138,7 +138,7 @@ export const BoardPage: React.FC = () => {
         type: "attack", actor: d?.attacker, target: d?.target,
         dice: d?.attack_dice ?? [], defense: d?.defense_dice ?? [],
       }, true);
-      if (clash) setCombatClash(clash);
+      if (clash) { setCombatClash(clash); setTimeout(() => setCombatClash(null), 5000); }
       else setOverlordBanner({ dialogue: attackEv.text || "전투", summary: `주사위 공격 ${d?.damage_total ?? ""} 방어 ${d?.shields ?? ""}` });
     }
     if (msg.decisions && msg.decisions.length > 0) {
