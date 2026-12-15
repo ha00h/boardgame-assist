@@ -8,6 +8,9 @@ LLM 없이 규칙 템플릿으로 동작하므로 항상 같은 결과가 나온
 from __future__ import annotations
 
 from typing import Any
+import json
+import os
+import urllib.request
 
 HERO_EPITHET = {
     "grisban_the_thirsty": "굶주린 그리스반",
@@ -123,3 +126,57 @@ def finalize_play_log(state: dict, llm_client=None) -> dict[str, Any]:
     if not polished or len(polished) < 50:
         return {**base, "polished": False}
     return {**base, "markdown": polished, "polished": True}
+
+
+def _markdown_to_blocks(markdown: str) -> list[dict]:
+    blocks = []
+    for line in markdown.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("## "):
+            kind, text = "heading_2", line[3:]
+        elif line.startswith("# "):
+            kind, text = "heading_1", line[2:]
+        elif line.startswith("- "):
+            kind, text = "bulleted_list_item", line[2:]
+        else:
+            kind, text = "paragraph", line
+        text = text.replace("**", "")[:1900]
+        blocks.append({
+            "object": "block", "type": kind,
+            kind: {"rich_text": [{"type": "text", "text": {"content": text}}]},
+        })
+    return blocks[:100]
+
+
+def upload_play_log_to_notion(title: str, markdown: str) -> dict[str, Any]:
+    """완성본 일지를 노션 플레이 일지 페이지 아래 하위 페이지로 올린다.
+
+    NOTION_TOKEN과 NOTION_PLAYLOG_PAGE_ID가 없으면 올리지 않고 이유를 반환한다.
+    """
+    token = os.environ.get("NOTION_TOKEN")
+    parent_id = os.environ.get("NOTION_PLAYLOG_PAGE_ID")
+    if not token or not parent_id:
+        return {"uploaded": False, "reason": "NOTION_TOKEN 또는 NOTION_PLAYLOG_PAGE_ID 없음"}
+    body = {
+        "parent": {"page_id": parent_id},
+        "properties": {"title": {"title": [{"text": {"content": title}}]}},
+        "children": _markdown_to_blocks(markdown),
+    }
+    req = urllib.request.Request(
+        "https://api.notion.com/v1/pages",
+        data=json.dumps(body).encode(),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Notion-Version": "2022-06-28",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as res:
+            data = json.loads(res.read())
+        return {"uploaded": True, "url": data.get("url"), "page_id": data.get("id")}
+    except Exception as err:
+        return {"uploaded": False, "reason": str(err)}
