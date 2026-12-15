@@ -114,13 +114,15 @@ class SimulatedPlayer:
             return False
         iid, item = found
         # 가장 가까운 몬스터부터 공격 시도 (사거리·시야는 서버가 판정)
-        monsters = sorted(
-            state["monsters"].values(),
-            key=lambda m: min(
-                max(abs(hero["position"][0] - c[0]), abs(hero["position"][1] - c[1]))
-                for c in (m.get("cells") or [m["position"]])
-            ),
-        )
+        exits = [tuple(c) for c in self.catalog["map"].get("exit_cells", [])]
+        def threat(m):
+            cells = m.get("cells") or [m["position"]]
+            dist_hero = min(max(abs(hero["position"][0] - c[0]), abs(hero["position"][1] - c[1])) for c in cells)
+            dist_exit = min((max(abs(e[0] - c[0]), abs(e[1] - c[1])) for c in cells for e in exits), default=99)
+            # 출구에 가까운 탈출 몬스터를 먼저, 그다음 마울러, 그다음 가까운 몬스터
+            priority = 0 if m.get("group") == "goblin_archer" else (1 if m.get("is_mauler") else 2)
+            return (priority, dist_exit if priority == 0 else dist_hero)
+        monsters = sorted(state["monsters"].values(), key=threat)
         for m in monsters:
             dice = [{"die": c, "face": self.rng.randint(1, DIE_FACES.get(c, 6))}
                     for c in item.get("attack", ["blue"])]
@@ -162,9 +164,15 @@ class SimulatedPlayer:
                             if dx == 99:
                                 break
                 break
+            ko_ally = next((h for h in state["heroes"].values()
+                            if h["id"] != self.hero_id and h.get("knocked_out")), None)
+            if ko_ally and self.act({"type": "revive", "hero": self.hero_id, "target": ko_ally["id"],
+                                     "dice": [{"die": "red", "face": self.rng.randint(1, 6)} for _ in range(2)]}):
+                continue
             if self.try_attack(state):
                 continue
-            targets = [tuple(c) for m in state["monsters"].values()
+            goblins = [m for m in state["monsters"].values() if m.get("group") == "goblin_archer"]
+            targets = [tuple(c) for m in (goblins or list(state["monsters"].values()))
                        for c in (m.get("cells") or [m["position"]])]
             path = self.bfs_path(state, tuple(hero["position"]), targets,
                                  state.get("movement_points", 0) or hero.get("speed", 4))
