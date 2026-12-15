@@ -186,6 +186,7 @@ def run_overlord_turn(
     dice_roller: DiceRoller | None = None,
     end_turn: bool = True,
     activation_tests_fn: Callable[[GameState, str], dict | None] | None = None,
+    max_activations: int | None = None,
 ) -> TurnResult:
     """오버로드 턴 전체를 실행한다.
 
@@ -214,7 +215,11 @@ def run_overlord_turn(
                 pass
             break
 
+    activations = 0
     while current.phase == "overlord_turn":
+        if max_activations is not None and activations >= max_activations:
+            break
+        activations += 1
         monster_id = next_monster_to_activate(engine, current)
         if monster_id is None:
             break
