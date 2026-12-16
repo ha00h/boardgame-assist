@@ -123,6 +123,7 @@ export const PreviewPage: React.FC = () => {
   const [directControlOpen, setDirectControlOpen] = useState(false);
   const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
   const [previewDefensePending, setPreviewDefensePending] = useState<boolean>(false);
+  const [previewMobileOutcome, setPreviewMobileOutcome] = useState<"none" | "heroes" | "overlord">("none");
   const [overlordBusy, setOverlordBusy] = useState(false);
   const [previewDecisions, setPreviewDecisions] = useState<OverlordDecision[]>(SAMPLE_DECISIONS);
   const [bannerInfo, setBannerInfo] = useState({
@@ -380,17 +381,47 @@ export const PreviewPage: React.FC = () => {
             </span>
             <button
               type="button"
-              onClick={() => setPreviewDefensePending((v) => !v)}
+              onClick={() => {
+                setPreviewMobileOutcome("none");
+                setPreviewDefensePending((v) => !v);
+              }}
               className="px-2.5 py-1 rounded-lg bg-purple-950/90 hover:bg-purple-900 border border-purple-400/60 text-amber-100 font-bold text-[11px] transition"
             >
-              🛡️ 방어 팝업 테스트
+              🛡️ 방어 팝업
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewDefensePending(false);
+                setPreviewMobileOutcome((v) => (v === "heroes" ? "none" : "heroes"));
+              }}
+              className="px-2.5 py-1 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-100 font-bold text-[11px] transition"
+            >
+              🏆 승리 팝업
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewDefensePending(false);
+                setPreviewMobileOutcome((v) => (v === "overlord" ? "none" : "overlord"));
+              }}
+              className="px-2.5 py-1 rounded-lg bg-rose-950/90 hover:bg-rose-900 border border-rose-400/60 text-rose-100 font-bold text-[11px] transition"
+            >
+              💀 패배 팝업
             </button>
           </div>
           <div className="w-[390px] max-w-full rounded-[32px] border-4 border-amber-900/60 overflow-hidden shadow-2xl">
             <MobilePlayerView
+              key={`mobile-${previewMobileOutcome}`}
               catalog={catalog}
               state={{
                 ...state,
+                ...(previewMobileOutcome !== "none"
+                  ? {
+                      phase: "ended" as const,
+                      winner: previewMobileOutcome,
+                    }
+                  : {}),
                 ...(previewDefensePending
                   ? {
                       defense_pending: {
@@ -411,6 +442,15 @@ export const PreviewPage: React.FC = () => {
                     shop_cards: ["iron_longsword"],
                   },
                 },
+              }}
+              events={[
+                ...MOCK_DATA.snapshot.recent_events,
+                { type: "attack", text: "제인 페어우드가 고블린 궁수 부하를 쓰러뜨렸습니다." },
+                { type: "attack", text: "굶주린 그리스반이 최후의 일격으로 에틴 마울러를 처치했습니다!" },
+              ]}
+              onGoLobby={() => {
+                setPreviewMobileOutcome("none");
+                setView("lobby");
               }}
               sessionId={7}
               heroId={selectedHeroId}
@@ -722,6 +762,7 @@ export const PreviewPage: React.FC = () => {
         <GameOverModal
           catalog={catalog}
           state={endedState}
+          sessionId={7}
           events={[
             ...MOCK_DATA.snapshot.recent_events,
             { type: "attack", text: "제인 페어우드가 고블린 궁수 부하를 원거리 사격으로 쓰러뜨렸습니다." },

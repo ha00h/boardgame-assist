@@ -117,6 +117,10 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
       onAction={handleAction}
       busy={busy}
       error={error}
+      events={snapshot.recent_events}
+      onGoLobby={() => {
+        window.location.hash = "#/";
+      }}
     />
     {combatClash && (
       <CombatClashModal clash={combatClash} onClose={() => setCombatClash(null)} />

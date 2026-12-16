@@ -16,7 +16,7 @@ import {
   Volume2,
   Zap,
 } from "lucide-react";
-import { heroNameKo } from "../lib/gameHelpers";
+import { getPartyName, heroNameKo } from "../lib/gameHelpers";
 import { speakKorean } from "../lib/tts";
 import type { GameEvent, GameState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
@@ -25,6 +25,8 @@ interface GameOverModalProps {
   catalog: StaticCatalog;
   state: GameState;
   events: GameEvent[];
+  sessionId?: number;
+  partyName?: string;
   onGoLobby: () => void;
   onDismiss: () => void;
 }
@@ -72,11 +74,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   catalog,
   state,
   events,
+  sessionId,
+  partyName,
   onGoLobby,
   onDismiss,
 }) => {
   const [copied, setCopied] = useState(false);
   const heroesWon = state.winner === "heroes";
+  const resolvedPartyName = partyName?.trim() || getPartyName(sessionId);
   const heroes = Object.values(state.heroes);
   const epilogue = heroesWon ? EPILOGUE_VICTORY : EPILOGUE_DEFEAT;
 
@@ -105,7 +110,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   const buildPlayLogMarkdown = () => {
     const dateStr = new Date().toISOString().slice(0, 10);
-    const resultLabel = heroesWon ? "원정대 승리 🏆" : "어둠의 군주 승리 💀";
+    const resultLabel = heroesWon ? `${resolvedPartyName} 승리 🏆` : "어둠의 군주 승리 💀";
     const rewardLines = [
       `- 원정대 경험치: 각 영웅 **+${heroXpGain} XP**`,
       `- 어둠의 군주 경험치: **+${overlordXpGain} XP**`,
@@ -193,7 +198,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 프롤로그 · 첫 피 (First Blood) 결산
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold font-fantasy text-amber-50 leading-tight">
-                {heroesWon ? "원정대 승리!" : "어둠의 군주 승리!"}
+                {heroesWon ? `${resolvedPartyName} 승리!` : "어둠의 군주 승리!"}
               </h2>
             </div>
           </div>

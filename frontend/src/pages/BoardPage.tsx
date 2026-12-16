@@ -201,6 +201,14 @@ export const BoardPage: React.FC = () => {
     setError(null);
     try {
       const snap = await api.createSession(party, Math.floor(Math.random() * 10000));
+      try {
+        const pendingName = localStorage.getItem("party-name-pending");
+        if (pendingName && pendingName.trim()) {
+          localStorage.setItem(`party-name-${snap.session_id}`, pendingName.trim());
+        }
+      } catch {
+        // ignore
+      }
       setSnapshot(snap);
       setDecisions([]);
       setOverlordBanner(null);
@@ -625,6 +633,7 @@ export const BoardPage: React.FC = () => {
           catalog={catalog}
           state={state}
           events={snapshot.recent_events}
+          sessionId={snapshot.session_id}
           onGoLobby={() => {
             setShowGameOver(false);
             setSnapshot(null);

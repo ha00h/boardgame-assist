@@ -76,6 +76,21 @@ export function monsterShortKo(monster: MonsterState): string {
   return monster.rank === "master" ? `${base}★` : base;
 }
 
+/** 세션에 저장된 원정대 이름 조회 (없으면 기본값 반환) */
+export function getPartyName(sessionId?: number | null, fallback = "원정대"): string {
+  try {
+    if (sessionId !== undefined && sessionId !== null) {
+      const saved = localStorage.getItem(`party-name-${sessionId}`);
+      if (saved && saved.trim()) return saved.trim();
+    }
+    const pending = localStorage.getItem("party-name-pending");
+    if (pending && pending.trim()) return pending.trim();
+  } catch {
+    // localStorage 미지원 환경 무시
+  }
+  return fallback;
+}
+
 /** 상태이상 한글 이름 */
 export function conditionNameKo(catalog: StaticCatalog, condId: string): string {
   return catalog.conditions[condId]?.name_ko || condId;

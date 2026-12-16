@@ -4,6 +4,7 @@ import {
   Heart,
   RotateCcw,
   Skull,
+  Trophy,
   Users,
   Wifi,
   WifiOff,
@@ -12,13 +13,14 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { heroNameKo, heroShortKo, type ReachableTarget } from "../lib/gameHelpers";
-import type { GameState, StaticCatalog } from "../lib/types";
+import type { GameEvent, GameState, StaticCatalog } from "../lib/types";
 import { BoardGrid } from "./BoardGrid";
 import { ContextRuleChatDrawer } from "./ContextRuleChatDrawer";
 import { DefenseRollModal, type DefensePendingInfo } from "./DefenseRollModal";
 import { HeroPortrait } from "./HeroPortrait";
 import { PlayerCharacterCard } from "./PlayerCharacterCard";
 import { PlayerCommandBar } from "./PlayerCommandBar";
+import { PlayerGameOverModal } from "./PlayerGameOverModal";
 
 export interface MobilePlayerViewProps {
   catalog: StaticCatalog;
@@ -37,6 +39,8 @@ export interface MobilePlayerViewProps {
   onAction: (action: Record<string, unknown>) => Promise<void>;
   busy: boolean;
   error?: string | null;
+  events?: GameEvent[];
+  onGoLobby?: () => void;
   /** 미리보기 프레임 내부용 레이아웃 */
   framed?: boolean;
   /** auto: 화면 크기에 따라 자동 전환 / mobile: 1단 모바일 고정 / tablet: 2단 태블릿 고정 */
@@ -63,6 +67,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
   isPreview = false,
 }) => {
   const [mapZoom, setMapZoom] = useState(1);
+  const [dismissedGameOver, setDismissedGameOver] = useState(false);
   const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
   const myHero = state.heroes[heroId];
   const isMyTurn = state.phase === "hero_turn" && state.active === heroId;
@@ -234,11 +239,21 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
         </div>
 
         <div className="flex flex-col items-end gap-0.5 shrink-0">
-          <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${phaseBadgeClass}`}
-          >
-            {phaseLabel}
-          </span>
+          {state.phase === "ended" && dismissedGameOver ? (
+            <button
+              type="button"
+              onClick={() => setDismissedGameOver(false)}
+              className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-900/90 hover:bg-amber-800 text-amber-100 border-amber-400/70 flex items-center gap-1"
+            >
+              <Trophy className="w-3 h-3 text-amber-300" /> 결산 보기
+            </button>
+          ) : (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${phaseBadgeClass}`}
+            >
+              {phaseLabel}
+            </span>
+          )}
           <span
             className={`text-[10px] flex items-center gap-1 ${
               connected ? "text-emerald-400" : "text-stone-400"
@@ -428,6 +443,18 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
           )}
         </section>
       </div>
+
+      {/* 게임 종료 시 플레이어 전용 승/패 화면 표시 (닫기로 페이지 종료) */}
+      {state.phase === "ended" && myHero && !dismissedGameOver && (
+        <PlayerGameOverModal
+          catalog={catalog}
+          state={state}
+          hero={myHero}
+          sessionId={sessionId}
+          framed={framed}
+          onDismiss={() => setDismissedGameOver(true)}
+        />
+      )}
 
       {/* 왼쪽 하단 Floating Button + 전황 연동 간이 룰 대화창 */}
       <ContextRuleChatDrawer

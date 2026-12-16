@@ -163,3 +163,6 @@
   - `#/preview` → `8. 모바일 뷰`에 **`🛡️ 방어 팝업 테스트`** 버튼 추가.
 - **공용 화면 전투 팝업 누락 버그 수정 (`CombatClashModal.tsx`, `BoardPage.tsx`)**:
   - 고블린 궁수처럼 일격에 처치된 몬스터는 공격 직후 WebSocket `msg.state.monsters`에서 이미 삭제되어 `buildCombatClashFromAction`이 `null`을 반환하던 문제를 수정(`prevStateRef` 직전 상태 조회 + ID 한글명 추론 폴백 + `msg.new_events`만 필터링).
+- **플레이어 전용 승/패 종료 팝업(`PlayerGameOverModal.tsx`) & 원정대 이름 연동**:
+  - 공용 보드 결산서(`GameOverModal`)와 분리해 플레이어 폰/태블릿에서는 내 영웅 최종 결과만 깔끔하게 보여주고 **`닫기`** 클릭 시 탭 종료(`window.close()` + 차단 시 종료 안내 화면) 처리.
+  - `getPartyName(sessionId)` 헬퍼를 추가해 로비에서 설정한 **원정대 이름**이 공용 결산(`GameOverModal`)과 플레이어 종료 팝업(`PlayerGameOverModal`) 모두에 **`{원정대 이름} 승리!`**로 표시되도록 연동 (`#/preview` 8번에 `🏆 승리 팝업` / `💀 패배 팝업` 테스트 버튼 추가).
