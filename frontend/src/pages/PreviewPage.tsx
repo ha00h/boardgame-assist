@@ -122,6 +122,7 @@ export const PreviewPage: React.FC = () => {
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [directControlOpen, setDirectControlOpen] = useState(false);
   const [combatClash, setCombatClash] = useState<CombatClashData | null>(null);
+  const [previewDefensePending, setPreviewDefensePending] = useState<boolean>(false);
   const [overlordBusy, setOverlordBusy] = useState(false);
   const [previewDecisions, setPreviewDecisions] = useState<OverlordDecision[]>(SAMPLE_DECISIONS);
   const [bannerInfo, setBannerInfo] = useState({
@@ -250,6 +251,18 @@ export const PreviewPage: React.FC = () => {
         return;
       }
     }
+    if (type === "defense_roll") {
+      setPreviewDefensePending(false);
+      const dice = Array.isArray(action.dice)
+        ? (action.dice as Array<{ die: string; face: number }>)
+        : [];
+      const shield = dice.reduce((sum, d) => {
+        const f = catalog.dice[d.die]?.faces.find((x) => x.face === d.face);
+        return sum + (f?.shield || 0);
+      }, 0);
+      showToast(`방어 주사위 제출 완료! (총 방어 🛡${shield})`);
+      return;
+    }
     showToast(`미리보기 모드입니다 (${type} 동작 시뮬레이션)`);
   };
 
@@ -360,15 +373,36 @@ export const PreviewPage: React.FC = () => {
       {/* VIEW 8: 모바일 플레이어 뷰 (390px 스마트폰 프레임 시뮬레이션) */}
       {view === "mobile_player" && (
         <div className="flex-1 flex flex-col items-center justify-start py-6 px-3 gap-3">
-          <div className="text-xs text-amber-200/75 flex items-center gap-1.5">
-            <Smartphone className="w-4 h-4 text-amber-400" />
-            모바일 QR 플레이어 뷰 미리보기 (390px 아이폰 너비)
+          <div className="text-xs text-amber-200/75 flex flex-wrap items-center justify-center gap-2">
+            <span className="flex items-center gap-1.5">
+              <Smartphone className="w-4 h-4 text-amber-400" />
+              모바일 QR 플레이어 뷰 미리보기 (390px 아이폰 너비)
+            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewDefensePending((v) => !v)}
+              className="px-2.5 py-1 rounded-lg bg-purple-950/90 hover:bg-purple-900 border border-purple-400/60 text-amber-100 font-bold text-[11px] transition"
+            >
+              🛡️ 방어 팝업 테스트
+            </button>
           </div>
           <div className="w-[390px] max-w-full rounded-[32px] border-4 border-amber-900/60 overflow-hidden shadow-2xl">
             <MobilePlayerView
               catalog={catalog}
               state={{
                 ...state,
+                ...(previewDefensePending
+                  ? {
+                      defense_pending: {
+                        attacker: "goblin_archer_4",
+                        target: selectedHeroId,
+                        attack_dice: [
+                          { die: "blue", face: 4 },
+                          { die: "yellow", face: 5 },
+                        ],
+                      },
+                    }
+                  : {}),
                 heroes: {
                   ...state.heroes,
                   [selectedHeroId]: {

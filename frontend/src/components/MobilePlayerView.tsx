@@ -3,7 +3,6 @@ import {
   Crown,
   Heart,
   RotateCcw,
-  Shield,
   Skull,
   Users,
   Wifi,
@@ -16,6 +15,7 @@ import { heroNameKo, heroShortKo, type ReachableTarget } from "../lib/gameHelper
 import type { GameState, StaticCatalog } from "../lib/types";
 import { BoardGrid } from "./BoardGrid";
 import { ContextRuleChatDrawer } from "./ContextRuleChatDrawer";
+import { DefenseRollModal, type DefensePendingInfo } from "./DefenseRollModal";
 import { HeroPortrait } from "./HeroPortrait";
 import { PlayerCharacterCard } from "./PlayerCharacterCard";
 import { PlayerCommandBar } from "./PlayerCommandBar";
@@ -164,7 +164,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
 
   const doneSet = new Set(state.done_heroes || []);
   const defensePending = (
-    state as unknown as { defense_pending?: { target?: string } | null }
+    state as unknown as { defense_pending?: DefensePendingInfo | null }
   ).defense_pending;
 
   return (
@@ -250,31 +250,22 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
         </div>
       </header>
 
-      {/* 몬스터 공격 시 방어 주사위 대기 배너 */}
+      {/* 몬스터 공격 시 방어 주사위 팝업 (랜덤으로 하기 / 수동 입력) */}
       {defensePending?.target === myHero?.id && myHero && (
-        <div className="shrink-0 z-30 mx-2.5 mt-2 rounded-xl bg-gradient-to-r from-purple-950/90 via-stone-900 to-amber-950/85 border border-amber-400/60 px-3 py-2 flex items-center justify-between gap-2 text-xs shadow-lg">
-          <div className="flex items-center gap-2 text-amber-100 font-semibold">
-            <Shield className="w-4 h-4 text-amber-300 shrink-0" />
-            <span>몬스터가 공격했습니다! 방어 주사위를 굴려 주세요.</span>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              onAction({
-                type: "defense_roll",
-                hero: myHero.id,
-                dice: (myHero.defense || []).map((c) => ({
-                  die: c,
-                  face: Math.floor(Math.random() * 6) + 1,
-                })),
-              })
-            }
-            className="shrink-0 px-3 py-1.5 rounded-lg bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-300/60 text-amber-50 font-bold text-xs font-fantasy shadow"
-          >
-            방어 굴리기
-          </button>
-        </div>
+        <DefenseRollModal
+          catalog={catalog}
+          state={state}
+          hero={myHero}
+          pending={defensePending}
+          busy={busy}
+          onSubmit={async (dice) => {
+            await onAction({
+              type: "defense_roll",
+              hero: myHero.id,
+              dice,
+            });
+          }}
+        />
       )}
 
       {/* 본문 */}
