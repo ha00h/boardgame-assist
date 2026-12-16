@@ -763,6 +763,7 @@ export const PreviewPage: React.FC = () => {
           catalog={catalog}
           state={endedState}
           sessionId={7}
+          isPreview
           events={[
             ...MOCK_DATA.snapshot.recent_events,
             { type: "attack", text: "제인 페어우드가 고블린 궁수 부하를 원거리 사격으로 쓰러뜨렸습니다." },

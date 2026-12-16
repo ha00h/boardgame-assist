@@ -342,10 +342,17 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
         {/* STEP 0: 새 모험 vs 이어하기 (영웅 선택 화면과 동일한 고정 높이) */}
         {step === "entry" && (
           <div className="grid md:grid-cols-2 gap-5 lg:h-[580px]">
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => setStep("party")}
-              className="rpg-panel rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 hover:border-amber-400/70 transition group h-full"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setStep("party");
+                }
+              }}
+              className="rpg-panel rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 hover:border-amber-400/70 transition group h-full cursor-pointer"
             >
               <div className="space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-b from-amber-600/80 to-amber-950 border border-amber-400/60 flex items-center justify-center group-hover:scale-105 transition">
@@ -379,7 +386,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 <span>원정대 편성으로 이동</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition" />
               </div>
-            </button>
+            </div>
 
             <section className="rpg-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4 h-full overflow-hidden">
               <div className="space-y-3 flex-1 min-h-0 flex flex-col">

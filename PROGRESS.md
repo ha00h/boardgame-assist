@@ -166,3 +166,8 @@
 - **플레이어 전용 승/패 종료 팝업(`PlayerGameOverModal.tsx`) & 원정대 이름 연동**:
   - 공용 보드 결산서(`GameOverModal`)와 분리해 플레이어 폰/태블릿에서는 내 영웅 최종 결과만 깔끔하게 보여주고 **`닫기`** 클릭 시 탭 종료(`window.close()` + 차단 시 종료 안내 화면) 처리.
   - `getPartyName(sessionId)` 헬퍼를 추가해 로비에서 설정한 **원정대 이름**이 공용 결산(`GameOverModal`)과 플레이어 종료 팝업(`PlayerGameOverModal`) 모두에 **`{원정대 이름} 승리!`**로 표시되도록 연동 (`#/preview` 8번에 `🏆 승리 팝업` / `💀 패배 팝업` 테스트 버튼 추가).
+- **공용 화면 Notion 여행기 QR 연동 · 콘솔 경고 제거 · README 최신화 & 라이브 스모크 테스트**:
+  - `api.ts` · `GameOverModal.tsx` · `PreviewPage.tsx`: 공용 보드 종료 모달에 `POST /api/sessions/{id}/play-log/finalize`를 호출하는 **`Notion 여행기 QR`** 버튼 및 QR 카드(`QRCodeSVG` + `"Notion 여행기 열기"` 링크, 프리뷰는 `플레이 일지` 페이지 연결) 추가.
+  - `LobbyView.tsx`: `"새 모험 시작하기"` 카드 래퍼를 `<div role="button">`으로 변경해 `<button>` 중첩 React 콘솔 경고 제거.
+  - `README.md`: MVP 최종 구조·실행법·`pytest 206 passed`·PoC-3/4/6 결과·폴더 트리로 전면 갱신.
+  - 브라우저 E2E 스모크 테스트: 프리뷰(`#/preview`) 콘솔 에러·경고 0건, 라이브(`#/` + `8001` 백엔드) 세션 `#30` 생성 → 공용 보드 WebSocket `동기화` 정상 확인.

@@ -49,4 +49,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ question }),
     }),
+  finalizePlayLog: (sessionId: number) =>
+    request<{
+      markdown: string;
+      polished?: boolean;
+      notion?: { uploaded: boolean; url?: string; page_id?: string; reason?: string };
+    }>(`/api/sessions/${sessionId}/play-log/finalize`, {
+      method: "POST",
+    }),
 };

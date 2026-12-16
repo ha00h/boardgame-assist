@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import {
   Award,
   Backpack,
@@ -7,7 +8,10 @@ import {
   Compass,
   Copy,
   Crown,
+  ExternalLink,
   Heart,
+  Loader2,
+  QrCode,
   ScrollText,
   Skull,
   Sparkles,
@@ -16,6 +20,7 @@ import {
   Volume2,
   Zap,
 } from "lucide-react";
+import { api } from "../lib/api";
 import { getPartyName, heroNameKo } from "../lib/gameHelpers";
 import { speakKorean } from "../lib/tts";
 import type { GameEvent, GameState, StaticCatalog } from "../lib/types";
@@ -27,6 +32,7 @@ interface GameOverModalProps {
   events: GameEvent[];
   sessionId?: number;
   partyName?: string;
+  isPreview?: boolean;
   onGoLobby: () => void;
   onDismiss: () => void;
 }
@@ -76,13 +82,42 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   events,
   sessionId,
   partyName,
+  isPreview = false,
   onGoLobby,
   onDismiss,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [notionLoading, setNotionLoading] = useState(false);
+  const [notionUrl, setNotionUrl] = useState<string | null>(null);
+  const [notionError, setNotionError] = useState<string | null>(null);
   const heroesWon = state.winner === "heroes";
   const resolvedPartyName = partyName?.trim() || getPartyName(sessionId);
   const heroes = Object.values(state.heroes);
+
+  const handlePublishNotionPlayLog = async () => {
+    if (notionLoading) return;
+    setNotionLoading(true);
+    setNotionError(null);
+    try {
+      if (isPreview || !sessionId) {
+        await new Promise((r) => setTimeout(r, 350));
+        setNotionUrl("https://app.notion.com/p/4373854738fa81228d97ec129fd29c06");
+        return;
+      }
+      const res = await api.finalizePlayLog(sessionId);
+      if (res.notion?.uploaded && res.notion.url) {
+        setNotionUrl(res.notion.url);
+      } else {
+        setNotionError(
+          res.notion?.reason || "Notion 자동 업로드 설정(NOTION_TOKEN)을 확인해 주세요."
+        );
+      }
+    } catch (e) {
+      setNotionError(e instanceof Error ? e.message : "Notion 여행기 업로드에 실패했습니다.");
+    } finally {
+      setNotionLoading(false);
+    }
+  };
   const epilogue = heroesWon ? EPILOGUE_VICTORY : EPILOGUE_DEFEAT;
 
   const heroXpGain = 1;
@@ -385,32 +420,82 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </div>
           </div>
 
-          {/* 전투 하이라이트 연대기 + Notion 플레이 일지 복사 */}
-          <div className="rounded-xl rpg-card p-3 space-y-2">
+          {/* 전투 하이라이트 연대기 + Notion 여행기 QR & 일지 복사 */}
+          <div className="rounded-xl rpg-card p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-amber-200 font-fantasy flex items-center gap-1.5">
-                <ScrollText className="w-4 h-4 text-amber-400" /> 모험 연대기 하이라이트
+                <ScrollText className="w-4 h-4 text-amber-400" /> 모험 연대기 · Notion 여행기
               </span>
-              <button
-                type="button"
-                onClick={handleCopyPlayLog}
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition ${
-                  copied
-                    ? "bg-emerald-900/90 border-emerald-400/70 text-emerald-100"
-                    : "bg-stone-900 hover:bg-stone-800 border-amber-700/60 text-amber-200"
-                }`}
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" /> Notion용 일지 복사 완료!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> 플레이 일지 복사 (Notion)
-                  </>
-                )}
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={notionLoading}
+                  onClick={handlePublishNotionPlayLog}
+                  className="px-2.5 py-1 rounded-lg bg-gradient-to-b from-amber-600 to-amber-800 hover:from-amber-500 hover:to-amber-700 border border-amber-300/60 disabled:opacity-50 text-[11px] font-bold text-amber-50 flex items-center gap-1.5 shadow transition"
+                >
+                  {notionLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> 여행기 생성 중...
+                    </>
+                  ) : (
+                    <>
+                      <QrCode className="w-3.5 h-3.5" /> Notion 여행기 QR
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyPlayLog}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition ${
+                    copied
+                      ? "bg-emerald-900/90 border-emerald-400/70 text-emerald-100"
+                      : "bg-stone-900 hover:bg-stone-800 border-amber-700/60 text-amber-200"
+                  }`}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> 복사 완료!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> 마크다운 복사
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
+
+            {/* Notion 여행기 QR 카드 */}
+            {notionUrl && (
+              <div className="rounded-xl bg-stone-950/90 border border-amber-400/55 p-3 flex flex-col sm:flex-row items-center gap-3">
+                <div className="bg-amber-50 p-2 rounded-xl border border-amber-300/70 shadow shrink-0">
+                  <QRCodeSVG value={notionUrl} size={104} bgColor="#fffbeb" fgColor="#1c1917" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1 text-center sm:text-left">
+                  <div className="text-xs font-bold text-amber-100 font-fantasy">
+                    오늘의 모험 여행기가 Notion에 기록되었습니다!
+                  </div>
+                  <p className="text-[11px] text-stone-300 leading-relaxed">
+                    테이블의 원정대원들이 스마트폰으로 QR 코드를 스캔하면 오늘의 여행기를 바로 읽을 수 있습니다.
+                  </p>
+                  <a
+                    href={notionUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 underline"
+                  >
+                    Notion 여행기 열기 <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {notionError && (
+              <div className="rounded-lg bg-rose-950/75 border border-rose-700/70 px-2.5 py-1.5 text-[11px] text-rose-200">
+                {notionError} (우측 <b>마크다운 복사</b>로 바로 붙여넣을 수 있습니다.)
+              </div>
+            )}
+
             <div className="space-y-1 max-h-24 overflow-y-auto pr-1 text-xs text-stone-300">
               {highlights.length > 0 ? (
                 highlights.map((ev, i) => (
