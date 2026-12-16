@@ -116,8 +116,9 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
   const featName =
     staticHero?.heroic_feat_ko || HERO_FEAT_KO[hero.id] || "영웅 위업";
   const featUsed = Boolean((hero as unknown as { heroic_feat_used?: boolean }).heroic_feat_used);
-  const skillName =
-    staticClass?.starting_skills?.[0]?.name_ko || `${staticClass?.name_ko || "직업"} 기본 기술`;
+  const skillObj = staticClass?.starting_skills?.[0];
+  const skillName = skillObj?.name_ko || `${staticClass?.name_ko || "직업"} 기본 기술`;
+  const skillId = skillObj?.id || "";
 
   const equippedList = useMemo(
     () =>
@@ -202,9 +203,9 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
 
   if (panel === "inventory") {
     return (
-      <div className="rpg-panel rounded-2xl p-3 space-y-2.5 border border-amber-600/50">
+      <div className="rpg-panel rounded-2xl p-3 h-[248px] flex flex-col gap-2.5 border border-amber-600/50 overflow-hidden">
         {/* 인벤토리 헤더 (캐릭터 정보로 복귀) */}
-        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-amber-900/45">
+        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-amber-900/45">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200 font-fantasy">
             <Backpack className="w-4 h-4 text-amber-400" />
             <span>인벤토리</span>
@@ -222,14 +223,14 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
         </div>
 
         {/* 좌: 착용 아이템 / 우: 소지 아이템 */}
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex-1 min-h-0 grid grid-cols-2 gap-2.5">
           {/* 왼쪽: 착용 아이템 */}
-          <div className="rounded-xl bg-stone-950/75 border border-amber-900/40 p-2 space-y-1.5">
-            <div className="text-[11px] font-bold text-amber-300/90 flex items-center gap-1 font-fantasy">
+          <div className="rounded-xl bg-stone-950/75 border border-amber-900/40 p-2 flex flex-col gap-1.5 min-h-0">
+            <div className="shrink-0 text-[11px] font-bold text-amber-300/90 flex items-center gap-1 font-fantasy">
               <Swords className="w-3 h-3" /> 착용 아이템
             </div>
             {equippedList.length > 0 ? (
-              <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-0.5">
+              <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto pr-0.5">
                 {equippedList.map((eq) => (
                   <div
                     key={eq.id}
@@ -258,12 +259,12 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
           </div>
 
           {/* 오른쪽: 소지 아이템 (착용 가능 → 착용 / 사용 가능 → 사용) */}
-          <div className="rounded-xl bg-stone-950/75 border border-amber-900/40 p-2 space-y-1.5">
-            <div className="text-[11px] font-bold text-emerald-300/90 flex items-center gap-1 font-fantasy">
+          <div className="rounded-xl bg-stone-950/75 border border-amber-900/40 p-2 flex flex-col gap-1.5 min-h-0">
+            <div className="shrink-0 text-[11px] font-bold text-emerald-300/90 flex items-center gap-1 font-fantasy">
               <Backpack className="w-3 h-3" /> 소지 아이템
             </div>
             {bagEquipList.length > 0 || usableSearchList.length > 0 ? (
-              <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-0.5">
+              <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto pr-0.5">
                 {bagEquipList.map((item) => (
                   <div
                     key={`bag-${item.id}`}
@@ -321,12 +322,12 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
     );
   }
 
-  // 기본 뷰: 2단 게임 카드형 캐릭터 정보창
+  // 기본 뷰: 인벤토리와 동일한 고정 높이(h-[248px]) 2단 게임 카드형 캐릭터 정보창
   return (
-    <div className="rpg-panel rounded-2xl p-3 border border-amber-600/50 space-y-2">
-      <div className="grid grid-cols-[1.05fr_1fr] gap-2.5">
+    <div className="rpg-panel rounded-2xl p-3 h-[248px] flex flex-col justify-between border border-amber-600/50 overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-[1.02fr_1fr] gap-2.5">
         {/* 왼쪽 컬럼: 초상화·이름·이동력·생명력·피로도·방어주사위·피로 이동 */}
-        <div className="space-y-2 pr-2 border-r border-amber-900/40">
+        <div className="flex flex-col justify-between pr-2 border-r border-amber-900/40">
           <div className="flex items-center gap-2">
             <HeroPortrait heroId={hero.id} className="w-10 h-10 shrink-0" />
             <div className="min-w-0">
@@ -344,7 +345,7 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
           </div>
 
           {/* 핵심 수치 3줄 */}
-          <div className="space-y-1 text-[11px]">
+          <div className="space-y-1.5 text-[11px]">
             <div className="flex items-center justify-between">
               <span className="text-rose-300 flex items-center gap-1 font-semibold">
                 <Heart className="w-3 h-3" /> 생명력
@@ -373,16 +374,16 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
             type="button"
             disabled={busy || !isMyTurn || hero.knocked_out || hero.fatigue >= hero.stamina}
             onClick={() => onAction({ type: "gain_movement", actor: hero.id, fatigue: 1 })}
-            className="w-full py-1.5 px-2 rounded-lg bg-stone-900/95 hover:bg-stone-800 border border-amber-800/60 disabled:opacity-40 text-[11px] font-bold text-amber-200 transition"
+            className="w-full py-2 px-2 rounded-xl bg-stone-900/95 hover:bg-stone-800 border border-amber-800/60 disabled:opacity-40 text-[11px] font-bold text-amber-200 transition"
           >
             +1 이동 (피로 ⚡1)
           </button>
         </div>
 
-        {/* 오른쪽 컬럼: 4대 스탯 + 위업 + 스킬 + 인벤토리 보기 버튼 */}
-        <div className="flex flex-col justify-between gap-2">
+        {/* 오른쪽 컬럼: 4대 스탯 + 위업 버튼 + 스킬 버튼 + 인벤토리 보기 버튼 */}
+        <div className="flex flex-col justify-between gap-1.5 min-w-0">
           {/* 4대 스탯 (2×2) */}
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] bg-stone-950/75 border border-amber-900/35 rounded-lg px-2 py-1.5">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] bg-stone-950/75 border border-amber-900/35 rounded-lg px-2 py-1.5">
             <div className="flex items-center justify-between">
               <span className="text-stone-300 flex items-center gap-1">
                 <Swords className="w-3 h-3 text-amber-400" /> 힘
@@ -409,8 +410,8 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
             </div>
           </div>
 
-          {/* 위업(클릭 사용 가능) & 스킬 */}
-          <div className="space-y-1 text-[11px]">
+          {/* 위업 & 스킬 — 터치하기 편한 전용 액션 버튼 */}
+          <div className="space-y-1.5">
             <button
               type="button"
               disabled={busy || !isMyTurn || featUsed || hero.knocked_out}
@@ -426,26 +427,45 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
                   },
                 })
               }
-              title="내 차례에 1회 영웅 위업을 발동합니다"
-              className="w-full text-left flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-amber-950/60 disabled:opacity-60 transition"
+              title={`영웅 위업: ${featName}`}
+              className="w-full py-1.5 px-2 rounded-lg bg-gradient-to-r from-violet-950/90 to-stone-900 hover:from-violet-900 hover:to-stone-800 border border-violet-500/55 disabled:opacity-45 flex items-center justify-between gap-1.5 text-[11px] transition shadow-sm"
             >
-              <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="truncate text-amber-100 font-semibold">
-                위업: {featName}
+              <span className="flex items-center gap-1 min-w-0">
+                <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span className="truncate font-bold text-amber-50">위업 · {featName}</span>
               </span>
               <span
-                className={`ml-auto shrink-0 text-[9px] font-bold ${
-                  featUsed ? "text-stone-500" : "text-emerald-300"
+                className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                  featUsed
+                    ? "bg-stone-800 text-stone-400"
+                    : "bg-violet-700/90 text-amber-100"
                 }`}
               >
-                {featUsed ? "사용됨" : "가능"}
+                {featUsed ? "완료" : "사용"}
               </span>
             </button>
 
-            <div className="flex items-center gap-1 px-1.5 py-0.5 text-amber-200/90">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span className="truncate">스킬: {skillName}</span>
-            </div>
+            <button
+              type="button"
+              disabled={busy || !isMyTurn || !skillId || hero.knocked_out}
+              onClick={() =>
+                onAction({
+                  type: "use_skill",
+                  hero: hero.id,
+                  skill_id: skillId,
+                })
+              }
+              title={`직업 스킬: ${skillName}`}
+              className="w-full py-1.5 px-2 rounded-lg bg-gradient-to-r from-emerald-950/85 to-stone-900 hover:from-emerald-900/90 hover:to-stone-800 border border-emerald-500/45 disabled:opacity-45 flex items-center justify-between gap-1.5 text-[11px] transition shadow-sm"
+            >
+              <span className="flex items-center gap-1 min-w-0">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                <span className="truncate font-bold text-emerald-50">스킬 · {skillName}</span>
+              </span>
+              <span className="shrink-0 px-1.5 py-0.5 rounded bg-emerald-800/90 text-emerald-100 text-[9px] font-bold">
+                발동
+              </span>
+            </button>
           </div>
 
           {/* 인벤토리 보기 전환 버튼 */}
@@ -472,7 +492,7 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
 
       {/* 상태이상이 있을 때만 컴팩트 배지 줄 표시 */}
       {hero.conditions.length > 0 && (
-        <div className="flex flex-wrap gap-1 pt-1.5 border-t border-amber-900/35">
+        <div className="shrink-0 flex flex-wrap gap-1 pt-1 border-t border-amber-900/35">
           {hero.conditions.map((c) => (
             <span
               key={c}

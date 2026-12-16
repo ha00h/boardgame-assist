@@ -147,8 +147,8 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
   const mapSectionClass = isTabletForced
     ? "h-full rounded-2xl border"
     : isMobileForced
-      ? "h-[285px] border-b"
-      : "h-[38vh] min-h-[240px] max-h-[360px] border-b md:h-full md:max-h-none md:rounded-2xl md:border";
+      ? "h-[255px] border-b"
+      : "h-[36vh] min-h-[230px] max-h-[340px] border-b md:h-full md:max-h-none md:rounded-2xl md:border";
 
   const sheetSectionClass = isTabletForced
     ? "p-0 pb-6"
