@@ -593,7 +593,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             </button>
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !(state.search_tokens || []).some((t: any) => hero.position && Math.max(Math.abs(t.pos[0]-hero.position[0]), Math.abs(t.pos[1]-hero.position[1])) <= 1)}
               onClick={() => {
                 const tok = (state.search_tokens || []).find(
                   (t: any) => hero.position && Math.max(Math.abs(t.pos[0]-hero.position[0]), Math.abs(t.pos[1]-hero.position[1])) <= 1
