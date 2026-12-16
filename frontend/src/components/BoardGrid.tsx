@@ -610,6 +610,22 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               {attackLos.losLines.map((line) => {
                 const mx = (line.from[0] + line.to[0]) / 2;
                 const my = (line.from[1] + line.to[1]) / 2;
+                const strokeColor = !line.clear
+                  ? "#94a3b8"
+                  : line.cornerOnly
+                    ? "#fbbf24"
+                    : "#fb7185";
+                const textColor = !line.clear
+                  ? "#cbd5e1"
+                  : line.cornerOnly
+                    ? "#fde68a"
+                    : "#fecdd3";
+                const badgeLabel = !line.clear
+                  ? "시야 차단"
+                  : line.cornerOnly
+                    ? `모서리 · ${line.distance}`
+                    : `거리 ${line.distance}`;
+                const badgeWidth = !line.clear ? 1.16 : line.cornerOnly ? 1.38 : 0.92;
                 return (
                   <g key={line.targetId}>
                     <line
@@ -617,9 +633,9 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       y1={line.from[1]}
                       x2={line.to[0]}
                       y2={line.to[1]}
-                      stroke={line.clear ? "#fb7185" : "#94a3b8"}
-                      strokeWidth={line.clear ? 0.09 : 0.06}
-                      strokeOpacity={line.clear ? 0.92 : 0.55}
+                      stroke={strokeColor}
+                      strokeWidth={line.clear ? (line.cornerOnly ? 0.075 : 0.09) : 0.06}
+                      strokeOpacity={line.clear ? (line.cornerOnly ? 0.85 : 0.92) : 0.55}
                       strokeDasharray={line.clear ? "0.22 0.12" : "0.1 0.14"}
                       strokeLinecap="round"
                     />
@@ -627,30 +643,30 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       cx={line.to[0]}
                       cy={line.to[1]}
                       r={line.clear ? 0.15 : 0.1}
-                      fill={line.clear ? "#fb7185" : "#64748b"}
+                      fill={strokeColor}
                       fillOpacity={0.9}
                     />
                     {!compact && (
                       <g transform={`translate(${mx}, ${my})`}>
                         <rect
-                          x={line.clear ? -0.46 : -0.58}
+                          x={-badgeWidth / 2}
                           y={-0.2}
-                          width={line.clear ? 0.92 : 1.16}
+                          width={badgeWidth}
                           height={0.4}
                           rx={0.14}
                           fill="#120d0a"
                           fillOpacity={0.88}
-                          stroke={line.clear ? "#fb7185" : "#64748b"}
+                          stroke={strokeColor}
                           strokeWidth={0.04}
                         />
                         <text
                           textAnchor="middle"
                           dominantBaseline="central"
-                          fontSize={0.23}
+                          fontSize={0.22}
                           fontWeight={700}
-                          fill={line.clear ? "#fecdd3" : "#cbd5e1"}
+                          fill={textColor}
                         >
-                          {line.clear ? `거리 ${line.distance}` : "시야 차단"}
+                          {badgeLabel}
                         </text>
                       </g>
                     )}

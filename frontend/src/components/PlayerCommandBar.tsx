@@ -12,7 +12,7 @@ import {
   Swords,
   X,
 } from "lucide-react";
-import { heroShortKo, monsterNameKo } from "../lib/gameHelpers";
+import { computeAttackAndLos, heroShortKo, monsterNameKo } from "../lib/gameHelpers";
 import type { DiceFace, GameState, HeroState, StaticCatalog } from "../lib/types";
 
 interface PlayerCommandBarProps {
@@ -67,8 +67,32 @@ export const PlayerCommandBar: React.FC<PlayerCommandBarProps> = ({
   const actionsLeft = state.actions_left ?? 0;
 
   const monsters = Object.values(state.monsters);
-  const targetMonster =
-    (selectedTargetId ? state.monsters[selectedTargetId] : null) || monsters[0] || null;
+  // 지도에서 명시적으로 선택한 대상만 사용 (미선택 시 null)
+  const targetMonster = selectedTargetId ? state.monsters[selectedTargetId] || null : null;
+
+  const attackLos = useMemo(
+    () =>
+      computeAttackAndLos(catalog, state, catalog.map.cells, {
+        kind: "hero",
+        id: hero.id,
+      }),
+    [catalog, state, hero.id]
+  );
+
+  const targetLosLine = useMemo(() => {
+    if (!targetMonster || !attackLos) return null;
+    return attackLos.losLines.find((l) => l.targetId === targetMonster.id) || null;
+  }, [targetMonster, attackLos]);
+
+  // 대상이 사거리 안에 있고 시야선(LOS)이 확보된 경우에만 공격 가능
+  const canAttackTarget = Boolean(targetMonster && targetLosLine?.clear);
+  const attackBlockReason = !targetMonster
+    ? null
+    : !targetLosLine
+      ? "사거리 밖"
+      : !targetLosLine.clear
+        ? "시야 차단"
+        : null;
 
   const weapons = useMemo(() => {
     const cls = catalog.classes.find((c) => c.id === hero.class_id);
@@ -246,15 +270,23 @@ export const PlayerCommandBar: React.FC<PlayerCommandBarProps> = ({
 
           <button
             type="button"
-            disabled={busy || !isMyTurn || !targetMonster || actionsLeft <= 0}
+            disabled={busy || !isMyTurn || !canAttackTarget || actionsLeft <= 0}
             onClick={handleQuickAttack}
-            className="col-span-2 py-2.5 px-3 rounded-xl bg-gradient-to-b from-rose-700 via-rose-800 to-rose-950 hover:from-rose-600 hover:to-rose-900 border border-rose-400/60 disabled:opacity-40 text-sm font-extrabold text-amber-50 flex items-center justify-center gap-2 shadow-lg font-fantasy tracking-wide transition"
+            title={
+              !targetMonster
+                ? "지도에서 공격할 대상을 먼저 선택하세요"
+                : attackBlockReason
+                  ? `${monsterNameKo(targetMonster)} — ${attackBlockReason}`
+                  : `${monsterNameKo(targetMonster)} 공격`
+            }
+            className="col-span-2 py-2.5 px-3 rounded-xl bg-gradient-to-b from-rose-700 via-rose-800 to-rose-950 hover:from-rose-600 hover:to-rose-900 border border-rose-400/60 disabled:opacity-40 text-sm font-extrabold text-amber-50 flex items-center justify-center gap-1.5 shadow-lg font-fantasy tracking-wide transition"
           >
-            <Swords className="w-4 h-4 text-amber-200" />
+            <Swords className="w-4 h-4 text-amber-200 shrink-0" />
             <span>공격</span>
             {targetMonster && (
-              <span className="text-[10px] font-sans font-semibold text-rose-200/90 truncate max-w-[110px]">
-                ({monsterNameKo(targetMonster)})
+              <span className="text-[10px] font-sans font-semibold text-rose-200/90 truncate max-w-[130px]">
+                ({monsterNameKo(targetMonster)}
+                {attackBlockReason ? ` · ${attackBlockReason}` : ""})
               </span>
             )}
           </button>

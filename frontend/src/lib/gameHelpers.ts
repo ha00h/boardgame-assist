@@ -17,6 +17,8 @@ export interface LosLine {
   to: [number, number];
   distance: number;
   clear: boolean;
+  /** 중심선은 벽/피규어에 걸리지만 룰북 모서리-모서리 규칙으로 시야가 열린 경우 */
+  cornerOnly?: boolean;
 }
 
 export interface AttackLosInfo {
@@ -389,71 +391,129 @@ export function getUnitAttackProfile(
   return { attackType: "ranged", maxRange: maxRange > 0 ? maxRange : 6 };
 }
 
-/** Descent 2nd 코너-투-코너 방식 시야선(LOS) 판정: 맵 밖(벽)이나 다른 피규어에 막히면 false. */
-function segmentClear(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  cellMap: Map<string, MapCell>,
-  blockerSet: Set<string>,
-  ignoreKeys: Set<string>
-): boolean {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(8, Math.ceil(dist * 10));
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const px = x1 + (x2 - x1) * t;
-    const py = y1 + (y2 - y1) * t;
-    const cx = Math.floor(px);
-    const cy = Math.floor(py);
-    const key = `${cx},${cy}`;
-    if (!cellMap.has(key)) return false;
-    if (!ignoreKeys.has(key) && blockerSet.has(key)) return false;
+/**
+ * Descent 2nd 룰북 + 백엔드 엔진(grid.py)과 100% 동일한 시야선(LOS) 판정:
+ * - 선분 p→q 와 닫힌 정사각형 [cx, cx+1] × [cy, cy+1] 의 교차 구간 [t0, t1] 계산 (Liang-Barsky)
+ * - 벽/피규어 칸의 내부를 통과하거나 가장자리를 따라가면(t0 < t1) 차단
+ * - 오직 칸의 모서리 한 점(t0 === t1)만 스치는 경우 통과
+ */
+const LOS_EPS = 1e-9;
+
+function clipSegmentBox(
+  px: number,
+  py: number,
+  qx: number,
+  qy: number,
+  cx: number,
+  cy: number
+): [number, number] | null {
+  let t0 = 0;
+  let t1 = 1;
+  const checks: Array<[number, number, number, number]> = [
+    [cx, cx + 1, px, qx - px],
+    [cy, cy + 1, py, qy - py],
+  ];
+  for (const [lo, hi, p0, d] of checks) {
+    if (Math.abs(d) < LOS_EPS) {
+      if (p0 < lo - LOS_EPS || p0 > hi + LOS_EPS) return null;
+      continue;
+    }
+    let ta = (lo - p0) / d;
+    let tb = (hi - p0) / d;
+    if (ta > tb) {
+      const tmp = ta;
+      ta = tb;
+      tb = tmp;
+    }
+    t0 = Math.max(t0, ta);
+    t1 = Math.min(t1, tb);
+    if (t0 > t1 + LOS_EPS) return null;
   }
-  return true;
+  return [t0, t1];
 }
 
-export function hasLineOfSight(
+function isSegmentFreeOfWall(
+  px: number,
+  py: number,
+  qx: number,
+  qy: number,
+  wx: number,
+  wy: number
+): boolean {
+  const hit = clipSegmentBox(px, py, qx, qy, wx, wy);
+  if (!hit) return true;
+  const [t0, t1] = hit;
+  // 한 점만 닿는 경우: 그 점이 벽 칸의 꼭짓점이면 통과
+  if (Math.abs(t1 - t0) < 1e-7) {
+    const ix = px + (qx - px) * t0;
+    const iy = py + (qy - py) * t0;
+    const onXCorner = Math.abs(ix - wx) < 1e-6 || Math.abs(ix - (wx + 1)) < 1e-6;
+    const onYCorner = Math.abs(iy - wy) < 1e-6 || Math.abs(iy - (wy + 1)) < 1e-6;
+    return onXCorner && onYCorner;
+  }
+  return false;
+}
+
+/**
+ * 시야선이 열려 있으면 실제로 통과하는 직선 좌표([from, to])를 반환하고, 막혀 있으면 null을 반환한다.
+ * (백엔드 grid.py의 QuestMap.los_walls + line_of_sight 로직과 동일)
+ */
+export function findClearLosSegment(
   fromCells: [number, number][],
   toCells: [number, number][],
-  cellMap: Map<string, MapCell>,
-  blockerSet: Set<string>
-): boolean {
+  wallCoords: [number, number][]
+): [[number, number], [number, number]] | null {
   const ignoreKeys = new Set<string>([
     ...fromCells.map(([x, y]) => `${x},${y}`),
     ...toCells.map(([x, y]) => `${x},${y}`),
   ]);
-  const offsets: [number, number][] = [
-    [0.08, 0.08],
-    [0.92, 0.08],
-    [0.08, 0.92],
-    [0.92, 0.92],
-    [0.5, 0.5],
-  ];
+  const activeWalls = wallCoords.filter(([wx, wy]) => !ignoreKeys.has(`${wx},${wy}`));
 
+  // 1) 중심-중심 선분이 뚫려 있으면 시각적으로 가장 자연스러운 중심선 우선 사용
+  const fc = centerOfCells(fromCells);
+  const tc = centerOfCells(toCells);
+  if (activeWalls.every(([wx, wy]) => isSegmentFreeOfWall(fc[0], fc[1], tc[0], tc[1], wx, wy))) {
+    return [fc, tc];
+  }
+
+  // 2) 룰북 코너-투-코너 검사 (엔진 grid.py와 동일)
   for (const [fx, fy] of fromCells) {
     for (const [tx, ty] of toCells) {
-      for (const [ox1, oy1] of offsets) {
-        for (const [ox2, oy2] of offsets) {
-          if (
-            segmentClear(
-              fx + ox1,
-              fy + oy1,
-              tx + ox2,
-              ty + oy2,
-              cellMap,
-              blockerSet,
-              ignoreKeys
-            )
-          ) {
-            return true;
+      if (Math.max(Math.abs(fx - tx), Math.abs(fy - ty)) <= 1) {
+        return [
+          [fx + 0.5, fy + 0.5],
+          [tx + 0.5, ty + 0.5],
+        ];
+      }
+      for (const ox1 of [0, 1]) {
+        for (const oy1 of [0, 1]) {
+          for (const ox2 of [0, 1]) {
+            for (const oy2 of [0, 1]) {
+              const px = fx + ox1;
+              const py = fy + oy1;
+              const qx = tx + ox2;
+              const qy = ty + oy2;
+              if (activeWalls.every(([wx, wy]) => isSegmentFreeOfWall(px, py, qx, qy, wx, wy))) {
+                return [
+                  [px, py],
+                  [qx, qy],
+                ];
+              }
+            }
           }
         }
       }
     }
   }
-  return false;
+  return null;
+}
+
+export function hasLineOfSight(
+  fromCells: [number, number][],
+  toCells: [number, number][],
+  wallCoords: [number, number][]
+): boolean {
+  return findClearLosSegment(fromCells, toCells, wallCoords) !== null;
 }
 
 function minChebyshevDist(a: [number, number][], b: [number, number][]): number {
@@ -495,13 +555,28 @@ export function computeAttackAndLos(
     fromCells = m.cells?.length ? m.cells : [m.position];
   }
 
-  const blockerSet = new Set<string>();
+  // 맵 외곽(벽) 칸 + 피규어 점유 칸을 모두 벽 목록으로 구성 (grid.py QuestMap.los_walls와 동일)
+  const wallKeySet = new Set<string>();
+  const wallCoords: [number, number][] = [];
+  const addWall = (x: number, y: number) => {
+    const k = `${x},${y}`;
+    if (!wallKeySet.has(k)) {
+      wallKeySet.add(k);
+      wallCoords.push([x, y]);
+    }
+  };
+
+  for (let y = 0; y < catalog.map.height; y++) {
+    for (let x = 0; x < catalog.map.width; x++) {
+      if (!cellMap.has(`${x},${y}`)) addWall(x, y);
+    }
+  }
   for (const h of Object.values(state.heroes)) {
-    if (h.position && !h.knocked_out) blockerSet.add(`${h.position[0]},${h.position[1]}`);
+    if (h.position && !h.knocked_out) addWall(h.position[0], h.position[1]);
   }
   for (const m of Object.values(state.monsters)) {
     const occ = m.cells?.length ? m.cells : [m.position];
-    for (const [cx, cy] of occ) blockerSet.add(`${cx},${cy}`);
+    for (const [cx, cy] of occ) addWall(cx, cy);
   }
 
   const { attackType, maxRange } = getUnitAttackProfile(catalog, state, unit);
@@ -513,7 +588,7 @@ export function computeAttackAndLos(
     if (ownKeys.has(key)) continue;
     const dist = minChebyshevDist(fromCells, [[c.x, c.y]]);
     if (dist > maxRange) continue;
-    if (dist <= 1 || hasLineOfSight(fromCells, [[c.x, c.y]], cellMap, blockerSet)) {
+    if (dist <= 1 || hasLineOfSight(fromCells, [[c.x, c.y]], wallCoords)) {
       attackableCells.add(key);
     }
   }
@@ -521,20 +596,40 @@ export function computeAttackAndLos(
   const fromCenter = centerOfCells(fromCells);
   const losLines: LosLine[] = [];
 
+  const evalLos = (targetCells: [number, number][], distance: number) => {
+    const toCenter = centerOfCells(targetCells);
+    if (distance <= 1) {
+      return { to: toCenter, clear: true, cornerOnly: false };
+    }
+    const ignoreKeys = new Set<string>([
+      ...fromCells.map(([x, y]) => `${x},${y}`),
+      ...targetCells.map(([x, y]) => `${x},${y}`),
+    ]);
+    const activeWalls = wallCoords.filter(([wx, wy]) => !ignoreKeys.has(`${wx},${wy}`));
+    const centerClear = activeWalls.every(([wx, wy]) =>
+      isSegmentFreeOfWall(fromCenter[0], fromCenter[1], toCenter[0], toCenter[1], wx, wy)
+    );
+    if (centerClear) {
+      return { to: toCenter, clear: true, cornerOnly: false };
+    }
+    const cornerClear = findClearLosSegment(fromCells, targetCells, wallCoords) !== null;
+    return { to: toCenter, clear: cornerClear, cornerOnly: cornerClear };
+  };
+
   if (unit.kind === "hero") {
     for (const m of Object.values(state.monsters)) {
       const targetCells = m.cells?.length ? m.cells : [m.position];
       const distance = minChebyshevDist(fromCells, targetCells);
       if (distance > maxRange) continue;
-      const clear =
-        distance <= 1 || hasLineOfSight(fromCells, targetCells, cellMap, blockerSet);
+      const res = evalLos(targetCells, distance);
       losLines.push({
         targetId: m.id,
         targetName: monsterShortKo(m),
         from: fromCenter,
-        to: centerOfCells(targetCells),
+        to: res.to,
         distance,
-        clear,
+        clear: res.clear,
+        cornerOnly: res.cornerOnly,
       });
     }
   } else {
@@ -543,15 +638,15 @@ export function computeAttackAndLos(
       const targetCells: [number, number][] = [h.position];
       const distance = minChebyshevDist(fromCells, targetCells);
       if (distance > maxRange) continue;
-      const clear =
-        distance <= 1 || hasLineOfSight(fromCells, targetCells, cellMap, blockerSet);
+      const res = evalLos(targetCells, distance);
       losLines.push({
         targetId: h.id,
         targetName: heroShortKo(catalog, h),
         from: fromCenter,
-        to: centerOfCells(targetCells),
+        to: res.to,
         distance,
-        clear,
+        clear: res.clear,
+        cornerOnly: res.cornerOnly,
       });
     }
   }
