@@ -62,22 +62,47 @@ function formatFace(f?: DiceFace): string {
   return parts.length ? parts.join(" ") : "빈눈";
 }
 
+function inferMonsterMetaFromId(targetId: string): { name: string; isMauler: boolean } {
+  const lower = targetId.toLowerCase();
+  if (lower.includes("ettin") || lower.includes("mauler")) {
+    return { name: "에틴 마울러", isMauler: true };
+  }
+  if (lower.includes("goblin")) {
+    return { name: "고블린 궁수", isMauler: false };
+  }
+  if (lower.includes("spider")) {
+    return { name: "동굴 거미", isMauler: false };
+  }
+  return { name: targetId, isMauler: false };
+}
+
 export function buildCombatClashFromAction(
   catalog: StaticCatalog,
   state: GameState,
   action: Record<string, unknown>,
-  aiRolledDefense = true
+  aiRolledDefense = true,
+  prevState?: GameState | null
 ): CombatClashData | null {
   if (action.type !== "attack") return null;
   const actorId = String(action.actor || "");
   const targetId = String(action.target || "");
-  const hero = state.heroes[actorId];
-  const monster = state.monsters[targetId];
-  if (!hero || !monster) return null;
+  const hero = state.heroes[actorId] || prevState?.heroes[actorId];
+  if (!hero) return null;
+
+  // 일격에 처치된 몬스터(예: HP 2 고블린 궁수)는 공격 후 state.monsters에서 이미 삭제되므로 prevState → ID 추론 순으로 조회
+  const monster = state.monsters[targetId] || prevState?.monsters[targetId] || null;
+  const fallbackMeta = inferMonsterMetaFromId(targetId);
 
   const weaponId = String(action.weapon || "");
   const cls = catalog.classes.find((c) => c.id === hero.class_id);
-  const weapon = cls?.starting_equipment.find((e) => e.id === weaponId);
+  const weapon =
+    cls?.starting_equipment.find((e) => e.id === weaponId) ||
+    cls?.starting_equipment.find(
+      (e) =>
+        Boolean(e.id) &&
+        hero.equipment.includes(e.id!) &&
+        (e.attack_type === "melee" || e.attack_type === "ranged")
+    );
 
   const rawAtk = Array.isArray(action.dice)
     ? (action.dice as Array<{ die: string; face: number }>)
@@ -126,9 +151,9 @@ export function buildCombatClashFromAction(
     attackerId: hero.id,
     attackerName: heroNameKo(catalog, hero),
     weaponName: weapon?.name_ko || "기본 무기",
-    targetId: monster.id,
-    targetName: monsterNameKo(monster),
-    targetIsMauler: monster.is_mauler,
+    targetId,
+    targetName: monster ? monsterNameKo(monster) : fallbackMeta.name,
+    targetIsMauler: monster ? monster.is_mauler : fallbackMeta.isMauler,
     attackDice,
     defenseDice,
     miss,

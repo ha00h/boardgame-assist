@@ -161,3 +161,5 @@
   - 기존 상단 배너를 공격용 `CombatClashModal`과 동일한 2단 `공격자(몬스터) VS 방어자(내 영웅)` 팝업으로 통일.
   - **`🎲 랜덤으로 하기`**(0.55초 굴림 연출) 및 **`🛡️ 수동 입력`**(6면 눈 선택) 2가지 방어 방식 지원 + 결과 판정 화면(`최종 피해 / 완전 방어 / 빗나감`)이 닫히지 않고 유지되다가 **`확인`** 클릭 시 적용되도록 개선.
   - `#/preview` → `8. 모바일 뷰`에 **`🛡️ 방어 팝업 테스트`** 버튼 추가.
+- **공용 화면 전투 팝업 누락 버그 수정 (`CombatClashModal.tsx`, `BoardPage.tsx`)**:
+  - 고블린 궁수처럼 일격에 처치된 몬스터는 공격 직후 WebSocket `msg.state.monsters`에서 이미 삭제되어 `buildCombatClashFromAction`이 `null`을 반환하던 문제를 수정(`prevStateRef` 직전 상태 조회 + ID 한글명 추론 폴백 + `msg.new_events`만 필터링).

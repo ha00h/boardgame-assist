@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   ClipboardCheck,
@@ -55,6 +55,10 @@ export const BoardPage: React.FC = () => {
   const [party, setParty] = useState(DEFAULT_PARTY);
 
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
+  const prevStateRef = useRef<SessionSnapshot["state"] | null>(null);
+  useEffect(() => {
+    if (snapshot?.state) prevStateRef.current = snapshot.state;
+  }, [snapshot?.state]);
   const [decisions, setDecisions] = useState<OverlordDecision[]>([]);
   const [overlordBanner, setOverlordBanner] = useState<{
     dialogue: string;
@@ -129,17 +133,32 @@ export const BoardPage: React.FC = () => {
     if (movedEv) {
       setOverlordBanner({ dialogue: movedEv.text || "이동", summary: `이동 경로 ${(movedEv.data as any).path.length}칸` });
     }
-    const attackEv = [...(msg.new_events ?? msg.recent_events ?? [])].reverse().find(
+    const attackEv = [...(msg.new_events ?? [])].reverse().find(
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
     );
     if (attackEv && catalog && msg.state) {
       const d = attackEv.data as any;
-      const clash = buildCombatClashFromAction(catalog, msg.state, {
-        type: "attack", actor: d?.attacker, target: d?.target,
-        dice: d?.attack_dice ?? [], defense: d?.defense_dice ?? [],
-      }, true);
-      if (clash) { setCombatClash(clash); setTimeout(() => setCombatClash(null), 5000); }
-      else setOverlordBanner({ dialogue: attackEv.text || "전투", summary: `주사위 공격 ${d?.damage_total ?? ""} 방어 ${d?.shields ?? ""}` });
+      const clash = buildCombatClashFromAction(
+        catalog,
+        msg.state,
+        {
+          type: "attack",
+          actor: d?.attacker,
+          target: d?.target,
+          dice: d?.attack_dice ?? [],
+          defense: d?.defense_dice ?? [],
+        },
+        true,
+        prevStateRef.current
+      );
+      if (clash) {
+        setCombatClash(clash);
+      } else {
+        setOverlordBanner({
+          dialogue: attackEv.text || "전투",
+          summary: `주사위 공격 ${d?.damage_total ?? ""} 방어 ${d?.shields ?? ""}`,
+        });
+      }
     }
     if (msg.decisions && msg.decisions.length > 0) {
       applyOverlordPresentation(msg.decisions, msg.new_events?.length ?? 0);
