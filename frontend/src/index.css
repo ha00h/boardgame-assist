@@ -64,6 +64,233 @@
   animation: torch-flicker 3.2s ease-in-out infinite;
 }
 
+/* RPG UI 애니메이션 키프레임 */
+@keyframes modal-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dice-tumble {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(6deg);
+  }
+  75% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+}
+
+@keyframes verdict-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hit-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes los-dash {
+  to {
+    stroke-dashoffset: -1.8;
+  }
+}
+
+@keyframes token-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+  }
+}
+
+@keyframes banner-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlord-aura {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(147, 51, 234, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(168, 85, 247, 0.5);
+  }
+}
+
+@keyframes card-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trophy-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes victory-aura {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.72);
+  }
+}
+
+@keyframes defeat-aura {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(192, 132, 252, 0.72);
+  }
+}
+
+@keyframes phase-flash {
+  0% {
+    transform: scale(0.92);
+    filter: brightness(1.35);
+  }
+  60% {
+    transform: scale(1.06);
+    filter: brightness(1.15);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modal-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 0.38s ease-in-out infinite;
+}
+
+.animate-verdict-pop {
+  animation: verdict-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hit-shake {
+  animation: hit-shake 0.38s ease-in-out both;
+}
+
+.animate-los-dash {
+  animation: los-dash 1.2s linear infinite;
+}
+
+.animate-token-float {
+  animation: token-float 2.4s ease-in-out infinite;
+}
+
+.animate-banner-slide {
+  animation: banner-slide 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-overlord-aura {
+  animation: overlord-aura 2.8s ease-in-out infinite;
+}
+
+.animate-card-swap {
+  animation: card-swap 0.22s ease-out both;
+}
+
+.animate-trophy-pop {
+  animation: trophy-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-victory-aura {
+  animation: victory-aura 2.4s ease-in-out infinite;
+}
+
+.animate-defeat-aura {
+  animation: defeat-aura 2.4s ease-in-out infinite;
+}
+
+.animate-phase-flash {
+  animation: phase-flash 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torch-glow,
+  .animate-modal-pop,
+  .animate-dice-tumble,
+  .animate-verdict-pop,
+  .animate-hit-shake,
+  .animate-los-dash,
+  .animate-token-float,
+  .animate-banner-slide,
+  .animate-overlord-aura,
+  .animate-card-swap,
+  .animate-trophy-pop,
+  .animate-victory-aura,
+  .animate-defeat-aura,
+  .animate-phase-flash {
+    animation: none !important;
+  }
+}
+
 /* 어두운 테마 스크롤바 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

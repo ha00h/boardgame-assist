@@ -128,7 +128,10 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
 
       {/* 오버로드 대사 자막 + TTS 다시 듣기 */}
       {latestDialogue && (
-        <div className="rounded-xl bg-gradient-to-b from-[#2a152e]/90 to-[#180d1b]/95 border border-amber-500/40 p-3 space-y-2">
+        <div
+          key={latestDialogue}
+          className="animate-banner-slide animate-overlord-aura rounded-xl bg-gradient-to-b from-[#2a152e]/90 to-[#180d1b]/95 border border-amber-500/40 p-3 space-y-2"
+        >
           <div className="flex items-center justify-between text-[11px] text-amber-300/90 font-semibold">
             <span className="flex items-center gap-1 font-fantasy">
               <Crown className="w-3.5 h-3.5" /> 어둠의 군주 내레이션

@@ -169,7 +169,7 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="rpg-panel border border-amber-500/65 rounded-2xl max-w-xl w-full overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.9)]">
+      <div className="rpg-panel animate-modal-pop border border-amber-500/65 rounded-2xl max-w-xl w-full overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.9)]">
         {/* 헤더 */}
         <div className="px-5 py-3 bg-gradient-to-r from-rose-950/80 via-stone-950 to-purple-950/80 border-b border-amber-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -242,7 +242,11 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
           </div>
 
           {/* AI 어둠의 군주 방어 */}
-          <div className="rounded-xl rpg-card p-3.5 space-y-2.5 text-center border-purple-500/45">
+          <div
+            className={`rounded-xl rpg-card p-3.5 space-y-2.5 text-center border-purple-500/45 ${
+              !rolling && !clash.miss && clash.finalDamage > 0 ? "animate-hit-shake" : ""
+            }`}
+          >
             <div className="flex items-center justify-center gap-2">
               {clash.targetIsMauler ? (
                 <img
@@ -268,7 +272,7 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
 
             <div className="flex flex-wrap justify-center gap-1.5 pt-1 min-h-[46px] items-center">
               {rolling ? (
-                <div className="flex items-center gap-2 text-xs text-purple-200 font-semibold animate-pulse">
+                <div className="flex items-center gap-2 text-xs text-purple-200 font-semibold animate-dice-tumble">
                   <Dices className="w-5 h-5 text-amber-300 animate-spin" />
                   AI 군주가 방어 주사위를 굴리는 중...
                 </div>
@@ -308,10 +312,10 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
               rolling
                 ? "bg-stone-950/90 border-stone-700 text-stone-400"
                 : clash.miss
-                  ? "bg-stone-950/90 border-rose-700/70 text-rose-300"
+                  ? "animate-verdict-pop bg-stone-950/90 border-rose-700/70 text-rose-300"
                   : clash.finalDamage === 0
-                    ? "bg-purple-950/60 border-purple-500/60 text-purple-200"
-                    : "bg-gradient-to-r from-amber-950/80 via-rose-950/75 to-amber-950/80 border-amber-400/70 text-amber-100"
+                    ? "animate-verdict-pop bg-purple-950/60 border-purple-500/60 text-purple-200"
+                    : "animate-verdict-pop bg-gradient-to-r from-amber-950/80 via-rose-950/75 to-amber-950/80 border-amber-400/70 text-amber-100"
             }`}
           >
             {rolling ? (

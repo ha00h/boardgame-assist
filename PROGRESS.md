@@ -175,3 +175,6 @@
   - `itemName.ts` · `gameHelpers.ts`: 시작 장비 10종·수색 카드 8종(`ward_charm` 포함)·1막 상점 18종·군주 카드 10종·주사위·상태이상·몬스터·퀘스트·액션 한글 사전을 단일화하고 `localizeEventText` 유틸 추가.
   - 프론트엔드 15개 파일: `PlayerCommandBar.tsx` 수동 주사위 영문(`blue/red`) 버그 수정, 중복/가짜 아이템 사전 제거, `BoardPage.tsx` `JSON.stringify` 차단, 영문 라벨(`ON/OFF`, `HP`, `XP`, `New Adventure` 등)·용어(`행동`, `체력`, `감지력`, `어둠의 군주`)·존댓말 통일.
   - 백엔드 출력 문구 정리(`engine.py`, `candidates.py`, `turn.py`, `llm.py`, `service.py`): `_name()` 및 방어 대기·판단 사유에서 원시 몬스터 ID·`first_blood`·`fallback(kind)` 노출 제거 (`npm run build` 통과, `pytest` **206 passed**).
+- **실전 E2E 검증 & RPG UI 애니메이션 7종 적용**:
+  - 재시작된 `8001` 백엔드(`OVERLORD_DEFENSE_PENDING=1` + MySQL)에서 라이브 세션 `#33`(1~4라운드 완주, 원본 이벤트 원시 ID 누수 0건) 및 2인 세션 `#34`(이동·피로 이동·수색·인벤토리·시야선·랜덤 공격 `CombatClashModal`·군주 턴·랜덤 방어 `DefenseRollModal`) 브라우저 E2E 검증 완료.
+  - `index.css` 공용 RPG 키프레임 12종(`prefers-reduced-motion` 포함) 추가 및 전투/방어 팝업(등장·주사위 텀블링·판정 팝·피격 진동), 전장 보드(시야선 흐르기·수색 토큰 부유·체력바 전환), 군주 배너, 인벤토리/로비 전환, 승/패 메달리온, 턴 전환 배지에 적용 (`npm run build` 통과).

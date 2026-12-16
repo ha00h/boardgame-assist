@@ -171,7 +171,10 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
 
   if (panel === "inventory") {
     return (
-      <div className="rpg-panel rounded-2xl p-3 h-[248px] flex flex-col gap-2.5 border border-amber-600/50 overflow-hidden">
+      <div
+        key="inventory"
+        className="rpg-panel animate-card-swap rounded-2xl p-3 h-[248px] flex flex-col gap-2.5 border border-amber-600/50 overflow-hidden"
+      >
         {/* 인벤토리 헤더 (캐릭터 정보로 복귀) */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-amber-900/45">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200 font-fantasy">
@@ -292,7 +295,10 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
 
   // 기본 뷰: 인벤토리와 동일한 고정 높이(h-[248px]) 2단 게임 카드형 캐릭터 정보창
   return (
-    <div className="rpg-panel rounded-2xl p-3 h-[248px] flex flex-col justify-between border border-amber-600/50 overflow-hidden">
+    <div
+      key="sheet"
+      className="rpg-panel animate-card-swap rounded-2xl p-3 h-[248px] flex flex-col justify-between border border-amber-600/50 overflow-hidden"
+    >
       <div className="flex-1 min-h-0 grid grid-cols-[1.02fr_1fr] gap-2.5">
         {/* 왼쪽 컬럼: 초상화·이름·이동력·생명력·피로도·방어주사위·피로 이동 */}
         <div className="flex flex-col justify-between pr-2 border-r border-amber-900/40">

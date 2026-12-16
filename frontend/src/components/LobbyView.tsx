@@ -341,7 +341,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
         {/* STEP 0: 새 모험 vs 이어하기 (영웅 선택 화면과 동일한 고정 높이) */}
         {step === "entry" && (
-          <div className="grid md:grid-cols-2 gap-5 lg:h-[580px]">
+          <div className="animate-card-swap grid md:grid-cols-2 gap-5 lg:h-[580px]">
             <div
               role="button"
               tabIndex={0}
@@ -451,7 +451,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
         {/* STEP 1: 아케이드 RPG 스타일 고정 4열 영웅 선택 스테이지 (기준 높이 lg:h-[580px]) */}
         {step === "party" && (
-          <section className="rpg-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 lg:h-[580px]">
+          <section className="rpg-panel animate-card-swap rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 lg:h-[580px]">
             {/* 상단 타이틀 + 2/3/4인 빠른 버튼 */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -675,7 +675,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
         {/* STEP 2: 여정(퀘스트) 지도 선택 (영웅 선택 화면과 동일한 고정 높이 lg:h-[580px]) */}
         {step === "quest" && (
-          <section className="rpg-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-3 lg:h-[580px] overflow-hidden">
+          <section className="rpg-panel animate-card-swap rounded-2xl p-5 sm:p-6 flex flex-col gap-3 lg:h-[580px] overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MapIcon className="w-5 h-5 text-amber-400" />

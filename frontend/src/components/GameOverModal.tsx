@@ -178,7 +178,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="rpg-panel rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.85)] border border-amber-500/55">
+      <div className="rpg-panel animate-modal-pop rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.85)] border border-amber-500/55">
         {/* 상단 승패 배너 + 에필로그 내레이션 */}
         <div
           className={`px-5 pt-4 pb-3.5 border-b border-amber-800/45 text-center space-y-2 shrink-0 ${
@@ -189,10 +189,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         >
           <div className="flex items-center justify-center gap-3">
             <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center border-2 shadow-lg shrink-0 ${
+              className={`w-11 h-11 rounded-full flex items-center justify-center border-2 shadow-lg shrink-0 animate-trophy-pop ${
                 heroesWon
-                  ? "bg-gradient-to-b from-amber-600/35 to-emerald-950 border-amber-300/80 text-amber-200"
-                  : "bg-gradient-to-b from-purple-700/40 to-stone-950 border-purple-400/80 text-purple-200"
+                  ? "bg-gradient-to-b from-amber-600/35 to-emerald-950 border-amber-300/80 text-amber-200 animate-victory-aura"
+                  : "bg-gradient-to-b from-purple-700/40 to-stone-950 border-purple-400/80 text-purple-200 animate-defeat-aura"
               }`}
             >
               {heroesWon ? <Trophy className="w-6 h-6" /> : <Skull className="w-6 h-6" />}

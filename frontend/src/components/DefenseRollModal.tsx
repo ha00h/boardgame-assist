@@ -135,7 +135,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="rpg-panel border border-amber-500/65 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.9)]">
+      <div className="rpg-panel animate-modal-pop border border-amber-500/65 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.9)]">
         {/* CombatClashModal과 동일한 헤더 */}
         <div className="px-5 py-3 bg-gradient-to-r from-purple-950/85 via-stone-950 to-sky-950/80 border-b border-amber-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -213,7 +213,11 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
           </div>
 
           {/* 우측: 방어자(내 영웅) */}
-          <div className="rounded-xl rpg-card p-3.5 space-y-2.5 text-center border-sky-500/45">
+          <div
+            className={`rounded-xl rpg-card p-3.5 space-y-2.5 text-center border-sky-500/45 ${
+              isResultStage && !incoming.miss && finalDamage > 0 ? "animate-hit-shake" : ""
+            }`}
+          >
             <div className="flex items-center justify-center gap-2">
               <HeroPortrait heroId={hero.id} className="w-10 h-10 shrink-0" />
               <div className="text-left min-w-0">
@@ -228,7 +232,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
 
             <div className="flex flex-wrap justify-center gap-1.5 pt-1 min-h-[46px] items-center">
               {rolling ? (
-                <div className="flex items-center gap-2 text-xs text-sky-200 font-semibold animate-pulse">
+                <div className="flex items-center gap-2 text-xs text-sky-200 font-semibold animate-dice-tumble">
                   <Dices className="w-5 h-5 text-amber-300 animate-spin" />
                   방어 주사위 굴리는 중...
                 </div>
@@ -301,7 +305,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
           {isResultStage ? (
             <>
               <div
-                className={`rounded-xl border px-4 py-3 text-center transition ${
+                className={`animate-verdict-pop rounded-xl border px-4 py-3 text-center transition ${
                   incoming.miss
                     ? "bg-stone-950/90 border-emerald-600/70 text-emerald-300"
                     : finalDamage === 0

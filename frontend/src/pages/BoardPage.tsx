@@ -357,7 +357,8 @@ export const BoardPage: React.FC = () => {
           </div>
 
           <span
-            className={`px-3 py-0.5 rounded-full text-xs font-bold border ${
+            key={state.phase}
+            className={`animate-phase-flash px-3 py-0.5 rounded-full text-xs font-bold border ${
               state.phase === "hero_turn"
                 ? "bg-emerald-950/90 text-emerald-200 border-emerald-500/60"
                 : state.phase === "overlord_turn"
@@ -434,7 +435,10 @@ export const BoardPage: React.FC = () => {
 
       {/* 오버로드 군주 대사 연출 배너 */}
       {overlordBanner && (
-        <div className="bg-gradient-to-r from-[#1a0f1f] via-[#2b1429] to-[#1a0f1f] border-b border-amber-500/35 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div
+          key={overlordBanner.dialogue}
+          className="animate-banner-slide animate-overlord-aura bg-gradient-to-r from-[#1a0f1f] via-[#2b1429] to-[#1a0f1f] border-b border-amber-500/35 px-4 py-2.5 flex items-center justify-between gap-3"
+        >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-full bg-purple-950 border border-amber-400/60 flex items-center justify-center shrink-0">
               <Crown className="w-4 h-4 text-amber-300" />

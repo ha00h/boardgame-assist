@@ -308,7 +308,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           {/* 수색 토큰 (엔틱 골드 메달) */}
           {hasToken && !hero && !monster && (
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <span className="w-6 h-6 rounded-full bg-gradient-to-b from-amber-300 to-amber-700 border border-amber-100 text-stone-950 shadow-lg flex items-center justify-center">
+              <span className="animate-token-float w-6 h-6 rounded-full bg-gradient-to-b from-amber-300 to-amber-700 border border-amber-100 text-stone-950 shadow-lg flex items-center justify-center">
                 <Search className="w-3 h-3 stroke-[2.5]" />
               </span>
             </span>
@@ -638,6 +638,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       strokeOpacity={line.clear ? (line.cornerOnly ? 0.85 : 0.92) : 0.55}
                       strokeDasharray={line.clear ? "0.22 0.12" : "0.1 0.14"}
                       strokeLinecap="round"
+                      className={line.clear ? "animate-los-dash" : ""}
                     />
                     <circle
                       cx={line.to[0]}
@@ -750,7 +751,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                               </span>
                               <div className="w-4/5 h-1.5 mt-0.5 bg-black/75 rounded-full overflow-hidden border border-white/15">
                                 <div
-                                  className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
+                                  className="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-[width] duration-500 ease-out"
                                   style={{ width: `${hpPct}%` }}
                                 />
                               </div>
@@ -830,7 +831,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                       {!compact && (
                         <div className="w-3/4 h-1 bg-black/75 rounded-full overflow-hidden mt-0.5">
                           <div
-                            className="h-full bg-gradient-to-r from-emerald-400 to-lime-300"
+                            className="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-[width] duration-500 ease-out"
                             style={{ width: `${hpPct}%` }}
                           />
                         </div>
