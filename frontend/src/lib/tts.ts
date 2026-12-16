@@ -5,6 +5,8 @@
  * 3) 네트워크/백엔드 미연결 시 브라우저 Web Speech API로 자연스럽게 폴백
  */
 
+import { setBgmDucking } from "./bgm";
+
 const OFFLINE_SAMPLES: Record<string, string> = {
   "어리석은 침입자들아, 이 숲에서 살아 나갈 생각은 버려라!":
     "/assets/audio/overlord_sample.mp3",
@@ -34,6 +36,7 @@ export function stopSpeaking(): void {
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
+  setBgmDucking(false);
 }
 
 function playAudioUrl(url: string, reqId: number): Promise<boolean> {
@@ -47,16 +50,20 @@ function playAudioUrl(url: string, reqId: number): Promise<boolean> {
     currentAudio = audio;
     audio.onended = () => {
       if (currentAudio === audio) currentAudio = null;
+      setBgmDucking(false);
     };
     audio.onerror = () => {
       if (currentAudio === audio) currentAudio = null;
+      setBgmDucking(false);
       resolve(false);
     };
+    setBgmDucking(true);
     audio
       .play()
       .then(() => resolve(true))
       .catch(() => {
         if (currentAudio === audio) currentAudio = null;
+        setBgmDucking(false);
         resolve(false);
       });
   });
@@ -77,6 +84,9 @@ function speakWebSpeechFallback(text: string): boolean {
         voices.find((v) => v.lang.toLowerCase() === "ko-kr") ||
         voices.find((v) => v.lang.toLowerCase().startsWith("ko"));
       if (koVoice) utter.voice = koVoice;
+      utter.onstart = () => setBgmDucking(true);
+      utter.onend = () => setBgmDucking(false);
+      utter.onerror = () => setBgmDucking(false);
       if (synth.paused) synth.resume();
       synth.speak(utter);
     };

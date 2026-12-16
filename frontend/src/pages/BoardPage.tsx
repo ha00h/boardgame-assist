@@ -14,6 +14,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
+import { BgmToggleButton } from "../components/BgmToggleButton";
 import { BoardGrid } from "../components/BoardGrid";
 import {
   buildCombatClashFromAction,
@@ -29,6 +30,7 @@ import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
 import { api } from "../lib/api";
+import { setBgmScene } from "../lib/bgm";
 import { computeReachableCells, localizeEventText, questNameKo } from "../lib/gameHelpers";
 import { speakKorean, stopSpeaking } from "../lib/tts";
 import type {
@@ -101,6 +103,21 @@ export const BoardPage: React.FC = () => {
   useEffect(() => {
     loadBootstrap();
   }, [loadBootstrap]);
+
+  // 현재 게임 단계에 맞춰 배경음악 분위기 자동 전환
+  useEffect(() => {
+    const phase = snapshot?.state?.phase;
+    const winner = snapshot?.state?.winner;
+    if (!phase) {
+      setBgmScene("lobby");
+    } else if (phase === "ended") {
+      setBgmScene(winner === "heroes" ? "victory" : "defeat");
+    } else if (phase === "overlord_turn") {
+      setBgmScene("overlord_turn");
+    } else {
+      setBgmScene("hero_turn");
+    }
+  }, [snapshot?.state?.phase, snapshot?.state?.winner]);
 
   const applyOverlordPresentation = useCallback(
     (newDecisions: OverlordDecision[], eventsCount: number) => {
@@ -399,6 +416,7 @@ export const BoardPage: React.FC = () => {
             {wsConnected ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
             {wsConnected ? "동기화" : "연결중"}
           </span>
+          <BgmToggleButton />
           <button
             type="button"
             onClick={toggleTts}

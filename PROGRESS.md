@@ -178,3 +178,6 @@
 - **실전 E2E 검증 & RPG UI 애니메이션 7종 적용**:
   - 재시작된 `8001` 백엔드(`OVERLORD_DEFENSE_PENDING=1` + MySQL)에서 라이브 세션 `#33`(1~4라운드 완주, 원본 이벤트 원시 ID 누수 0건) 및 2인 세션 `#34`(이동·피로 이동·수색·인벤토리·시야선·랜덤 공격 `CombatClashModal`·군주 턴·랜덤 방어 `DefenseRollModal`) 브라우저 E2E 검증 완료.
   - `index.css` 공용 RPG 키프레임 12종(`prefers-reduced-motion` 포함) 추가 및 전투/방어 팝업(등장·주사위 텀블링·판정 팝·피격 진동), 전장 보드(시야선 흐르기·수색 토큰 부유·체력바 전환), 군주 배너, 인벤토리/로비 전환, 승/패 메달리온, 턴 전환 배지에 적용 (`npm run build` 통과).
+- **다크 판타지 RPG 상황별 배경음악(BGM) & TTS 자동 볼륨 조절(Ducking)**:
+  - `bgm.ts`: Web Audio API 기반 5종 상황별 BGM(`lobby` · `hero_turn` · `overlord_turn` · `victory` · `defeat`) 구현(외부 음원·저작권 이슈 0, 오프라인 즉시 재생).
+  - `tts.ts` · `BgmToggleButton.tsx` · `LobbyView.tsx` · `BoardPage.tsx` · `PreviewPage.tsx`: 어둠의 군주 TTS 낭독 중 BGM 자동 볼륨 낮춤(30%) 연동, 로비·공용 보드·프리뷰 헤더에 `음악 켜짐/꺼짐` 토글 및 씬 자동 전환 적용 (`npm run build` 통과).

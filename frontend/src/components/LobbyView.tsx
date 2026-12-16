@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,8 +22,10 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { setBgmScene } from "../lib/bgm";
 import { heroNameKo, heroShortKo, questNameKo } from "../lib/gameHelpers";
 import type { HealthInfo, SessionListItem, StaticCatalog } from "../lib/types";
+import { BgmToggleButton } from "./BgmToggleButton";
 import { CAMPAIGN_NODES, CampaignMap } from "./CampaignMap";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -155,6 +157,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   onRefresh,
 }) => {
   const [step, setStep] = useState<LobbyStep>("entry");
+
+  useEffect(() => {
+    setBgmScene("lobby");
+  }, []);
   const [selectedQuestId, setSelectedQuestId] = useState("first_blood");
   const [partyName, setPartyName] = useState(() => randomPartyName());
 
@@ -265,6 +271,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 text-[11px]">
+              <BgmToggleButton compact />
               {isPreview ? (
                 <span className="px-2.5 py-1 rounded-full bg-amber-950/80 border border-amber-600/70 text-amber-200 font-semibold">
                   체험 모드

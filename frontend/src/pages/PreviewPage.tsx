@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   ClipboardCheck,
@@ -14,6 +14,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { BgmToggleButton } from "../components/BgmToggleButton";
 import { BoardGrid } from "../components/BoardGrid";
 import {
   buildCombatClashFromAction,
@@ -29,6 +30,7 @@ import { PartyOverviewPanel } from "../components/PartyOverviewPanel";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
+import { setBgmScene } from "../lib/bgm";
 import { actionTypeKo, computeReachableCells } from "../lib/gameHelpers";
 import mockDataRaw from "../lib/mockPreviewData.json";
 import { speakKorean, stopSpeaking } from "../lib/tts";
@@ -131,6 +133,13 @@ export const PreviewPage: React.FC = () => {
     summary: "우측 '어둠의 군주 턴 실행'을 누르면 말 이동·공격·음성 연출을 바로 볼 수 있습니다.",
   });
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (view === "lobby") setBgmScene("lobby");
+    else if (view === "board_overlord") setBgmScene("overlord_turn");
+    else if (view === "modal_gameover") setBgmScene("victory");
+    else setBgmScene("hero_turn");
+  }, [view]);
 
   const runPreviewOverlordSimulation = async () => {
     if (overlordBusy) return;
@@ -555,6 +564,7 @@ export const PreviewPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 text-xs">
+              <BgmToggleButton />
               <button
                 type="button"
                 onClick={toggleTts}
