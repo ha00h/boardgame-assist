@@ -402,7 +402,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             </div>
 
             
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-4 gap-1.5">
               <select
                 value={targetMonster?.id || ""}
                 onChange={(e) => onSelectTarget(e.target.value || null)}
@@ -582,7 +582,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
             {(hero as any).actions_left === 0 ? "남은 행동이 없어. 턴을 종료해줘." : "공격·이동·수색·아이템 사용 중 하나를 골라줘. 수색은 토큰 옆에서 가능해."}
           </div>
           {/* 보조 행동 + 턴 종료 */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-4 gap-1.5">
             <button
               type="button"
               disabled={busy}
