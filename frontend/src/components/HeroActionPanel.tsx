@@ -401,12 +401,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               </button>
             </div>
 
-            <ol className="text-[11px] text-amber-200/80 space-y-0.5 list-decimal list-inside">
-              <li>공격할 몬스터와 무기를 고른다</li>
-              <li>주사위를 굴리고 나온 눈을 선택한다 (랜덤 굴리기도 가능)</li>
-              <li>서지가 나오면 쓸 서지 능력을 고른다</li>
-              <li>공격 버튼으로 확정한다. 수색은 수색 토큰 옆에서 수색 버튼을 누른다</li>
-            </ol>
+            
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={targetMonster?.id || ""}
