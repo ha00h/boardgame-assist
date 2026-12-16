@@ -709,7 +709,7 @@ def execute_candidate(engine: Engine, state: GameState, candidate: Candidate,
                     "attack_dice": attack_dice,
                     "candidate_actions": candidate.actions,
                 }
-                events.append({"type": "defense_pending", "text": f"{monster_id} 공격 선언: 방어 주사위 대기", "data": dict(current.defense_pending)})
+                events.append({"type": "defense_pending", "text": f"{monster.name} 공격 선언: 방어 주사위 대기", "data": dict(current.defense_pending)})
                 return current, events, applied
             attack = {
                 "type": "attack",

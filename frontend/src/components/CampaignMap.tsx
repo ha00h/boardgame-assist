@@ -254,7 +254,7 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
   {
     id: "interlude",
     act: "interlude",
-    actLabel: "막간 (Interlude)",
+    actLabel: "막간",
     titleKo: "막간 여정",
     titleEn: "Interlude",
     x: 118,
@@ -264,7 +264,7 @@ export const CAMPAIGN_NODES: CampaignNode[] = [
   {
     id: "finale",
     act: "finale",
-    actLabel: "최종장 (Finale)",
+    actLabel: "최종장",
     titleKo: "최종 결전",
     titleEn: "Finale",
     x: 592,
@@ -439,7 +439,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-amber-400" />
           <span className="font-bold text-amber-100 font-fantasy">
-            그림자 룬(The Shadow Rune) 여정 지도
+            그림자 룬 여정 지도
           </span>
         </div>
 
@@ -577,7 +577,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             paintOrder="stroke"
             fill="#fde68a"
           >
-            ARHYNN · 아린
+            아린 성채
           </text>
 
           {/* 여행 점선 도로 */}
@@ -736,7 +736,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
               fontWeight="700"
               fill="#fde68a"
             >
-              THE SHADOW RUNE · 그림자 룬
+              그림자 룬 대륙
             </text>
           </g>
         </svg>
@@ -797,8 +797,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
                       프롤로그 · 입문 여정
                     </span>
                     <h3 className="text-xl font-bold font-fantasy text-amber-50 mt-0.5">
-                      첫 피{" "}
-                      <span className="text-xs font-normal text-stone-400">(First Blood)</span>
+                      첫 피
                     </h3>
                   </div>
                 </div>
@@ -807,7 +806,7 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
               <div className="rpg-divider" />
 
               <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
-                아린(Arhynn)으로 향하는 어둠의 숲길, 에틴 마울러와 고블린 무리가 앞길을 가로막았다.
+                아린으로 향하는 어둠의 숲길, 에틴 마울러와 고블린 무리가 앞길을 가로막았다.
                 이 첫 번째 매복을 돌파하면 그림자 룬 대륙의 1막 여정이 열린다.
               </p>
 
@@ -865,7 +864,6 @@ export const CampaignMap: React.FC<CampaignMapProps> = ({
             <span className="font-bold text-sm text-amber-100 font-fantasy">
               [{inspected.actLabel}] {inspected.titleKo}
             </span>
-            <span className="text-[11px] text-stone-400">({inspected.titleEn})</span>
           </div>
 
           {inspected.playableInMvp ? (

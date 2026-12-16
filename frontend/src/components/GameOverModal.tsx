@@ -21,7 +21,8 @@ import {
   Zap,
 } from "lucide-react";
 import { api } from "../lib/api";
-import { getPartyName, heroNameKo } from "../lib/gameHelpers";
+import { getPartyName, heroNameKo, localizeEventText } from "../lib/gameHelpers";
+import { itemNameKo } from "../lib/itemName";
 import { speakKorean } from "../lib/tts";
 import type { GameEvent, GameState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
@@ -42,38 +43,8 @@ const EPILOGUE_VICTORY =
 const EPILOGUE_DEFEAT =
   "고블린들이 어둠 속으로 사라졌다. 아린을 향한 그림자가 한층 짙어진다.";
 
-const ITEM_KO_MAP: Record<string, string> = {
-  wooden_shield: "나무 방패",
-  chipped_greataxe: "금간 거대도끼",
-  iron_longsword: "철제 장검",
-  throwing_dagger: "투척용 단검",
-  lucky_charm: "행운의 부적",
-  yew_shortbow: "주목나무 단궁",
-  iron_mace: "철제 메이스",
-  oak_staff: "오크나무 지팡이",
-  reapers_scythe: "사신의 낫",
-  arcane_bolt: "신비한 화살",
-  health_potion: "치유 물약",
-  stamina_potion: "기력 물약",
-  power_potion: "힘의 물약",
-  fire_flask: "화염 플라스크",
-  warding_talisman: "수호의 부적",
-  treasure_chest: "보물 상자 (+50G)",
-  curse_doll: "저주 인형",
-  secret_passage: "비밀 통로",
-  nothing: "빈 상자",
-};
-
-function resolveItemNameKo(catalog: StaticCatalog, raw: any): string {
-  const itemId = typeof raw === "string" ? raw : String(raw?.id ?? raw?.card_id ?? raw ?? "");
-  const base = itemId.split("#")[0];
-  if (ITEM_KO_MAP[base]) return ITEM_KO_MAP[base];
-  for (const cls of catalog.classes) {
-    for (const eq of cls.starting_equipment) {
-      if (eq.id === base && eq.name_ko) return eq.name_ko;
-    }
-  }
-  return base.replace(/_/g, " ");
+function resolveItemNameKo(catalog: StaticCatalog, raw: unknown): string {
+  return itemNameKo(raw, catalog);
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
@@ -108,9 +79,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       if (res.notion?.uploaded && res.notion.url) {
         setNotionUrl(res.notion.url);
       } else {
-        setNotionError(
-          res.notion?.reason || "Notion 자동 업로드 설정(NOTION_TOKEN)을 확인해 주세요."
-        );
+        setNotionError("Notion 자동 업로드 설정이 아직 연결되지 않았습니다.");
       }
     } catch (e) {
       setNotionError(e instanceof Error ? e.message : "Notion 여행기 업로드에 실패했습니다.");
@@ -147,10 +116,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
     const dateStr = new Date().toISOString().slice(0, 10);
     const resultLabel = heroesWon ? `${resolvedPartyName} 승리 🏆` : "어둠의 군주 승리 💀";
     const rewardLines = [
-      `- 원정대 경험치: 각 영웅 **+${heroXpGain} XP**`,
-      `- 어둠의 군주 경험치: **+${overlordXpGain} XP**`,
+      `- 원정대 경험치: 각 영웅 **+${heroXpGain} 경험치**`,
+      `- 어둠의 군주 경험치: **+${overlordXpGain} 경험치**`,
       `- 원정대 획득 골드: **${partyGold} 골드** (수색 카드 ${totalSearchCards}장 포함)`,
-      heroesWon ? `- 아린(Arhynn) 상점 해금 · 1막 여정 개방` : `- 1막 여정 개방`,
+      heroesWon ? `- 아린 상점 해금 · 1막 여정 개방` : `- 1막 여정 개방`,
     ].join("\n");
 
     const heroLines = heroes
@@ -163,17 +132,17 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         );
         const itemText =
           [...equips, ...loot].length > 0 ? ` · 아이템: ${[...equips, ...loot].join(", ")}` : "";
-        return `- **${heroNameKo(catalog, h)}** (+${heroXpGain} XP): 체력 ${hp}/${h.max_health} · 피로 ${h.fatigue}/${h.stamina} (${status})${itemText}`;
+        return `- **${heroNameKo(catalog, h)}** (+${heroXpGain} 경험치): 체력 ${hp}/${h.max_health} · 피로 ${h.fatigue}/${h.stamina} (${status})${itemText}`;
       })
       .join("\n");
 
     const logLines =
       highlights.length > 0
-        ? highlights.map((e) => `- ${e.text}`).join("\n")
+        ? highlights.map((e) => `- ${localizeEventText(e.text)}`).join("\n")
         : "- 첫 피 전투 결산 완료";
 
     return [
-      `# ⚔️ 모험 플레이 일지 — 첫 피 (First Blood)`,
+      `# ⚔️ 모험 플레이 일지 — 첫 피`,
       `- **날짜**: ${dateStr}`,
       `- **결과**: ${resultLabel} (${state.round}라운드 · 탈출 게이지 ${state.overlord_fatigue_tokens}/5)`,
       `- **결말**: "${epilogue}"`,
@@ -230,7 +199,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </div>
             <div className="text-left">
               <div className="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300/80 font-fantasy">
-                프롤로그 · 첫 피 (First Blood) 결산
+                프롤로그 · 첫 피 결산
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold font-fantasy text-amber-50 leading-tight">
                 {heroesWon ? `${resolvedPartyName} 승리!` : "어둠의 군주 승리!"}
@@ -273,7 +242,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 <Coins className="w-3 h-3" /> 원정대 골드
               </div>
               <div className="text-base font-extrabold text-amber-300 font-mono mt-0.5">
-                +{partyGold} G
+                +{partyGold} 골드
               </div>
             </div>
             <div className="rounded-xl rpg-card p-2.5 border-emerald-500/40">
@@ -298,14 +267,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </div>
             <div className="flex flex-wrap gap-1.5 text-[11px]">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 font-semibold flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> 각 영웅 XP +{heroXpGain}
+                <Sparkles className="w-3 h-3" /> 각 영웅 경험치 +{heroXpGain}
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-purple-950/80 border border-purple-500/60 text-purple-200 font-semibold flex items-center gap-1">
-                <Crown className="w-3 h-3 text-amber-300" /> 어둠의 군주 XP +{overlordXpGain}
+                <Crown className="w-3 h-3 text-amber-300" /> 어둠의 군주 경험치 +{overlordXpGain}
               </span>
               {heroesWon && (
                 <span className="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-200 font-semibold">
-                  아린(Arhynn) 상점 해금
+                  아린 상점 해금
                 </span>
               )}
               <span className="px-2.5 py-1 rounded-lg bg-stone-900 border border-amber-800/60 text-amber-100/90 font-semibold">
@@ -346,7 +315,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                           </span>
                           <div className="flex items-center gap-1 shrink-0">
                             <span className="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500/50 text-[10px] font-bold text-amber-200 font-mono">
-                              +{heroXpGain} XP
+                              경험치 +{heroXpGain}
                             </span>
                             <span
                               className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
@@ -503,7 +472,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                     key={i}
                     className="rounded-lg bg-stone-950/70 border border-stone-800/80 px-2.5 py-1.5"
                   >
-                    {ev.text}
+                    {localizeEventText(ev.text)}
                   </div>
                 ))
               ) : (

@@ -118,7 +118,8 @@ class Engine:
         if not q.hero_min <= n <= q.hero_max:
             raise RuleError(f"이 퀘스트는 영웅 {q.hero_min}~{q.hero_max}명으로 플레이합니다 (현재 {n}명).")
         r = _Run(GameState())
-        r.emit("game_created", f"게임 시작: {q.quest_id}, 영웅 {n}명", quest_id=q.quest_id, hero_count=n)
+        quest_title = getattr(q, "name_ko", None) or {"first_blood": "첫 피"}.get(q.quest_id, "모험")
+        r.emit("game_created", f"게임 시작: {quest_title}, 영웅 {n}명", quest_id=q.quest_id, hero_count=n)
         used: set[Pos] = set()
         entrance = self.grid.region(q.entrance_region) if q.entrance_region else frozenset()
         seen_h, seen_c = set(), set()
@@ -169,7 +170,7 @@ class Engine:
                     raise RuleError("마울러로 지정할 수 없는 몬스터입니다.")
                 prof["max_health"] += q.mauler_extra_health_per_hero * n
             snap = {"id": mid, "position": list(p), "cells": [list(c) for c in cells], "is_mauler": is_m, **prof}
-            r.emit("monster_added", f"몬스터 배치: {prof['name']} ({mid})", monster=snap, mauler=is_m)
+            r.emit("monster_added", f"몬스터 배치: {prof['name']}", monster=snap, mauler=is_m)
         for g in q.required_groups:
             mn, ms = st.group_limit(g, n)
             if (counts.get((g, "minion"), 0), counts.get((g, "master"), 0)) != (mn, ms):
@@ -271,7 +272,7 @@ class Engine:
 
     def _name(self, s: GameState, i: str) -> str:
         a = s.heroes.get(i) or s.monsters.get(i)
-        return f"{a.name}({i})" if isinstance(a, Monster) else (a.name if a else i)
+        return a.name if a else i
 
     # --- 피해/피로/기절 처리 ---
     def _hurt(self, r: _Run, target, n: int, why: str = "") -> None:
@@ -1445,7 +1446,7 @@ class Engine:
             raise RuleError("몬스터 무리 제한을 넘어 지원군을 놓을 수 없습니다.")
         idx = 1 + sum(1 for e in s.log if e["type"] == "monster_added" and e["data"]["monster"]["group"] == q.reinforce_group)
         mid = f"{q.reinforce_group}_{idx}"
-        r.emit("monster_added", f"지원군: {prof['name']} ({mid})",
+        r.emit("monster_added", f"지원군: {prof['name']}",
                monster={"id": mid, "position": list(p), "cells": [list(c) for c in cells], "is_mauler": False, **prof}, mauler=False)
 
 

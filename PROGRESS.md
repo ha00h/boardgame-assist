@@ -171,3 +171,7 @@
   - `LobbyView.tsx`: `"새 모험 시작하기"` 카드 래퍼를 `<div role="button">`으로 변경해 `<button>` 중첩 React 콘솔 경고 제거.
   - `README.md`: MVP 최종 구조·실행법·`pytest 206 passed`·PoC-3/4/6 결과·폴더 트리로 전면 갱신.
   - 브라우저 E2E 스모크 테스트: 프리뷰(`#/preview`) 콘솔 에러·경고 0건, 라이브(`#/` + `8001` 백엔드) 세션 `#30` 생성 → 공용 보드 WebSocket `동기화` 정상 확인.
+- **한글·영문·원시 ID 혼재 일괄 정리 (시스템·정적 `name_en` 무변경)**:
+  - `itemName.ts` · `gameHelpers.ts`: 시작 장비 10종·수색 카드 8종(`ward_charm` 포함)·1막 상점 18종·군주 카드 10종·주사위·상태이상·몬스터·퀘스트·액션 한글 사전을 단일화하고 `localizeEventText` 유틸 추가.
+  - 프론트엔드 15개 파일: `PlayerCommandBar.tsx` 수동 주사위 영문(`blue/red`) 버그 수정, 중복/가짜 아이템 사전 제거, `BoardPage.tsx` `JSON.stringify` 차단, 영문 라벨(`ON/OFF`, `HP`, `XP`, `New Adventure` 등)·용어(`행동`, `체력`, `감지력`, `어둠의 군주`)·존댓말 통일.
+  - 백엔드 출력 문구 정리(`engine.py`, `candidates.py`, `turn.py`, `llm.py`, `service.py`): `_name()` 및 방어 대기·판단 사유에서 원시 몬스터 ID·`first_blood`·`fallback(kind)` 노출 제거 (`npm run build` 통과, `pytest` **206 passed**).

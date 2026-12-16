@@ -22,7 +22,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { heroNameKo, heroShortKo } from "../lib/gameHelpers";
+import { heroNameKo, heroShortKo, questNameKo } from "../lib/gameHelpers";
 import type { HealthInfo, SessionListItem, StaticCatalog } from "../lib/types";
 import { CAMPAIGN_NODES, CampaignMap } from "./CampaignMap";
 import { HeroPortrait } from "./HeroPortrait";
@@ -48,7 +48,7 @@ const ARCHETYPES: Array<{
   {
     id: "warrior",
     label: "전사 계열",
-    enLabel: "WARRIOR",
+    enLabel: "전사",
     spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(225, 29, 72, 0.34), transparent 72%)",
     borderActive: "border-rose-500/80 shadow-[0_0_24px_rgba(225,29,72,0.22)]",
     playerBadge: "bg-gradient-to-b from-rose-600 to-rose-900 border-rose-300/80 text-white",
@@ -58,7 +58,7 @@ const ARCHETYPES: Array<{
   {
     id: "scout",
     label: "궁수 계열",
-    enLabel: "SCOUT",
+    enLabel: "궁수",
     spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(16, 185, 129, 0.32), transparent 72%)",
     borderActive: "border-emerald-500/80 shadow-[0_0_24px_rgba(16,185,129,0.20)]",
     playerBadge: "bg-gradient-to-b from-emerald-600 to-emerald-900 border-emerald-300/80 text-white",
@@ -68,7 +68,7 @@ const ARCHETYPES: Array<{
   {
     id: "healer",
     label: "치유사 계열",
-    enLabel: "HEALER",
+    enLabel: "치유사",
     spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(99, 102, 241, 0.34), transparent 72%)",
     borderActive: "border-indigo-400/80 shadow-[0_0_24px_rgba(99,102,241,0.22)]",
     playerBadge: "bg-gradient-to-b from-indigo-600 to-indigo-900 border-indigo-300/80 text-white",
@@ -78,7 +78,7 @@ const ARCHETYPES: Array<{
   {
     id: "mage",
     label: "마법사 계열",
-    enLabel: "MAGE",
+    enLabel: "마법사",
     spotlight: "radial-gradient(ellipse 80% 60% at 50% 18%, rgba(245, 158, 11, 0.34), transparent 72%)",
     borderActive: "border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.22)]",
     playerBadge: "bg-gradient-to-b from-amber-500 to-amber-800 border-amber-200/80 text-white",
@@ -255,8 +255,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 <Flame className="w-6 h-6 text-amber-300 torch-glow" />
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-[0.22em] text-amber-400/80 font-fantasy">
-                  Descent · Journeys in the Dark
+                <div className="text-[11px] tracking-[0.22em] text-amber-400/80 font-fantasy">
+                  디센트 · 어둠 속의 여정
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-50 font-fantasy">
                   그림자 룬 — 어둠의 여정
@@ -359,8 +359,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   <Swords className="w-7 h-7 text-amber-100" />
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-amber-400/75 font-fantasy">
-                    New Adventure
+                  <div className="text-[11px] tracking-[0.2em] text-amber-400/75 font-fantasy">
+                    새 모험
                   </div>
                   <h2 className="text-2xl font-bold font-fantasy text-amber-100 mt-0.5">
                     새 모험 시작하기
@@ -396,8 +396,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       <ScrollText className="w-6 h-6 text-amber-400" />
                     </div>
                     <div>
-                      <div className="text-[11px] uppercase tracking-[0.2em] text-amber-400/75 font-fantasy">
-                        Continue Journey
+                      <div className="text-[11px] tracking-[0.2em] text-amber-400/75 font-fantasy">
+                        여정 이어하기
                       </div>
                       <h2 className="text-xl font-bold font-fantasy text-amber-100">
                         모험 이어하기
@@ -431,12 +431,12 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       >
                         <div>
                           <div className="font-bold text-sm text-amber-100 font-fantasy">
-                            {partyNameOf(s.id)} · 첫 피 (First Blood)
+                            {partyNameOf(s.id)} · {questNameKo(s.quest_id)}
                           </div>
                           <div className="text-stone-400 mt-0.5">
                             제 {s.current_round} 라운드 ·{" "}
                             {s.active_side === "heroes" ? "영웅들의 차례" : "어둠의 군주 차례"} ·{" "}
-                            {SESSION_STATUS_KO[s.status] || s.status}
+                            {SESSION_STATUS_KO[s.status] || "진행 중"}
                           </div>
                         </div>
                         <span className="text-amber-300 font-semibold">이어하기 →</span>
@@ -455,8 +455,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             {/* 상단 타이틀 + 2/3/4인 빠른 버튼 */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-[10px] tracking-[0.26em] text-amber-400/75 font-fantasy uppercase">
-                  Hero Select · {party.length} Players Ready
+                <div className="text-[10px] tracking-[0.2em] text-amber-400/75 font-fantasy">
+                  영웅 선택 · {party.length}인 준비 완료
                 </div>
                 <h2 className="font-bold text-xl font-fantasy text-amber-100">
                   원정대 영웅 선택

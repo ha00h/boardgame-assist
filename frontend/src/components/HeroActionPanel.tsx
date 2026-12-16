@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   conditionNameKo,
+  dieNameKo,
   heroNameKo,
   heroShortKo,
   monsterNameKo,
@@ -42,15 +43,6 @@ const DIE_COLOR_BADGE: Record<string, string> = {
   brown: "bg-amber-800 text-white",
   gray: "bg-slate-400 text-slate-950",
   black: "bg-slate-900 text-white border border-slate-500",
-};
-
-const DIE_COLOR_KO: Record<string, string> = {
-  blue: "파랑 주사위",
-  red: "빨강 주사위",
-  yellow: "노랑 주사위",
-  brown: "갈색 방어",
-  gray: "회색 방어",
-  black: "검정 방어",
 };
 
 function faceLabel(f: DiceFace): string {
@@ -340,7 +332,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                     : "bg-slate-900 border-slate-700 text-slate-400"
                 }`}
               >
-                {oneClickMove ? "1클릭 바로 이동 ON" : "수동 경로 찍기"}
+                {oneClickMove ? "1클릭 바로 이동 켜짐" : "수동 경로 찍기"}
               </button>
             </div>
             <div className="text-[11px] text-slate-300">
@@ -411,7 +403,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
               >
                 {monsters.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {monsterNameKo(m)} (HP {m.max_health - m.damage}/{m.max_health})
+                    {monsterNameKo(m)} (체력 {m.max_health - m.damage}/{m.max_health})
                   </option>
                 ))}
               </select>
@@ -444,7 +436,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                         DIE_COLOR_BADGE[color] || "bg-slate-600"
                       }`}
                     >
-                      {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
+                      {dieNameKo(color)} 주사위
                     </span>
                     <div className="grid grid-cols-3 gap-1">
                       {faces.map((f) => (
@@ -496,7 +488,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                             DIE_COLOR_BADGE[color] || "bg-slate-600"
                           }`}
                         >
-                          {catalog.dice[color]?.name_ko || DIE_COLOR_KO[color] || color}
+                          {dieNameKo(color)} 주사위
                         </span>
                         <div className="grid grid-cols-3 gap-1">
                           {faces.map((f) => (
@@ -533,7 +525,7 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
                   {manualDefense ? (
                     <>
                       {" "}
-                      vs <b className="text-sky-300">🛡{rollPreview.shield}</b>
+                      · 방어 <b className="text-sky-300">🛡{rollPreview.shield}</b>
                     </>
                   ) : (
                     <span className="text-purple-300 ml-1">· 방어는 AI 굴림</span>
@@ -580,7 +572,9 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
           </div>
 
           <div className="text-[11px] text-amber-200/90 bg-stone-950/70 border border-amber-900/40 rounded-lg px-2 py-1.5">
-            {(hero as any).actions_left === 0 ? "남은 행동이 없어. 턴을 종료해줘." : "공격·이동·수색·아이템 사용 중 하나를 골라줘. 수색은 토큰 옆에서 가능해."}
+            {(hero as any).actions_left === 0
+              ? "남은 행동이 없습니다. 턴을 종료해 주세요."
+              : "공격·이동·수색·아이템 사용 중 하나를 선택해 주세요. 수색은 토큰 옆에서 가능합니다."}
           </div>
           {/* 보조 행동 + 턴 종료 */}
           <div className="grid grid-cols-3 gap-1.5">

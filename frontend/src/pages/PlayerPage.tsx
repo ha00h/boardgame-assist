@@ -6,7 +6,7 @@ import {
   type CombatClashData,
 } from "../components/CombatClashModal";
 import { api } from "../lib/api";
-import { computeReachableCells } from "../lib/gameHelpers";
+import { computeReachableCells, localizeEventText } from "../lib/gameHelpers";
 import type { SessionSnapshot, StaticCatalog } from "../lib/types";
 import { useSessionSocket } from "../lib/ws";
 
@@ -35,7 +35,9 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
           setHeroId(Object.keys(snap.state.heroes)[0] || "");
         }
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "모험 정보를 불러오지 못했습니다."));
+      .catch((e) =>
+        setError(e instanceof Error ? localizeEventText(e.message) : "모험 정보를 불러오지 못했습니다.")
+      );
   }, [sessionId, initialHeroId]);
 
   const connected = useSessionSocket(sessionId, (msg) => {
@@ -69,7 +71,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({ sessionId, initialHeroId
         setCombatClash(clashPreview);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "행동 적용 실패");
+      setError(e instanceof Error ? localizeEventText(e.message) : "행동 적용에 실패했습니다.");
     } finally {
       setBusy(false);
     }

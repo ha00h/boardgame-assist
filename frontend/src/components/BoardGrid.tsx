@@ -343,7 +343,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   : "bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200"
               }`}
             >
-              <Grid3X3 className="w-3.5 h-3.5" /> 격자 {overlay.showGrid ? "ON" : "OFF"}
+              <Grid3X3 className="w-3.5 h-3.5" /> 격자 {overlay.showGrid ? "켜짐" : "꺼짐"}
             </button>
 
             <button
@@ -355,7 +355,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                   : "bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200"
               }`}
             >
-              좌표 {overlay.showCoords ? "ON" : "OFF"}
+              좌표 {overlay.showCoords ? "켜짐" : "꺼짐"}
             </button>
 
             <button
@@ -702,7 +702,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     if (onMonsterClick) onMonsterClick(m);
                     else toggleInspectUnit({ kind: "monster", id: m.id });
                   }}
-                  title={`${monsterNameKo(m)} (HP ${m.max_health - m.damage}/${m.max_health} · 클릭하여 범위/시야선 보기·해제)`}
+                  title={`${monsterNameKo(m)} (체력 ${m.max_health - m.damage}/${m.max_health} · 클릭하여 범위/시야선 보기·해제)`}
                   style={{
                     left: `${(minX / width) * 100}%`,
                     top: `${(minY / height) * 100}%`,
@@ -746,7 +746,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                           {!compact && (
                             <>
                               <span className="text-[9px] text-amber-200/90 font-mono">
-                                HP {m.max_health - m.damage}/{m.max_health}
+                                체력 {m.max_health - m.damage}/{m.max_health}
                               </span>
                               <div className="w-4/5 h-1.5 mt-0.5 bg-black/75 rounded-full overflow-hidden border border-white/15">
                                 <div
@@ -797,7 +797,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     toggleInspectUnit({ kind: "hero", id: h.id });
                     if (onHeroClick) onHeroClick(h);
                   }}
-                  title={`${heroShortKo(catalog, h)} (HP ${h.max_health - h.damage}/${h.max_health} · 클릭하여 범위/시야선 보기·해제)`}
+                  title={`${heroShortKo(catalog, h)} (체력 ${h.max_health - h.damage}/${h.max_health} · 클릭하여 범위/시야선 보기·해제)`}
                   style={{
                     left: `${(hx / width) * 100}%`,
                     top: `${(hy / height) * 100}%`,
@@ -856,7 +856,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
           <span className="w-3 h-3 rounded bg-rose-500/30 border border-rose-400 inline-block" /> 공격 사정권
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-4 border-t-2 border-dashed border-rose-400 inline-block" /> 시야선(LOS)
+          <span className="w-4 border-t-2 border-dashed border-rose-400 inline-block" /> 시야선
         </span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded bg-sky-800 border border-sky-400 inline-block" /> 물(이동 2)

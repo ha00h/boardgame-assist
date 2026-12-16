@@ -91,7 +91,7 @@ class GameService:
         seed: int = 42,
     ) -> dict[str, Any]:
         if quest_id != "first_blood":
-            raise RuleError(f"현재 MVP는 first_blood 퀘스트만 지원합니다: {quest_id}")
+            raise RuleError("현재 지원하지 않는 퀘스트입니다.")
         if not (2 <= len(heroes_input) <= 4):
             raise RuleError("영웅은 2~4명 선택해야 합니다.")
 

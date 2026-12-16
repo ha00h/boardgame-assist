@@ -29,7 +29,7 @@ import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
 import { api } from "../lib/api";
-import { computeReachableCells } from "../lib/gameHelpers";
+import { computeReachableCells, localizeEventText, questNameKo } from "../lib/gameHelpers";
 import { speakKorean, stopSpeaking } from "../lib/tts";
 import type {
   HealthInfo,
@@ -131,7 +131,10 @@ export const BoardPage: React.FC = () => {
     }
     const movedEv = [...(msg.new_events ?? msg.recent_events ?? [])].reverse().find((e: any) => e.type === "moved" && e.data?.path?.length > 1);
     if (movedEv) {
-      setOverlordBanner({ dialogue: movedEv.text || "이동", summary: `이동 경로 ${(movedEv.data as any).path.length}칸` });
+      setOverlordBanner({
+        dialogue: localizeEventText(movedEv.text) || "이동",
+        summary: `이동 경로 ${(movedEv.data as any).path.length}칸`,
+      });
     }
     const attackEv = [...(msg.new_events ?? [])].reverse().find(
       (e: any) => e.type === "attack_resolved" || e.type === "monster_attack_declared"
@@ -155,7 +158,7 @@ export const BoardPage: React.FC = () => {
         setCombatClash(clash);
       } else {
         setOverlordBanner({
-          dialogue: attackEv.text || "전투",
+          dialogue: localizeEventText(attackEv.text) || "전투",
           summary: `주사위 공격 ${d?.damage_total ?? ""} 방어 ${d?.shields ?? ""}`,
         });
       }
@@ -283,7 +286,7 @@ export const BoardPage: React.FC = () => {
         setShowGameOver(true);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "오버로드 턴 실행 실패");
+      setError(e instanceof Error ? localizeEventText(e.message) : "어둠의 군주 턴 실행에 실패했습니다.");
     } finally {
       setBusy(false);
     }
@@ -348,7 +351,7 @@ export const BoardPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-400 torch-glow" />
             <span className="font-bold text-sm sm:text-base text-amber-100 font-fantasy">
-              첫 피 · 제 {state.round} 라운드
+              {catalog.quest?.name_ko || questNameKo(catalog.quest?.id)} · 제 {state.round} 라운드
             </span>
             <span className="text-[11px] text-amber-300/50 font-mono">#{snapshot.session_id}</span>
           </div>
@@ -375,7 +378,7 @@ export const BoardPage: React.FC = () => {
           <div className="hidden md:flex items-center gap-2 text-[11px] pl-2 border-l border-amber-900/50">
             <span className="px-2 py-0.5 rounded-md bg-stone-900/80 border border-purple-800/60 text-purple-200 flex items-center gap-1">
               <Crown className="w-3 h-3 text-amber-300" />
-              마울러 {mauler ? `HP ${maulerHp}/${maulerMax}` : "처치됨!"}
+              마울러 {mauler ? `체력 ${maulerHp}/${maulerMax}` : "처치됨!"}
             </span>
             <span className="px-2 py-0.5 rounded-md bg-stone-900/80 border border-rose-800/60 text-rose-200 flex items-center gap-1">
               <Skull className="w-3 h-3 text-rose-400" />
@@ -410,7 +413,7 @@ export const BoardPage: React.FC = () => {
             ) : (
               <VolumeX className="w-3.5 h-3.5 text-stone-400" />
             )}
-            {ttsEnabled ? "음성 ON" : "음성 OFF"}
+            {ttsEnabled ? "음성 켜짐" : "음성 꺼짐"}
           </button>
           <button
             type="button"
@@ -599,7 +602,9 @@ export const BoardPage: React.FC = () => {
                   key={idx}
                   className="rounded-lg rpg-card px-2.5 py-1.5"
                 >
-                  <span className="text-amber-50/90">{ev.text || JSON.stringify(ev.data)}</span>
+                  <span className="text-amber-50/90">
+                    {localizeEventText(ev.text) || "전투 기록"}
+                  </span>
                 </div>
               ))}
             </div>

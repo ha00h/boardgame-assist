@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Crown, Dices, Shield, Skull, Sparkles, Swords } from "lucide-react";
-import { heroNameKo, monsterNameKo } from "../lib/gameHelpers";
+import { dieNameKo, heroNameKo, monsterNameKo } from "../lib/gameHelpers";
 import type { DiceFace, GameState, HeroState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -26,15 +26,6 @@ const DIE_COLOR_STYLE: Record<string, string> = {
   brown: "bg-amber-800 border-amber-400 text-amber-50",
   gray: "bg-stone-400 border-stone-200 text-stone-950",
   black: "bg-stone-950 border-stone-400 text-amber-100",
-};
-
-const DIE_NAME_KO: Record<string, string> = {
-  blue: "파랑",
-  red: "빨강",
-  yellow: "노랑",
-  brown: "갈색",
-  gray: "회색",
-  black: "검정",
 };
 
 function faceLabel(f?: DiceFace): string {
@@ -190,7 +181,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
                     DIE_COLOR_STYLE[d.die] || "bg-stone-700 border-stone-400 text-white"
                   }`}
                 >
-                  <div className="text-[9px] opacity-80">{DIE_NAME_KO[d.die] || d.die}</div>
+                  <div className="text-[9px] opacity-80">{dieNameKo(d.die)}</div>
                   <div>{d.label}</div>
                 </div>
               ))}
@@ -249,7 +240,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
                       DIE_COLOR_STYLE[d.die] || "bg-stone-700 border-stone-400 text-white"
                     }`}
                   >
-                    <div className="text-[9px] opacity-80">{DIE_NAME_KO[d.die] || d.die}</div>
+                    <div className="text-[9px] opacity-80">{dieNameKo(d.die)}</div>
                     <div>{isResultStage || manualOpen ? d.label : "대기"}</div>
                   </div>
                 ))
@@ -281,8 +272,7 @@ export const DefenseRollModal: React.FC<DefenseRollModalProps> = ({
               return (
                 <div key={`pick-${color}-${idx}`} className="space-y-1">
                   <div className="text-[11px] text-amber-200/85 font-semibold">
-                    {catalog.dice[color]?.name_ko || `${DIE_NAME_KO[color] || color} 방어 주사위`} 눈
-                    선택
+                    {dieNameKo(color)} 방어 주사위 눈 선택
                   </div>
                   <div className="grid grid-cols-3 gap-1">
                     {faces.map((f) => (

@@ -29,7 +29,7 @@ import { PartyOverviewPanel } from "../components/PartyOverviewPanel";
 import { QrJoinModal } from "../components/QrJoinModal";
 import { RuleMasterPanel } from "../components/RuleMasterPanel";
 import { SetupGuideModal } from "../components/SetupGuideModal";
-import { computeReachableCells } from "../lib/gameHelpers";
+import { actionTypeKo, computeReachableCells } from "../lib/gameHelpers";
 import mockDataRaw from "../lib/mockPreviewData.json";
 import { speakKorean, stopSpeaking } from "../lib/tts";
 import type {
@@ -264,7 +264,7 @@ export const PreviewPage: React.FC = () => {
       showToast(`방어 주사위 제출 완료! (총 방어 🛡${shield})`);
       return;
     }
-    showToast(`미리보기 모드입니다 (${type} 동작 시뮬레이션)`);
+    showToast(`미리보기 모드입니다 (${actionTypeKo(type)} 동작 시뮬레이션)`);
   };
 
   const handleBoardCellClick = async (x: number, y: number) => {
@@ -285,13 +285,13 @@ export const PreviewPage: React.FC = () => {
     cloned.phase = "ended";
     cloned.winner = "heroes";
     if (cloned.heroes.grisban_the_thirsty) {
-      cloned.heroes.grisban_the_thirsty.search_cards = ["health_potion"];
+      cloned.heroes.grisban_the_thirsty.search_cards = ["potion_life"];
     }
     if (cloned.heroes.jain_fairwood) {
       cloned.heroes.jain_fairwood.search_cards = ["treasure_chest"];
     }
     if (cloned.heroes.avric_albright) {
-      cloned.heroes.avric_albright.search_cards = ["stamina_potion"];
+      cloned.heroes.avric_albright.search_cards = ["potion_vigor"];
     }
     return cloned;
   }, [state]);
@@ -438,7 +438,7 @@ export const PreviewPage: React.FC = () => {
                   ...state.heroes,
                   [selectedHeroId]: {
                     ...state.heroes[selectedHeroId],
-                    search_cards: ["health_potion", "stamina_potion"],
+                    search_cards: ["potion_life", "potion_vigor"],
                     shop_cards: ["iron_longsword"],
                   },
                 },
@@ -489,7 +489,7 @@ export const PreviewPage: React.FC = () => {
                   ...state.heroes,
                   [selectedHeroId]: {
                     ...state.heroes[selectedHeroId],
-                    search_cards: ["health_potion"],
+                    search_cards: ["potion_life"],
                   },
                 },
               }}
@@ -545,7 +545,7 @@ export const PreviewPage: React.FC = () => {
               <div className="hidden md:flex items-center gap-2 text-[11px] pl-2 border-l border-amber-900/50">
                 <span className="px-2 py-0.5 rounded-md bg-stone-900/80 border border-purple-800/60 text-purple-200 flex items-center gap-1">
                   <Crown className="w-3 h-3 text-amber-300" />
-                  마울러 HP {maulerHp}/{maulerMax}
+                  마울러 체력 {maulerHp}/{maulerMax}
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-stone-900/80 border border-rose-800/60 text-rose-200 flex items-center gap-1">
                   <Skull className="w-3 h-3 text-rose-400" />
@@ -570,7 +570,7 @@ export const PreviewPage: React.FC = () => {
                 ) : (
                   <VolumeX className="w-3.5 h-3.5 text-stone-400" />
                 )}
-                {ttsEnabled ? "음성 ON" : "음성 OFF"}
+                {ttsEnabled ? "음성 켜짐" : "음성 꺼짐"}
               </button>
               <button
                 type="button"
@@ -767,7 +767,7 @@ export const PreviewPage: React.FC = () => {
           events={[
             ...MOCK_DATA.snapshot.recent_events,
             { type: "attack", text: "제인 페어우드가 고블린 궁수 부하를 원거리 사격으로 쓰러뜨렸습니다." },
-            { type: "move", text: "아브릭 올브라이트가 굶주린 그리스반의 상처를 치유했습니다 (+3 HP)." },
+            { type: "move", text: "아브릭 올브라이트가 굶주린 그리스반의 상처를 치유했습니다 (+3 체력)." },
             { type: "attack", text: "굶주린 그리스반이 최후의 일격으로 에틴 마울러를 처치했습니다!" },
           ]}
           onGoLobby={() => setView("lobby")}

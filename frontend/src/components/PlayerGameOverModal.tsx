@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Backpack, CheckCircle2, Heart, Skull, Sparkles, Swords, Trophy, X, Zap } from "lucide-react";
 import { getPartyName, heroNameKo } from "../lib/gameHelpers";
-import { ITEM_KO } from "../lib/itemName";
+import { itemNameKo } from "../lib/itemName";
 import type { GameState, HeroState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -15,39 +15,12 @@ interface PlayerGameOverModalProps {
   onDismiss: () => void;
 }
 
-const FALLBACK_ITEM_KO: Record<string, string> = {
-  wooden_shield: "나무 방패",
-  chipped_greataxe: "금간 거대도끼",
-  iron_longsword: "철제 장검",
-  throwing_dagger: "투척용 단검",
-  lucky_charm: "행운의 부적",
-  yew_shortbow: "주목나무 단궁",
-  iron_mace: "철제 메이스",
-  oak_staff: "오크나무 지팡이",
-  reapers_scythe: "사신의 낫",
-  arcane_bolt: "신비한 화살",
-  health_potion: "치유 물약",
-  stamina_potion: "기력 물약",
-  power_potion: "힘의 물약",
-  fire_flask: "화염 플라스크",
-  warding_talisman: "수호의 부적",
-  treasure_chest: "보물 상자",
-};
-
 function itemLabelKo(catalog: StaticCatalog, raw: unknown): string {
   const id =
     typeof raw === "string"
       ? raw
       : String((raw as { card?: string; id?: string })?.card ?? (raw as { id?: string })?.id ?? "");
-  const base = id.split("#")[0];
-  if (ITEM_KO[base]) return ITEM_KO[base];
-  if (FALLBACK_ITEM_KO[base]) return FALLBACK_ITEM_KO[base];
-  for (const cls of catalog.classes) {
-    for (const eq of cls.starting_equipment) {
-      if (eq.id === base && eq.name_ko) return eq.name_ko;
-    }
-  }
-  return base.replace(/_/g, " ");
+  return itemNameKo(id, catalog);
 }
 
 /**
@@ -175,7 +148,7 @@ export const PlayerGameOverModal: React.FC<PlayerGameOverModalProps> = ({
                     {heroNameKo(catalog, hero)}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/60 text-[10px] font-bold text-emerald-200 flex items-center gap-0.5 shrink-0">
-                    <Sparkles className="w-2.5 h-2.5" /> +1 XP
+                    <Sparkles className="w-2.5 h-2.5" /> 경험치 +1
                   </span>
                 </div>
                 <div className="text-[11px] text-stone-400 mt-0.5">

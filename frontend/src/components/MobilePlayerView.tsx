@@ -199,7 +199,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
             {myHero && (
               <div className="flex items-center gap-2 text-[10px] text-stone-300 mt-0.5">
                 <span className="flex items-center gap-1">
-                  남은 액션:
+                  남은 행동:
                   <span className="inline-flex gap-0.5">
                     {[0, 1].map((idx) => (
                       <span
@@ -228,7 +228,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
             <div className="flex items-center gap-2 text-[11px]">
               <span className="px-2 py-0.5 rounded-md bg-stone-900/85 border border-purple-800/60 text-purple-200 flex items-center gap-1">
                 <Crown className="w-3 h-3 text-amber-300" />
-                마울러 {mauler ? `HP ${maulerHp}/${maulerMax}` : "처치됨!"}
+                마울러 {mauler ? `체력 ${maulerHp}/${maulerMax}` : "처치됨!"}
               </span>
               <span className="px-2 py-0.5 rounded-md bg-stone-900/85 border border-rose-800/60 text-rose-200 flex items-center gap-1">
                 <Skull className="w-3 h-3 text-rose-400" />

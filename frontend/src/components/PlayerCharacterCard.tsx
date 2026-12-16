@@ -14,8 +14,13 @@ import {
   Swords,
   Zap,
 } from "lucide-react";
-import { conditionNameKo, heroNameKo } from "../lib/gameHelpers";
-import { ITEM_KO } from "../lib/itemName";
+import {
+  conditionNameKo,
+  dieNameKo,
+  HERO_FEAT_KO,
+  heroNameKo,
+} from "../lib/gameHelpers";
+import { itemNameKo } from "../lib/itemName";
 import type { GameState, HeroState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -28,49 +33,12 @@ interface PlayerCharacterCardProps {
   onAction: (action: Record<string, unknown>) => Promise<void>;
 }
 
-const DEFENSE_DIE_KO: Record<string, string> = {
-  gray: "회색",
-  brown: "갈색",
-  black: "검정",
-};
-
-const HERO_FEAT_KO: Record<string, string> = {
-  grisban_the_thirsty: "분노의 일격 (추가 공격)",
-  syndrael: "전장의 결의 (추가 이동·회복)",
-  jain_fairwood: "신속한 도약 (이동·공격)",
-  tomble_burrowell: "은밀한 기습",
-  avric_albright: "성스러운 축복 (치유)",
-  ashrian: "정령의 가호",
-  widow_tarha: "암흑의 집중 (재굴림)",
-  leoric_of_the_book: "고대 룬의 힘",
-};
-
-const EXTRA_ITEM_KO: Record<string, string> = {
-  wooden_shield: "나무 방패",
-  chipped_greataxe: "금간 거대도끼",
-  iron_longsword: "철제 장검",
-  throwing_dagger: "투척용 단검",
-  lucky_charm: "행운의 부적",
-  yew_shortbow: "주목나무 단궁",
-  iron_mace: "철제 메이스",
-  oak_staff: "오크나무 지팡이",
-  reapers_scythe: "사신의 낫",
-  arcane_bolt: "신비한 화살",
-  health_potion: "치유 물약",
-  stamina_potion: "기력 물약",
-  power_potion: "힘의 물약",
-  fire_flask: "화염 플라스크",
-  warding_talisman: "수호의 부적",
-  treasure_chest: "보물 상자",
-  curse_doll: "저주 인형",
-};
-
 function resolveEquipMeta(catalog: StaticCatalog, itemId: string) {
   for (const cls of catalog.classes) {
     for (const eq of cls.starting_equipment) {
       if (eq.id === itemId) {
         return {
-          name: eq.name_ko || EXTRA_ITEM_KO[itemId] || ITEM_KO[itemId] || itemId,
+          name: itemNameKo(itemId, catalog),
           hands: eq.hands,
           slotLabel: eq.hands_ko || eq.slot_ko || (eq.attack_type ? "무기" : "장비"),
         };
@@ -78,7 +46,7 @@ function resolveEquipMeta(catalog: StaticCatalog, itemId: string) {
     }
   }
   return {
-    name: ITEM_KO[itemId] || EXTRA_ITEM_KO[itemId] || itemId.replace(/_/g, " "),
+    name: itemNameKo(itemId, catalog),
     hands: itemId === "wooden_shield" ? "one_handed" : undefined,
     slotLabel: itemId === "wooden_shield" ? "한손" : "장비",
   };
@@ -106,7 +74,7 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
 
   const hpLeft = Math.max(0, hero.max_health - hero.damage);
   const defenseLabel =
-    (hero.defense || []).map((d) => DEFENSE_DIE_KO[d] || d).join(", ") || "없음";
+    (hero.defense || []).map((d) => dieNameKo(d)).join(", ") || "없음";
   const attrs = staticHero?.attributes || {
     might: 3,
     knowledge: 3,
@@ -157,7 +125,7 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
       const id = typeof raw === "string" ? raw : String(obj?.id ?? obj?.card_id ?? "");
       const base = (obj?.card ? String(obj.card) : id.split("#")[0]) || id;
       const flipped = Boolean(obj?.flipped);
-      const name = ITEM_KO[base] || EXTRA_ITEM_KO[base] || base.replace(/_/g, " ");
+      const name = itemNameKo(base, catalog);
       return { id, base, flipped, name };
     });
   }, [hero.search_cards]);
@@ -404,7 +372,7 @@ export const PlayerCharacterCard: React.FC<PlayerCharacterCardProps> = ({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-stone-300 flex items-center gap-1">
-                <Eye className="w-3 h-3 text-emerald-300" /> 탐지력
+                <Eye className="w-3 h-3 text-emerald-300" /> 감지력
               </span>
               <span className="font-mono font-extrabold text-amber-100">{attrs.awareness}</span>
             </div>

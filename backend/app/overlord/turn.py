@@ -92,7 +92,7 @@ class HeuristicSelector:
         return Decision(
             monster_id=monster_id,
             candidate_id=picked.candidate_id,
-            reason=f"휴리스틱 기준선({picked.kind}): {picked.summary_ko}",
+            reason=f"기본 전략: {picked.summary_ko}",
             dialogue="",
             source="heuristic",
             candidate_count=len(candidates),
@@ -176,7 +176,7 @@ def _default_fallback_decision(
     decision.engine_ok = False
     decision.fallback_reason = reason
     if not decision.reason:
-        decision.reason = f"fallback({fallback_candidate.kind}): {fallback_candidate.summary_ko}"
+        decision.reason = f"대체 판단: {fallback_candidate.summary_ko}"
     return decision
 
 

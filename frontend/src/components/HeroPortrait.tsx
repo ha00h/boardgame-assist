@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { heroNameFromId } from "../lib/gameHelpers";
 
 interface HeroPortraitProps {
   heroId: string;
@@ -35,7 +36,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         <img
           key={heroId}
           src={`/assets/heroes/${heroId}.jpg`}
-          alt={heroId}
+          alt={heroNameFromId(heroId)}
           draggable={false}
           onError={() => setFailedId(heroId)}
           className="w-full h-full object-cover"

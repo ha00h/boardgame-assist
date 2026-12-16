@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Crown, Dices, Shield, Skull, Sparkles, Swords, X } from "lucide-react";
-import { heroNameKo, monsterNameKo } from "../lib/gameHelpers";
+import { dieNameKo, heroNameKo, monsterNameFromId, monsterNameKo } from "../lib/gameHelpers";
 import type { DiceFace, GameState, StaticCatalog } from "../lib/types";
 import { HeroPortrait } from "./HeroPortrait";
 
@@ -42,15 +42,6 @@ const DIE_COLOR_STYLE: Record<string, string> = {
   black: "bg-stone-950 border-stone-400 text-amber-100",
 };
 
-const DIE_NAME_KO: Record<string, string> = {
-  blue: "파랑",
-  red: "빨강",
-  yellow: "노랑",
-  brown: "갈색",
-  gray: "회색",
-  black: "검정",
-};
-
 function formatFace(f?: DiceFace): string {
   if (!f) return "?";
   if (f.miss) return "X 빗나감";
@@ -64,16 +55,8 @@ function formatFace(f?: DiceFace): string {
 
 function inferMonsterMetaFromId(targetId: string): { name: string; isMauler: boolean } {
   const lower = targetId.toLowerCase();
-  if (lower.includes("ettin") || lower.includes("mauler")) {
-    return { name: "에틴 마울러", isMauler: true };
-  }
-  if (lower.includes("goblin")) {
-    return { name: "고블린 궁수", isMauler: false };
-  }
-  if (lower.includes("spider")) {
-    return { name: "동굴 거미", isMauler: false };
-  }
-  return { name: targetId, isMauler: false };
+  const isMauler = lower.includes("ettin") || lower.includes("mauler");
+  return { name: monsterNameFromId(targetId), isMauler };
 }
 
 export function buildCombatClashFromAction(
@@ -227,7 +210,7 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
                     DIE_COLOR_STYLE[d.die] || "bg-stone-700 border-stone-400 text-white"
                   }`}
                 >
-                  <div className="text-[9px] opacity-80">{DIE_NAME_KO[d.die] || d.die}</div>
+                  <div className="text-[9px] opacity-80">{dieNameKo(d.die)}</div>
                   <div>{d.label}</div>
                 </div>
               ))}
@@ -297,7 +280,7 @@ export const CombatClashModal: React.FC<CombatClashModalProps> = ({ clash, onClo
                       DIE_COLOR_STYLE[d.die] || "bg-stone-700 border-stone-400 text-white"
                     }`}
                   >
-                    <div className="text-[9px] opacity-80">{DIE_NAME_KO[d.die] || d.die}</div>
+                    <div className="text-[9px] opacity-80">{dieNameKo(d.die)}</div>
                     <div>{d.label}</div>
                   </div>
                 ))

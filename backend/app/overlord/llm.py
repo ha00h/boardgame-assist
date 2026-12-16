@@ -400,7 +400,7 @@ class OllamaOverlordSelector:
         return Decision(
             monster_id=monster_id,
             candidate_id=fallback_cand.candidate_id,
-            reason=f"fallback({fallback_cand.kind}): {fallback_cand.summary_ko}",
+            reason=f"대체 판단: {fallback_cand.summary_ko}",
             dialogue="어둠은 멈추지 않는다.",
             source="fallback",
             candidate_count=len(candidates),

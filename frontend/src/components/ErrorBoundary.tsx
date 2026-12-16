@@ -20,8 +20,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.error) {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-950 text-amber-100 p-6 text-center">
-          <p className="font-bold">화면을 불러오다 문제가 생겼어.</p>
-          <p className="text-xs text-stone-400">{this.state.error.message}</p>
+          <p className="font-bold">화면을 불러오는 중 문제가 발생했습니다.</p>
+          <p className="text-xs text-stone-400">잠시 후 다시 시도해 주세요.</p>
           <button
             type="button"
             onClick={() => this.setState({ error: null })}

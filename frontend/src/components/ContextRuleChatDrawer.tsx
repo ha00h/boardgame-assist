@@ -302,7 +302,7 @@ export const ContextRuleChatDrawer: React.FC<ContextRuleChatDrawerProps> = ({
                     <div className="text-[10px] text-amber-300/70 truncate">
                       {entry.contextTag}
                     </div>
-                    <div className="font-bold text-amber-100 font-fantasy">Q. {entry.question}</div>
+                    <div className="font-bold text-amber-100 font-fantasy">질문 · {entry.question}</div>
                     <p className="text-stone-200 leading-relaxed text-[11px] whitespace-pre-wrap">
                       {entry.answer}
                     </p>

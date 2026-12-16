@@ -12,7 +12,7 @@ import {
   Swords,
   X,
 } from "lucide-react";
-import { computeAttackAndLos, heroShortKo, monsterNameKo } from "../lib/gameHelpers";
+import { computeAttackAndLos, dieNameKo, heroShortKo, monsterNameKo } from "../lib/gameHelpers";
 import type { DiceFace, GameState, HeroState, StaticCatalog } from "../lib/types";
 
 interface PlayerCommandBarProps {
@@ -338,7 +338,7 @@ export const PlayerCommandBar: React.FC<PlayerCommandBarProps> = ({
             </span>
             {isMyTurn && actionsLeft === 0 && (
               <span className="text-[9px] font-sans font-bold px-1.5 rounded bg-amber-300 text-stone-950">
-                액션 완료
+                행동 완료
               </span>
             )}
           </button>
@@ -386,7 +386,7 @@ export const PlayerCommandBar: React.FC<PlayerCommandBarProps> = ({
               >
                 {monsters.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {monsterNameKo(m)} (HP {m.max_health - m.damage}/{m.max_health})
+                    {monsterNameKo(m)} (체력 {m.max_health - m.damage}/{m.max_health})
                   </option>
                 ))}
               </select>
@@ -418,7 +418,7 @@ export const PlayerCommandBar: React.FC<PlayerCommandBarProps> = ({
                         DIE_COLOR_BADGE[color] || "bg-stone-600"
                       }`}
                     >
-                      {catalog.dice[color]?.name_ko || color}
+                      {dieNameKo(color)}
                     </span>
                     <div className="grid grid-cols-3 gap-1">
                       {faces.map((f) => (

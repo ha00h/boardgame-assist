@@ -4,10 +4,10 @@ import { api } from "../lib/api";
 import type { RagAnswer } from "../lib/types";
 
 const SAMPLE_QUESTIONS = [
-  "시야선(Line of Sight)이 막히는 기준이 뭐야?",
-  "기절(Stunned) 상태는 어떻게 해제해?",
-  "첫 피(First Blood) 승리 조건 알려줘",
-  "물 칸을 지날 때 이동 점수는 얼마나 들어?",
+  "시야선이 막히는 기준이 무엇인가요?",
+  "기절 상태는 어떻게 해제하나요?",
+  "첫 피 퀘스트 승리 조건을 알려주세요.",
+  "물 칸을 지날 때 이동 점수는 얼마나 드나요?",
 ];
 
 export const RuleMasterPanel: React.FC = () => {
@@ -88,7 +88,7 @@ export const RuleMasterPanel: React.FC = () => {
                 : "rpg-card"
             }`}
           >
-            <div className="font-semibold text-amber-200 font-fantasy">Q. {item.question}</div>
+            <div className="font-semibold text-amber-200 font-fantasy">질문 · {item.question}</div>
             {item.abstained && (
               <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 text-[10px] font-bold">
                 <AlertTriangle className="w-3 h-3" /> 규칙서에서 찾지 못함

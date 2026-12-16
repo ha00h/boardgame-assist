@@ -1,3 +1,4 @@
+import { ITEM_KO } from "./itemName";
 import type { GameState, HeroState, MapCell, MonsterState, StaticCatalog } from "./types";
 
 export interface ReachableTarget {
@@ -28,16 +29,104 @@ export interface AttackLosInfo {
   losLines: LosLine[];
 }
 
-const HERO_KO_MAP: Record<string, { full: string; short: string }> = {
-  grisban_the_thirsty: { full: "굶주린 그리스반", short: "그리스반" },
-  syndrael: { full: "신드라엘", short: "신드라엘" },
-  tomble_burrowell: { full: "톰블 버로웰", short: "톰블" },
-  jain_fairwood: { full: "제인 페어우드", short: "제인" },
-  avric_albright: { full: "아브릭 올브라이트", short: "아브릭" },
-  ashrian: { full: "애쉬리안", short: "애쉬리안" },
-  widow_tarha: { full: "과부 타르하", short: "타르하" },
-  leoric_of_the_book: { full: "책의 레오릭", short: "레오릭" },
+export const HERO_KO_MAP: Record<string, { full: string; short: string; en: string }> = {
+  grisban_the_thirsty: { full: "굶주린 그리스반", short: "그리스반", en: "Grisban the Thirsty" },
+  syndrael: { full: "신드라엘", short: "신드라엘", en: "Syndrael" },
+  tomble_burrowell: { full: "톰블 버로웰", short: "톰블", en: "Tomble Burrowell" },
+  jain_fairwood: { full: "제인 페어우드", short: "제인", en: "Jain Fairwood" },
+  avric_albright: { full: "아브릭 올브라이트", short: "아브릭", en: "Avric Albright" },
+  ashrian: { full: "애쉬리안", short: "애쉬리안", en: "Ashrian" },
+  widow_tarha: { full: "과부 타르하", short: "타르하", en: "Widow Tarha" },
+  leoric_of_the_book: { full: "책의 레오릭", short: "레오릭", en: "Leoric of the Book" },
 };
+
+export const HERO_FEAT_KO: Record<string, string> = {
+  grisban_the_thirsty: "추가 공격 행동 1회",
+  syndrael: "영웅 2명에게 추가 행동 부여",
+  tomble_burrowell: "공격 회피 · 피로 회복",
+  jain_fairwood: "신속한 도약 (이동 · 공격)",
+  avric_albright: "주변 영웅 생명력 치유",
+  ashrian: "주변 몬스터 기절",
+  widow_tarha: "강력한 원거리 공격 2회",
+  leoric_of_the_book: "주변 모든 적에게 마법 피해",
+};
+
+export const DIE_COLOR_KO: Record<string, string> = {
+  blue: "파랑",
+  red: "빨강",
+  yellow: "노랑",
+  green: "초록",
+  gray: "회색",
+  brown: "갈색",
+  black: "검정",
+};
+
+export const CONDITION_KO: Record<string, string> = {
+  stunned: "기절",
+  poisoned: "중독",
+  diseased: "질병",
+  immobilized: "이동불가",
+};
+
+export const MONSTER_GROUP_KO: Record<string, string> = {
+  ettin: "에틴",
+  mauler: "에틴 마울러",
+  goblin_archer: "고블린 궁수",
+  goblin: "고블린 궁수",
+  cave_spider: "동굴 거미",
+  spider: "동굴 거미",
+  splig: "스프릭",
+};
+
+export const QUEST_KO_MAP: Record<string, string> = {
+  first_blood: "첫 피",
+  a_fat_goblin: "뚱뚱한 고블린",
+  castle_daerion: "다에리온 성",
+  the_cardinals_plight: "추기경의 위기",
+  the_masquerade_ball: "가면무도회",
+  death_on_the_wing: "날개 위의 죽음",
+};
+
+export const ACTION_TYPE_KO: Record<string, string> = {
+  move: "이동",
+  attack: "공격",
+  search: "수색",
+  rest: "휴식",
+  stand_up: "일어서기",
+  revive: "동료 일으키기",
+  use_skill: "스킬 사용",
+  use_heroic_feat: "영웅 위업",
+  use_search_card: "아이템 사용",
+  equip: "장비 착용",
+  unequip: "장비 해제",
+  gain_movement: "피로 이동",
+  start_turn: "턴 시작",
+  end_turn: "턴 종료",
+  overlord_turn: "어둠의 군주 턴",
+};
+
+export const ATTRIBUTE_KO: Record<string, string> = {
+  might: "힘",
+  knowledge: "지력",
+  willpower: "정신력",
+  awareness: "감지력",
+};
+
+/** 주사위 색상 한글 이름 */
+export function dieNameKo(color: string): string {
+  return DIE_COLOR_KO[color] || "주사위";
+}
+
+/** 퀘스트 한글 이름 */
+export function questNameKo(questId?: string | null): string {
+  if (!questId) return "첫 피";
+  return QUEST_KO_MAP[questId] || "모험";
+}
+
+/** 액션 타입 한글 이름 */
+export function actionTypeKo(type: string): string {
+  return ACTION_TYPE_KO[type] || "행동";
+}
 
 /** 영웅 한글 전체 이름 */
 export function heroNameKo(
@@ -47,7 +136,12 @@ export function heroNameKo(
   const mapped = HERO_KO_MAP[hero.id];
   if (mapped) return mapped.full;
   const found = catalog.heroes.find((h) => h.id === hero.id);
-  return found?.name_ko || found?.name_en || hero.name || hero.id;
+  return found?.name_ko || "영웅";
+}
+
+/** 영웅 ID만으로 한글 전체 이름 조회 */
+export function heroNameFromId(heroId: string): string {
+  return HERO_KO_MAP[heroId]?.full || "영웅";
 }
 
 /** 보드 말 위에 짧게 표시할 영웅 한글 이름 (예: "굶주린 그리스반" -> "그리스반") */
@@ -65,8 +159,26 @@ export function heroShortKo(
 /** 몬스터 한글 표시 이름 */
 export function monsterNameKo(monster: MonsterState): string {
   if (monster.is_mauler) return "에틴 마울러";
-  const rankKo = monster.rank === "master" ? "두목" : "부하";
+  const rankKo =
+    monster.rank === "master"
+      ? "두목"
+      : monster.rank === "lieutenant"
+        ? "부관"
+        : "부하";
   return `${monster.name} ${rankKo}`;
+}
+
+/** 몬스터 ID(또는 이미 제거된 몬스터 ID)에서 한글 표시 이름 추론 */
+export function monsterNameFromId(monsterId: string, state?: GameState | null): string {
+  const found = state?.monsters?.[monsterId];
+  if (found) return monsterNameKo(found);
+  const lower = monsterId.toLowerCase();
+  if (lower.includes("mauler") || lower === "ettin_1") return "에틴 마울러";
+  if (lower.startsWith("ettin")) return "에틴";
+  if (lower.startsWith("goblin")) return "고블린 궁수";
+  if (lower.includes("spider")) return "동굴 거미";
+  if (lower.startsWith("splig")) return "스프릭";
+  return "몬스터";
 }
 
 /** 보드 말 위에 짧게 표시할 몬스터 한글 이름 */
@@ -93,7 +205,52 @@ export function getPartyName(sessionId?: number | null, fallback = "원정대"):
 
 /** 상태이상 한글 이름 */
 export function conditionNameKo(catalog: StaticCatalog, condId: string): string {
-  return catalog.conditions[condId]?.name_ko || condId;
+  return catalog.conditions[condId]?.name_ko || CONDITION_KO[condId] || "상태이상";
+}
+
+/**
+ * 백엔드 이벤트 문구에서 영문 영웅명·원시 ID·내부 표기를 화면용 한글로 정제한다.
+ * 시스템 로직이나 저장 데이터는 건드리지 않고 UI 표시 선에서만 변환한다.
+ */
+export function localizeEventText(raw?: string | null): string {
+  if (!raw || !raw.trim()) return "";
+  let text = raw;
+
+  // 1) 영문 영웅 공식명 / 영웅 ID → 한글 이름
+  for (const [id, info] of Object.entries(HERO_KO_MAP)) {
+    if (text.includes(info.en)) text = text.split(info.en).join(info.full);
+    if (text.includes(id)) text = text.split(id).join(info.full);
+  }
+
+  // 2) 몬스터 이름 뒤 괄호 원시 ID 제거 (예: "고블린 궁수(goblin_archer_1)" → "고블린 궁수")
+  text = text.replace(/\s*\((?:goblin_archer|ettin|cave_spider|splig)_\d+\)/g, "");
+  // 단독으로 남은 몬스터 원시 ID 치환
+  text = text.replace(/\bettin_1\b/g, "에틴 마울러");
+  text = text.replace(/\bettin_\d+\b/g, "에틴");
+  text = text.replace(/\bgoblin_archer_\d+\b/g, "고블린 궁수");
+  text = text.replace(/\bcave_spider_\d+\b/g, "동굴 거미");
+  text = text.replace(/\bsplig_\d+\b/g, "스프릭");
+
+  // 3) 퀘스트·속성·아이템·상태이상 원시 ID 치환
+  for (const [qid, qko] of Object.entries(QUEST_KO_MAP)) {
+    text = text.replace(new RegExp(`\\b${qid}\\b`, "g"), qko);
+  }
+  for (const [attr, ko] of Object.entries(ATTRIBUTE_KO)) {
+    text = text.replace(new RegExp(`\\b${attr}\\b`, "g"), ko);
+  }
+  for (const [iid, ko] of Object.entries(ITEM_KO)) {
+    text = text.replace(new RegExp(`\\b${iid}\\b`, "g"), ko);
+  }
+  for (const [cid, ko] of Object.entries(CONDITION_KO)) {
+    text = text.replace(new RegExp(`\\b${cid}\\b`, "g"), ko);
+  }
+
+  // 4) 영문/내부 표현 정리
+  text = text.replace(/\bFirst Blood\b/g, "첫 피");
+  text = text.replace(/\bRange\b/g, "사거리");
+  text = text.replace(/오버로드/g, "어둠의 군주");
+  text = text.replace(/\s*\((?:TODO|애매)\)/g, "");
+  return text.trim();
 }
 
 /**

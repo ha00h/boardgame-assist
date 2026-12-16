@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Bot, Crown, Skull, Volume2, VolumeX, Zap } from "lucide-react";
-import { monsterNameKo } from "../lib/gameHelpers";
+import { localizeEventText, monsterNameFromId } from "../lib/gameHelpers";
 import { speakKorean, stopSpeaking } from "../lib/tts";
 import type { GameState, OverlordDecision } from "../lib/types";
 
@@ -25,7 +25,7 @@ const KIND_KO: Record<string, string> = {
 
 function parseKind(candidateId: string): string {
   const parts = candidateId.split(":");
-  return KIND_KO[parts[1]] || parts[1] || "행동";
+  return KIND_KO[parts[1]] || "행동";
 }
 
 export const OverlordFeed: React.FC<OverlordFeedProps> = ({
@@ -101,7 +101,7 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
               onToggleTts();
             }}
             className="p-1.5 rounded-lg bg-stone-950/80 border border-amber-900/50 text-amber-200 hover:text-white"
-            title={ttsEnabled ? "음성(TTS) 끄기" : "음성(TTS) 켜기"}
+            title={ttsEnabled ? "음성 끄기" : "음성 켜기"}
           >
             {ttsEnabled ? (
               <Volume2 className="w-4 h-4 text-emerald-400" />
@@ -149,12 +149,7 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
       {decisions.length > 0 && (
         <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
           {decisions.map((d, i) => {
-            const mon = state.monsters[d.monster_id];
-            const monLabel = mon
-              ? monsterNameKo(mon)
-              : d.monster_id.startsWith("ettin")
-                ? "에틴 마울러"
-                : "고블린 궁수";
+            const monLabel = monsterNameFromId(d.monster_id, state);
             return (
               <div
                 key={`${d.monster_id}-${i}`}
@@ -168,7 +163,7 @@ export const OverlordFeed: React.FC<OverlordFeedProps> = ({
                     </span>
                   </div>
                 </div>
-                <div className="text-stone-300">{d.reason}</div>
+                <div className="text-stone-300">{localizeEventText(d.reason)}</div>
                 {d.dialogue && (
                   <div className="text-amber-200/90 italic font-fantasy">“{d.dialogue}”</div>
                 )}

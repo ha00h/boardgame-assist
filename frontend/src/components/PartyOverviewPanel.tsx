@@ -188,7 +188,7 @@ export const PartyOverviewPanel: React.FC<PartyOverviewPanelProps> = ({
               <Crown className="w-3.5 h-3.5 text-amber-300" /> {monsterNameKo(mauler)}
             </span>
             <span className="font-mono text-rose-300 font-bold">
-              HP {Math.max(0, mauler.max_health - mauler.damage)}/{mauler.max_health}
+              체력 {Math.max(0, mauler.max_health - mauler.damage)}/{mauler.max_health}
             </span>
           </div>
         )}
