@@ -25,7 +25,7 @@ export interface DiceFace {
 
 export interface StaticHero {
   id: string;
-  name_ko: string;
+  name_ko: string | null;
   name_en: string;
   archetype: string;
   archetype_ko: string;
@@ -33,6 +33,16 @@ export interface StaticHero {
   health: number;
   stamina: number;
   defense: string[];
+  attributes?: {
+    might: number;
+    knowledge: number;
+    willpower: number;
+    awareness: number;
+  };
+  hero_ability_en?: string | null;
+  hero_ability_ko?: string | null;
+  heroic_feat_en?: string | null;
+  heroic_feat_ko?: string | null;
 }
 
 export interface StaticClass {
@@ -42,11 +52,24 @@ export interface StaticClass {
   archetype: string;
   archetype_ko: string;
   starting_equipment: Array<{
+    id?: string;
+    ref?: string;
+    name_ko?: string;
+    attack_type?: string;
+    hands?: string;
+    hands_ko?: string;
+    slot?: string;
+    slot_ko?: string;
+    attack?: string[];
+    abilities?: Array<{ text_ko?: string }>;
+    surges?: Array<{ id?: string; text_ko?: string; text?: string; cost?: number }>;
+    text_ko?: string;
+  }>;
+  starting_skills?: Array<{
     id: string;
     name_ko: string;
-    attack_type?: string;
-    attack?: string[];
-    surges?: Array<{ id?: string; text_ko?: string; text?: string; cost?: number }>;
+    name_en?: string;
+    text_ko?: string;
   }>;
 }
 

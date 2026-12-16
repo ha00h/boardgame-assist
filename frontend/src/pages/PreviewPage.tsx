@@ -367,7 +367,17 @@ export const PreviewPage: React.FC = () => {
           <div className="w-[390px] max-w-full rounded-[32px] border-4 border-amber-900/60 overflow-hidden shadow-2xl">
             <MobilePlayerView
               catalog={catalog}
-              state={state}
+              state={{
+                ...state,
+                heroes: {
+                  ...state.heroes,
+                  [selectedHeroId]: {
+                    ...state.heroes[selectedHeroId],
+                    search_cards: ["health_potion", "stamina_potion"],
+                    shop_cards: ["iron_longsword"],
+                  },
+                },
+              }}
               sessionId={7}
               heroId={selectedHeroId}
               connected

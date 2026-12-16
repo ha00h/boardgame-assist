@@ -88,7 +88,8 @@ export const HeroActionPanel: React.FC<HeroActionPanelProps> = ({
     if (!cls) return [];
     return cls.starting_equipment.filter(
       (eq) =>
-        hero.equipment.includes(eq.id) &&
+        Boolean(eq.id) &&
+        hero.equipment.includes(eq.id!) &&
         (eq.attack_type === "melee" || eq.attack_type === "ranged")
     );
   }, [catalog.classes, hero]);

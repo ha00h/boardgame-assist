@@ -48,7 +48,10 @@ export const ContextRuleChatDrawer: React.FC<ContextRuleChatDrawerProps> = ({
     const profile = getUnitAttackProfile(catalog, state, { kind: "hero", id: hero.id });
     const cls = catalog.classes.find((c) => c.id === hero.class_id);
     const weapon = cls?.starting_equipment.find(
-      (eq) => hero.equipment.includes(eq.id) && (eq.attack_type === "melee" || eq.attack_type === "ranged")
+      (eq) =>
+        Boolean(eq.id) &&
+        hero.equipment.includes(eq.id!) &&
+        (eq.attack_type === "melee" || eq.attack_type === "ranged")
     );
     const weaponName = weapon?.name_ko || (profile.attackType === "ranged" ? "원거리 무기" : "근접 무기");
 
